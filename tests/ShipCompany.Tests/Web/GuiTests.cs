@@ -287,6 +287,38 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task Home_ShowsShipModelScene()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+        Assert.Contains("ship.js", html);
+        Assert.Contains("data-ship", html);
+        Assert.Contains("3D vessel model", html);
+
+        var js = await client.GetAsync("/js/ship.js");
+        Assert.Equal(HttpStatusCode.OK, js.StatusCode);
+        var source = await js.Content.ReadAsStringAsync();
+        Assert.Contains("startShip", source);
+        Assert.Contains("BoxGeometry", source);
+        Assert.Contains("prefers-reduced-motion", source);
+    }
+
+    [Fact]
+    public async Task Globe_PlanetModelHasContinentsAndClouds()
+    {
+        var client = _factory.CreateClient();
+
+        var js = await client.GetStringAsync("/js/globe.js");
+
+        Assert.Contains("makePlanetTexture", js);
+        Assert.Contains("makeCloudTexture", js);
+        Assert.Contains("CanvasTexture", js);
+        Assert.Contains("clouds", js);
+        Assert.Contains("halo", js);
+    }
+
+    [Fact]
     public async Task Harbor_UsesMultiPartShipModel()
     {
         var client = _factory.CreateClient();
