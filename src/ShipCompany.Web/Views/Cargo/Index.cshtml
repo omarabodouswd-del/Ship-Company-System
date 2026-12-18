@@ -1,0 +1,119 @@
+@{
+    ViewData["Title"] = "Cargo Yard";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Cargo & Container Yard",
+    Subtitle = "Interactive terminal preview with selectable containers",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Open result page demo", Url = "/Result", Variant = "secondary" }
+    }
+})" />
+<div class="hero-panel cargo-panel">
+    <div class="hero-head">
+        <div>
+            <div class="hero-eyebrow">Pelagic terminal</div>
+            <h2 class="hero-title">Container positions</h2>
+            <p class="hero-subtitle">Select a container on the deck to inspect its code, type, and status. The scene rotates slowly and respects reduced-motion preferences.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="preview-chip preview-chip-amber">Preview yard data</span>
+            <span class="preview-chip">Click a container to inspect</span>
+        </div>
+    </div>
+    <div class="cargo-stage" id="cargo-stage" data-cargo-host></div>
+    <div class="globe-info" id="cargo-info" hidden>
+        <button type="button" class="globe-info-close" data-cargo-close aria-label="Close container information">&times;</button>
+        <div class="globe-info-kind" data-cargo-kind>Container selected</div>
+        <div class="globe-info-name" data-cargo-name></div>
+        <div class="globe-info-detail" data-cargo-detail></div>
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Yard manifest · 36 positions</div>
+            <input type="search" class="form-control table-filter-input" data-table-filter="cargo-table" placeholder="Filter containers" aria-label="Filter container rows" />
+        </div>
+        <div class="data-table-wrapper">
+            <table class="data-table" id="cargo-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Container code</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Max weight</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-cargo-row="MSCU4100000"><td class="mono">MSCU4100000</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="CSNU5101371"><td class="mono">CSNU5101371</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="TGHU6102742"><td class="mono">TGHU6102742</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="CMAU7104113"><td class="mono">CMAU7104113</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="HLXU8105484"><td class="mono">HLXU8105484</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="EMCU4106855"><td class="mono">EMCU4106855</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="OOLU5108226"><td class="mono">OOLU5108226</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="ONEU6109597"><td class="mono">ONEU6109597</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="MSCU7110968"><td class="mono">MSCU7110968</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="CSNU8112339"><td class="mono">CSNU8112339</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="TGHU4113700"><td class="mono">TGHU4113700</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="CMAU5115071"><td class="mono">CMAU5115071</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="HLXU6116442"><td class="mono">HLXU6116442</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="EMCU7117813"><td class="mono">EMCU7117813</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="OOLU8119184"><td class="mono">OOLU8119184</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="ONEU4120555"><td class="mono">ONEU4120555</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="MSCU5121926"><td class="mono">MSCU5121926</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="CSNU6123297"><td class="mono">CSNU6123297</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="TGHU7124668"><td class="mono">TGHU7124668</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="CMAU8126039"><td class="mono">CMAU8126039</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="HLXU4127400"><td class="mono">HLXU4127400</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="EMCU5128771"><td class="mono">EMCU5128771</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-info">AtPort</span></td></tr>
+                    <tr data-cargo-row="OOLU6130142"><td class="mono">OOLU6130142</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="ONEU7131513"><td class="mono">ONEU7131513</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="MSCU8132884"><td class="mono">MSCU8132884</td><td>20ft Standard</td><td>28.20 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="CSNU4134255"><td class="mono">CSNU4134255</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="TGHU5135626"><td class="mono">TGHU5135626</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="CMAU6136997"><td class="mono">CMAU6136997</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="HLXU7138368"><td class="mono">HLXU7138368</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="EMCU8139739"><td class="mono">EMCU8139739</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="OOLU4141100"><td class="mono">OOLU4141100</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="ONEU5142471"><td class="mono">ONEU5142471</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="MSCU6143842"><td class="mono">MSCU6143842</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="CSNU7145213"><td class="mono">CSNU7145213</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-success">InTransit</span></td></tr>
+                    <tr data-cargo-row="TGHU8146584"><td class="mono">TGHU8146584</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-warning">Loading</span></td></tr>
+                    <tr data-cargo-row="CMAU4147955"><td class="mono">CMAU4147955</td><td>40ft Standard</td><td>26.50 t</td><td><span class="status-pill status-pill-warning">Loading</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="module">
+        const host = document.getElementById('cargo-stage');
+        const info = document.getElementById('cargo-info');
+        host.classList.add('scene-status');
+        host.textContent = 'Loading 3D scene';
+        import('/js/cargo.js')
+            .then((module) => {
+                host.classList.remove('scene-status');
+                host.textContent = '';
+                module.startCargo(host, (item) => {
+                    info.hidden = false;
+                    info.querySelector('[data-cargo-kind]').textContent = 'Container selected';
+                    info.querySelector('[data-cargo-name]').textContent = item.code;
+                    info.querySelector('[data-cargo-detail]').textContent = item.type + ' · ' + item.status + ' · max ' + item.maxWeight.toFixed(2) + ' t';
+                    document.querySelectorAll('[data-cargo-row]').forEach((row) => {
+                        row.classList.toggle('is-selected', row.getAttribute('data-cargo-row') === item.code);
+                    });
+                });
+            })
+            .catch(() => {
+                host.classList.add('scene-status-error');
+                host.textContent = '3D preview unavailable in this browser';
+            });
+        document.querySelector('[data-cargo-close]').addEventListener('click', () => {
+            info.hidden = true;
+        });
+    </script>
+}

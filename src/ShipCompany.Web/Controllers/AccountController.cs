@@ -50,4 +50,17 @@ public class AccountController : Controller
         };
         return View();
     }
+
+    [HttpPost]
+    public IActionResult ChangePassword(ChangePasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["StatusMessage"] = "Password change could not be validated. Check the dialog fields and try again.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        TempData["StatusMessage"] = "Password change validated successfully. It will be saved when the authentication module is connected.";
+        return RedirectToAction("Index", "Home");
+    }
 }

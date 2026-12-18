@@ -15,7 +15,8 @@ public static class NavigationMenu
                 Title = "Dashboard",
                 Items = new[]
                 {
-                    new { Text = "Overview", Url = "/Home/Index", Enabled = true, Roles = Array.Empty<string>() }
+                    new { Text = "Overview", Url = "/Home/Index", Enabled = true, Roles = Array.Empty<string>() },
+                    new { Text = "Cargo Yard Demo", Url = "/Cargo", Enabled = true, Roles = Array.Empty<string>() }
                 }
             },
             new
