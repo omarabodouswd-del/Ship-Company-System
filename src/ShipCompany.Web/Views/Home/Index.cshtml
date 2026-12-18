@@ -29,15 +29,41 @@
         <div class="hero-panel-head">
             <div>
                 <h2>Global vessel activity</h2>
-                <p>Drag to orbit · select a beacon or port to inspect</p>
+                <p>Seeded voyage lanes · departures in motion across the route network</p>
             </div>
             <div class="hero-actions">
-                <span class="pill pill-live"><span class="live-dot"></span>Live tracking</span>
+                <span class="pill pill-live"><span class="live-dot"></span>Underway now</span>
             </div>
         </div>
-        <div class="globe-frame">
-            <div class="globe-canvas" id="globe-host" data-globe role="img" aria-label="Global vessel activity globe"></div>
-            <aside class="globe-info" id="globe-info" data-globe-info aria-live="polite"></aside>
+        <div class="lanes">
+            @foreach (var voyage in SnapshotData.Voyages)
+            {
+                <div class="lane-row">
+                    <span class="lane-dot @(voyage.Status == "InTransit" ? "lane-dot-cyan" : voyage.Status == "Scheduled" ? "lane-dot-amber" : "lane-dot-green")" aria-hidden="true"></span>
+                    <div class="lane-main">
+                        <div class="cell-main">@voyage.Route</div>
+                        <div class="cell-sub">@voyage.Vessel</div>
+                    </div>
+                    <div class="lane-dates">
+                        <div class="cell-main">@voyage.Departure</div>
+                        <div class="cell-sub">to @voyage.Arrival</div>
+                    </div>
+                    <div class="lane-status">
+                        @if (voyage.Status == "Scheduled")
+                        {
+                            <span class="pill pill-amber">Scheduled</span>
+                        }
+                        else if (voyage.Status == "InTransit")
+                        {
+                            <span class="pill pill-cyan">In Transit</span>
+                        }
+                        else
+                        {
+                            <span class="pill pill-green">Completed</span>
+                        }
+                    </div>
+                </div>
+            }
         </div>
     </div>
 
@@ -70,21 +96,6 @@
             <div class="compliance-note-body">@SnapshotData.CertificatesLapsed certificates have lapsed · @SnapshotData.CertificatesDueSoon of @SnapshotData.CertificatesTotal are due soon.</div>
         </div>
         <p class="muted">Flagged certificates block sailing clearances until renewal is recorded.</p>
-    </div>
-</section>
-
-<section class="card hero-panel" aria-label="Vessel 3D model">
-    <div class="hero-panel-head">
-        <div>
-            <h2>3D vessel model</h2>
-            <p>Drag to orbit the hull · scroll to zoom · seeded profile of MV Northern Star</p>
-        </div>
-        <div class="hero-actions">
-            <span class="pill pill-live"><span class="live-dot"></span>Model viewer</span>
-        </div>
-    </div>
-    <div class="ship-frame">
-        <div class="ship-canvas" id="ship-host" data-ship role="img" aria-label="Rotating 3D model of a container vessel"></div>
     </div>
 </section>
 
@@ -137,19 +148,3 @@
         </table>
     </div>
 </section>
-
-<script type="module">
-    import('/js/globe.js').then((module) => {
-        const host = document.querySelector('[data-globe]');
-        const info = document.querySelector('[data-globe-info]');
-        if (host && module.startGlobe) {
-            module.startGlobe(host, info);
-        }
-    });
-    import('/js/ship.js').then((module) => {
-        const host = document.querySelector('[data-ship]');
-        if (host && module.startShip) {
-            module.startShip(host);
-        }
-    });
-</script>
