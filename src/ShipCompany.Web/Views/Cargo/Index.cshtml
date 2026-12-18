@@ -4,7 +4,7 @@
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
     Title = "Cargo & Container Yard",
-    Subtitle = "Interactive terminal preview with selectable containers",
+    Subtitle = "End-to-end cargo visibility, container placement and capacity control.",
     Actions = new List<ActionButtonViewModel>
     {
         new() { Text = "Open result page demo", Url = "/Result", Variant = "secondary" }
@@ -13,7 +13,7 @@
 <div class="hero-panel cargo-panel">
     <div class="hero-head">
         <div>
-            <div class="hero-eyebrow">Pelagic terminal</div>
+            <div class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Operations live</div>
             <h2 class="hero-title">Container positions</h2>
             <p class="hero-subtitle">Select a container on the deck to inspect its code, type, and status. The scene rotates slowly and respects reduced-motion preferences.</p>
         </div>
