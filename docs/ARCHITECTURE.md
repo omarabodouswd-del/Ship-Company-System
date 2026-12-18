@@ -69,6 +69,7 @@ Every script is currently an empty starter because schema work is blocked on the
 - Role-based authorization policies are registered centrally and enforced across application layers: requests are authenticated and authorized before reaching business logic or data access, and the same roles are shown in the interface.
 - Sign-up is open to customers. The first Admin account is created only from environment variables and must change their password after the first login. The Admin creates other Admin, PortAgent, and CrewManager accounts from the application.
 - Passwords are hashed with BCrypt before storage. Password change verifies the current password and stores only the new hash. No plaintext password is ever logged, displayed, or stored, and no password or secret is hardcoded.
+- The initial admin bootstrap reads the INITIAL_ADMIN_* environment variables. It fails loudly when any variable is missing, it is idempotent so restarts never create duplicate Admin rows, and it sets a must-change-password flag that the authentication flow enforces at the first login.
 
 ## Validation and Exception Handling Flow
 
