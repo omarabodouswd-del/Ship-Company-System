@@ -201,6 +201,19 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task Stylesheet_UnifiesThemeThroughBootstrapVariables()
+    {
+        var client = _factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/app.css");
+
+        Assert.Contains("--bs-body-bg: var(--ocean-950)", css);
+        Assert.Contains("--bs-card-bg: var(--ocean-800)", css);
+        Assert.Contains("--bs-table-color: var(--color-text)", css);
+        Assert.Contains("--bs-modal-bg: var(--ocean-800)", css);
+    }
+
+    [Fact]
     public async Task Reports_ShowsD3ChartsWithLoadingStates()
     {
         var client = _factory.CreateClient();
