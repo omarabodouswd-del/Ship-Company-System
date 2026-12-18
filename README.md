@@ -4,7 +4,7 @@ A layered ASP.NET Core MVC system for ship company operations, built on .NET 8, 
 
 ## Download
 
-**[ShipCompany-Release-win-x64.zip](https://github.com/omarabodouswd-del/Ship-Company-System/raw/v1.0.0/release-artifacts/v1.0.0/ShipCompany-Release-win-x64.zip)** — ready-to-run Windows package (79 files: `run.bat` one-click launcher + `ShipCompany.Web.exe` + database scripts + docs). Requires the [.NET 8 ASP.NET Core Runtime (Windows x64)](https://dotnet.microsoft.com/download/dotnet/8.0) (one-time install).
+**[ShipCompany-Release-win-x64.zip](https://github.com/omarabodouswd-del/Ship-Company-System/raw/v1.0.0/release-artifacts/v1.0.0/ShipCompany-Release-win-x64.zip)** — ready-to-run Windows package (93 files: `run.bat` one-click launcher + `ShipCompany.Web.exe` + database scripts + docs). Requires the [.NET 8 ASP.NET Core Runtime (Windows x64)](https://dotnet.microsoft.com/download/dotnet/8.0) (one-time install).
 
 **[run.bat](https://github.com/omarabodouswd-del/Ship-Company-System/raw/v1.0.0/release-artifacts/v1.0.0/run.bat)** — launcher only, for an already-extracted package.
 
