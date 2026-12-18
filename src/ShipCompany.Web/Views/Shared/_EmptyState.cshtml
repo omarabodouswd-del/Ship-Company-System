@@ -1,0 +1,13 @@
+@model EmptyStateViewModel
+<div class="empty-state">
+    <span class="empty-state-icon" aria-hidden="true">—</span>
+    <p class="empty-state-title">@Model.Title</p>
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <p class="empty-state-message">@Model.Message</p>
+    }
+    @if (Model.Action is not null)
+    {
+        <partial name="_ActionButton" model="Model.Action" />
+    }
+</div>

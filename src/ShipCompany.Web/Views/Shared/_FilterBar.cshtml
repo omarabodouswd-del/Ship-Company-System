@@ -1,0 +1,11 @@
+@model IReadOnlyList<FilterSummaryViewModel>?
+@if (Model is { Count: > 0 })
+{
+    <div class="filter-bar">
+        <span class="filter-bar-label">Filtered by</span>
+        @foreach (var filter in Model)
+        {
+            <span class="filter-chip"><span class="filter-chip-label">@filter.Label</span> @filter.Value</span>
+        }
+    </div>
+}

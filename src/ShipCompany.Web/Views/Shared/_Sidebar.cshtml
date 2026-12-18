@@ -1,0 +1,30 @@
+@using ShipCompany.Web.UI
+<aside class="app-sidebar" id="app-sidebar">
+    <div class="sidebar-brand">
+        <a asp-controller="Home" asp-action="Index">Ship Company System</a>
+        <span class="sidebar-brand-text">Operations Portal</span>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        @foreach (var group in NavigationMenu.ForUser(User, Context.Request.Path.Value ?? "/"))
+        {
+            <div>
+                <div class="sidebar-group-title">@group.Title</div>
+                <ul class="sidebar-items">
+                    @foreach (var item in group.Items)
+                    {
+                        <li>
+                            @if (item.IsEnabled && item.Url is not null)
+                            {
+                                <a class="sidebar-link @(item.IsActive ? "active" : null)" href="@item.Url" aria-current="@(item.IsActive ? "page" : null)">@item.Text</a>
+                            }
+                            else
+                            {
+                                <span class="sidebar-link-soon" aria-disabled="true">@item.Text<span class="soon-tag">Soon</span></span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </nav>
+</aside>

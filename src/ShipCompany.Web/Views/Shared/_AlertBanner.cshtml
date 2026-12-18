@@ -1,0 +1,14 @@
+@model AlertViewModel?
+@if (Model is not null)
+{
+    <div class="alert alert-@Model.Tone" role="alert" data-auto-dismiss="8000">
+        <div>
+            @if (!string.IsNullOrEmpty(Model.Title))
+            {
+                <div class="alert-title">@Model.Title</div>
+            }
+            <div>@Model.Message</div>
+        </div>
+        <button type="button" class="alert-dismiss" data-alert-dismiss aria-label="Dismiss alert">&times;</button>
+    </div>
+}

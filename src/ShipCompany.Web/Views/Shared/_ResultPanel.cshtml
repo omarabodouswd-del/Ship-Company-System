@@ -1,0 +1,120 @@
+@model ResultPageViewModel
+@{
+    var statusClass = "result-status-" + Model.Result.Status.ToString().ToLowerInvariant();
+    var chartData = JsonSerializer.Serialize(new
+    {
+        type = Model.Chart?.Type,
+        labels = Model.Chart?.Labels,
+        values = Model.Chart?.Values,
+        valueLabel = Model.Chart?.ValueLabel
+    });
+}
+<partial name="_AlertBanner" model="Model.Alert" />
+<div class="result-panel">
+    <section class="result-header @statusClass">
+        <div class="result-icon" aria-hidden="true">@Model.Result.StatusIconGlyph</div>
+        <div>
+            <h2 class="result-title">@Model.Result.Title</h2>
+            @if (!string.IsNullOrEmpty(Model.Result.Message))
+            {
+                <p class="result-message">@Model.Result.Message</p>
+            }
+            <div class="result-meta">
+                @if (Model.Result.Timestamp is not null)
+                {
+                    <span>Completed <strong>@Model.Result.Timestamp.Value.ToString("yyyy-MM-dd HH:mm") UTC</strong></span>
+                }
+                @if (!string.IsNullOrEmpty(Model.Result.ReferenceNumber))
+                {
+                    <span>Reference <strong class="mono">@Model.Result.ReferenceNumber</strong></span>
+                }
+                <span class="status-pill status-pill-@Model.Result.StatusTone">@Model.Result.StatusLabel</span>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.Issues.Count > 0)
+    {
+        <section class="result-section">
+            <h3 class="result-section-title">Issues to resolve</h3>
+            <ul class="issue-list">
+                @foreach (var issue in Model.Issues)
+                {
+                    <li class="issue-item issue-item-@issue.Severity">
+                        @if (!string.IsNullOrEmpty(issue.Field))
+                        {
+                            <span class="issue-field">@issue.Field</span>
+                            <span class="issue-separator">·</span>
+                        }
+                        <span>@issue.Message</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Model.Summary.Count > 0)
+    {
+        <section class="result-section">
+            <h3 class="result-section-title">Summary</h3>
+            <dl class="summary-grid">
+                @foreach (var item in Model.Summary)
+                {
+                    <div class="summary-item">
+                        <dt>@item.Key</dt>
+                        <dd>@(string.IsNullOrEmpty(item.Value) ? "—" : item.Value)</dd>
+                    </div>
+                }
+            </dl>
+        </section>
+    }
+
+    @if (Model.Filters.Count > 0)
+    {
+        <partial name="_FilterBar" model="Model.Filters" />
+    }
+
+    @if (Model.Kpis.Count > 0)
+    {
+        <section class="result-section">
+            <h3 class="result-section-title">Key figures</h3>
+            <partial name="_KpiCards" model="Model.Kpis" />
+        </section>
+    }
+
+    @if (Model.Table is not null)
+    {
+        <section class="result-section">
+            <partial name="_DataTableWrapper" model="Model.Table" />
+        </section>
+    }
+
+    @if (Model.Chart is not null)
+    {
+        <section class="result-section">
+            <h3 class="result-section-title">@Model.Chart.Title</h3>
+            @if (Model.Chart.Labels.Count > 0 && Model.Chart.Values.Count > 0)
+            {
+                <div class="chart-area" data-chart="@chartData">
+                    <canvas id="@Model.Chart.CanvasId" role="img" aria-label="@Model.Chart.Title"></canvas>
+                </div>
+            }
+            else
+            {
+                <div class="chart-fallback">No chart data is available for this result.</div>
+            }
+        </section>
+    }
+
+    <partial name="_Pagination" model="Model.Pagination" />
+
+    @if (Model.Actions.Count > 0)
+    {
+        <div class="result-action-bar">
+            @foreach (var action in Model.Actions)
+            {
+                <partial name="_ActionButton" model="action" />
+            }
+        </div>
+    }
+</div>

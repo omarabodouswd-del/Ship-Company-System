@@ -26,6 +26,32 @@ public class StartupTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task ResultDemo_ReturnsOk_WithResultPanel()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/Result");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("result-panel", html);
+        Assert.Contains("BK-DEMO-2026-0142", html);
+    }
+
+    [Fact]
+    public async Task ResultDemo_SearchVariant_ReturnsOk_WithFilterSummary()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/Result?demo=search");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("filter-chip", html);
+        Assert.Contains("SHP-DEMO-10041", html);
+    }
+
+    [Fact]
     public async Task Login_ReturnsOk_WithAntiforgeryToken()
     {
         var client = _factory.CreateClient();
