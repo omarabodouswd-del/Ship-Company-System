@@ -2,6 +2,14 @@
 
 A layered ASP.NET Core MVC system for ship company operations, built on .NET 8, SQL Server, EF Core, and Cookie Authentication. This repository currently contains the architecture baseline: solution structure, governance documentation, the complete SQL Server script set (schema, seed, queries, views, procedures, triggers, indexes), smoke tests, CI, and the presentation shell. Business modules are not implemented yet; the database design is documented in `docs/SCHEMA_PENDING.md`.
 
+## Download
+
+**[ShipCompany-Release-win-x64.zip](https://github.com/omarabodouswd-del/Ship-Company-System/raw/v1.0.0/release-artifacts/v1.0.0/ShipCompany-Release-win-x64.zip)** — ready-to-run Windows package (79 files: `run.bat` one-click launcher + `ShipCompany.Web.exe` + database scripts + docs). Requires the [.NET 8 ASP.NET Core Runtime (Windows x64)](https://dotnet.microsoft.com/download/dotnet/8.0) (one-time install).
+
+**[run.bat](https://github.com/omarabodouswd-del/Ship-Company-System/raw/v1.0.0/release-artifacts/v1.0.0/run.bat)** — launcher only, for an already-extracted package.
+
+Extract the zip and double-click `run.bat` — it configures the connection, offers database creation and first-run admin setup, starts the server on http://localhost:5080 and opens your browser. Full details in the [v1.0.0 release notes](https://github.com/omarabodouswd-del/Ship-Company-System/releases/tag/v1.0.0).
+
 ## Solution Structure
 
 | Project | Purpose |
