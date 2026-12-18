@@ -114,11 +114,20 @@ export function startGlobe(host, infoHost) {
     scene.background = new THREE.Color('#020913');
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.set(0, 0.15, 3.25);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+    } catch {
+        host.classList.add('scene-status', 'scene-status-error');
+        host.textContent = '3D preview unavailable in this browser';
+        return;
+    }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    renderer.domElement.setAttribute('role', 'img');
+    renderer.domElement.setAttribute('aria-label', 'Interactive globe with port pins and vessel routes, preview data');
     host.appendChild(renderer.domElement);
     scene.add(new THREE.AmbientLight(0x668db0, 0.85));
     const sun = new THREE.DirectionalLight(0xe6f6ff, 2.6);
@@ -345,4 +354,28 @@ export function startGlobe(host, infoHost) {
             });
         }
     }
+    window.addEventListener('pagehide', () => {
+        cancelAnimationFrame(raf);
+        observer.disconnect();
+        scene.traverse((o) => {
+            if (o.geometry) {
+                o.geometry.dispose();
+            }
+            const mat = o.material;
+            if (Array.isArray(mat)) {
+                mat.forEach((m) => {
+                    if (m.map) {
+                        m.map.dispose();
+                    }
+                    m.dispose();
+                });
+            } else if (mat) {
+                if (mat.map) {
+                    mat.map.dispose();
+                }
+                mat.dispose();
+            }
+        });
+        renderer.dispose();
+    });
 }

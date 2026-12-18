@@ -73,7 +73,18 @@
 </div>
 @section Scripts {
     <script type="module">
-        import { startGlobe } from '/js/globe.js';
-        startGlobe(document.getElementById('globe-stage'), document.getElementById('globe-info'));
+        const host = document.getElementById('globe-stage');
+        host.classList.add('scene-status');
+        host.textContent = 'Loading 3D scene';
+        import('/js/globe.js')
+            .then((module) => {
+                host.classList.remove('scene-status');
+                host.textContent = '';
+                module.startGlobe(host, document.getElementById('globe-info'));
+            })
+            .catch(() => {
+                host.classList.add('scene-status-error');
+                host.textContent = '3D preview unavailable in this browser';
+            });
     </script>
 }

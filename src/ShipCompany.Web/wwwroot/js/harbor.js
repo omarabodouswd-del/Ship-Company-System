@@ -20,11 +20,20 @@ export function startHarbor(host) {
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 180);
     camera.position.set(0, 8, reduced ? 19 : 22);
     camera.lookAt(0, 1, 0);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+    } catch {
+        host.classList.add('scene-status', 'scene-status-error');
+        host.textContent = '3D preview unavailable in this browser';
+        return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
+    renderer.domElement.setAttribute('role', 'img');
+    renderer.domElement.setAttribute('aria-label', 'Cinematic harbor scene with a container ship at sea');
     host.appendChild(renderer.domElement);
     scene.add(new THREE.HemisphereLight(0x98d9f4, 0x07101c, 1.6));
     const sun = new THREE.DirectionalLight(0xffbd79, 3.3);
@@ -182,4 +191,20 @@ export function startHarbor(host) {
     const observer = new ResizeObserver(resize);
     observer.observe(host);
     resize();
+    window.addEventListener('pagehide', () => {
+        cancelAnimationFrame(raf);
+        observer.disconnect();
+        scene.traverse((o) => {
+            if (o.geometry) {
+                o.geometry.dispose();
+            }
+            const mat = o.material;
+            if (Array.isArray(mat)) {
+                mat.forEach((m) => m.dispose());
+            } else if (mat) {
+                mat.dispose();
+            }
+        });
+        renderer.dispose();
+    });
 }
