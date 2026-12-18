@@ -1,0 +1,17 @@
+@model IReadOnlyList<KpiCardViewModel>?
+@if (Model is { Count: > 0 })
+{
+    <div class="kpi-grid">
+        @foreach (var kpi in Model)
+        {
+            <div class="stat-card @(kpi.Tone is null ? null : "stat-card-tone-" + kpi.Tone)">
+                <div class="stat-card-label">@kpi.Label</div>
+                <div class="stat-card-value">@(string.IsNullOrEmpty(kpi.Value) ? "—" : kpi.Value)</div>
+                @if (!string.IsNullOrEmpty(kpi.Hint))
+                {
+                    <div class="stat-card-hint">@kpi.Hint</div>
+                }
+            </div>
+        }
+    </div>
+}

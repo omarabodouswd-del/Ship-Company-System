@@ -70,6 +70,8 @@ PublishScripts/
 secrets.json
 appsettings.*.Local.json
 appsettings.Local.json
+appsettings.*.local.json
+appsettings.local.json
 **/Properties/ServiceDependencies.json
 **/Properties/serviceDependencies*.json
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using ShipCompany.Web.Models;
+using ShipCompany.Web.ViewModels;
 
 namespace ShipCompany.Web.Controllers;
 
@@ -10,7 +11,7 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult Login()
     {
-        ViewData["Breadcrumb"] = new List<BreadcrumbItem>
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel>
         {
             new("Sign in", null)
         };
@@ -20,7 +21,7 @@ public class AccountController : Controller
     [HttpPost]
     public IActionResult Login(LoginViewModel model)
     {
-        ViewData["Breadcrumb"] = new List<BreadcrumbItem>
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel>
         {
             new("Sign in", null)
         };
@@ -43,7 +44,7 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult AccessDenied()
     {
-        ViewData["Breadcrumb"] = new List<BreadcrumbItem>
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel>
         {
             new("Access denied", null)
         };

@@ -1,0 +1,31 @@
+@model PaginationViewModel?
+@if (Model is not null && Model.TotalPages > 1)
+{
+    <div class="pagination-bar">
+        <div class="pagination-info">Page @Model.PageIndex of @Model.TotalPages · @Model.TotalItems records</div>
+        <div class="pagination-actions">
+            @if (Model.PreviousUrl is not null)
+            {
+                <a class="btn btn-secondary btn-sm" href="@Model.PreviousUrl">Previous</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary btn-sm" disabled>Previous</button>
+            }
+            @if (Model.NextUrl is not null)
+            {
+                <a class="btn btn-secondary btn-sm" href="@Model.NextUrl">Next</a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary btn-sm" disabled>Next</button>
+            }
+        </div>
+    </div>
+}
+else if (Model is not null && Model.TotalItems > 0)
+{
+    <div class="pagination-bar">
+        <div class="pagination-info">@Model.TotalItems records</div>
+    </div>
+}

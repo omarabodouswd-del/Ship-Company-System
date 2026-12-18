@@ -1,0 +1,16 @@
+@model ResultPageViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.PageTitle,
+    Subtitle = Model.PageSubtitle,
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Confirmation demo", Url = "/Result", Variant = "secondary" },
+        new() { Text = "Validation demo", Url = "/Result?demo=validation", Variant = "secondary" },
+        new() { Text = "Search demo", Url = "/Result?demo=search", Variant = "secondary" }
+    }
+})" />
+<partial name="_ResultPanel" model="Model" />

@@ -1,0 +1,44 @@
+<header class="app-topbar">
+    <div class="topbar-start">
+        <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-controls="app-sidebar" aria-expanded="true" aria-label="Toggle navigation">
+            <span class="sidebar-toggle-lines" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </button>
+        <span class="topbar-page-title">@(ViewData["Title"] ?? "Dashboard")</span>
+        <partial name="_Breadcrumbs" model="@(ViewData["Breadcrumb"] as IReadOnlyList<BreadcrumbItemViewModel>)" />
+    </div>
+    <div class="topbar-end">
+        <div class="topbar-identity">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="topbar-user-name">@User.Identity.Name</div>
+                <div class="topbar-role">
+                    @foreach (var role in User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).DefaultIfEmpty("No role"))
+                    {
+                        <span class="role-badge">@role</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="topbar-user-name">Guest</div>
+                <div class="topbar-role">
+                    <span class="role-badge role-badge-muted">Not signed in</span>
+                </div>
+            }
+        </div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-danger btn-sm">Sign out</button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
+        }
+    </div>
+</header>

@@ -1,0 +1,18 @@
+@model IReadOnlyList<BreadcrumbItemViewModel>?
+<ol class="breadcrumbs" aria-label="Breadcrumb">
+    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+    @if (Model is not null)
+    {
+        @foreach (var item in Model)
+        {
+            @if (item.Url is null)
+            {
+                <li class="is-active" aria-current="page">@item.Title</li>
+            }
+            else
+            {
+                <li><a href="@item.Url">@item.Title</a></li>
+            }
+        }
+    }
+</ol>

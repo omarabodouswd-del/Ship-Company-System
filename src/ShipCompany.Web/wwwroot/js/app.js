@@ -1,0 +1,168 @@
+(function () {
+    var sidebar = document.getElementById('app-sidebar');
+    var toggle = document.getElementById('sidebar-toggle');
+
+    function isDesktop() {
+        return window.matchMedia('(min-width: 992px)').matches;
+    }
+
+    function syncToggleState(open) {
+        if (!toggle) {
+            return;
+        }
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    if (sidebar && toggle) {
+        syncToggleState(isDesktop());
+        toggle.addEventListener('click', function () {
+            if (isDesktop()) {
+                var collapsed = sidebar.classList.toggle('is-collapsed');
+                syncToggleState(!collapsed);
+            } else {
+                var open = sidebar.classList.toggle('is-open');
+                syncToggleState(open);
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                sidebar.classList.remove('is-open');
+                syncToggleState(isDesktop());
+            }
+        });
+    }
+
+    var navLinks = document.querySelectorAll('.sidebar-link');
+    Array.prototype.forEach.call(navLinks, function (link) {
+        link.addEventListener('click', function () {
+            if (!isDesktop() && sidebar) {
+                sidebar.classList.remove('is-open');
+                syncToggleState(false);
+            }
+        });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-auto-dismiss]'), function (alert) {
+        var delay = parseInt(alert.getAttribute('data-auto-dismiss'), 10);
+        if (!isNaN(delay) && delay > 0) {
+            window.setTimeout(function () {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, delay);
+        }
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-alert-dismiss]'), function (button) {
+        button.addEventListener('click', function () {
+            var alert = button.closest('.alert');
+            if (alert && alert.parentNode) {
+                alert.parentNode.removeChild(alert);
+            }
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        var target = event.target.closest('[data-confirm]');
+        if (!target) {
+            return;
+        }
+        var message = target.getAttribute('data-confirm') || 'Continue with this action?';
+        if (!window.confirm(message)) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    });
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (form.hasAttribute && form.hasAttribute('data-confirm')) {
+            var message = form.getAttribute('data-confirm') || 'Continue with this action?';
+            if (!window.confirm(message)) {
+                event.preventDefault();
+                return;
+            }
+        }
+        if (form.hasAttribute && form.hasAttribute('data-loading-form')) {
+            Array.prototype.forEach.call(form.querySelectorAll('button[type="submit"]'), function (button) {
+                button.disabled = true;
+                button.classList.add('is-loading');
+            });
+        }
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-print]'), function (button) {
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            window.print();
+        });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-table-filter]'), function (input) {
+        var tableId = input.getAttribute('data-table-filter');
+        var table = document.getElementById(tableId);
+        if (!table) {
+            return;
+        }
+        input.addEventListener('input', function () {
+            var query = input.value.trim().toLowerCase();
+            Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function (row) {
+                var text = row.textContent.toLowerCase();
+                row.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
+            });
+        });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-chart]'), function (host) {
+        try {
+            if (typeof Chart === 'undefined') {
+                return;
+            }
+            var canvas = host.querySelector('canvas');
+            if (!canvas) {
+                return;
+            }
+            var raw = host.getAttribute('data-chart');
+            if (!raw) {
+                return;
+            }
+            var payload = JSON.parse(raw);
+            if (!payload || !Array.isArray(payload.labels) || !Array.isArray(payload.values) || payload.labels.length === 0 || payload.values.length === 0) {
+                return;
+            }
+            var isLine = payload.type === 'line';
+            new Chart(canvas, {
+                type: payload.type || 'bar',
+                data: {
+                    labels: payload.labels,
+                    datasets: [{
+                        label: payload.valueLabel || '',
+                        data: payload.values,
+                        backgroundColor: isLine ? 'rgba(13, 148, 136, 0.15)' : 'rgba(13, 148, 136, 0.65)',
+                        borderColor: 'rgba(13, 148, 136, 1)',
+                        borderWidth: isLine ? 2 : 0,
+                        tension: 0.3,
+                        fill: isLine
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            return;
+        }
+    });
+})();

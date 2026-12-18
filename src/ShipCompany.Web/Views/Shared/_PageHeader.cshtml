@@ -1,0 +1,19 @@
+@model PageHeaderViewModel
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>@Model.Title</h1>
+        @if (!string.IsNullOrEmpty(Model.Subtitle))
+        {
+            <p class="page-header-subtitle">@Model.Subtitle</p>
+        }
+    </div>
+    @if (Model.Actions.Count > 0)
+    {
+        <div class="page-header-actions">
+            @foreach (var action in Model.Actions)
+            {
+                <partial name="_ActionButton" model="action" />
+            }
+        </div>
+    }
+</div>

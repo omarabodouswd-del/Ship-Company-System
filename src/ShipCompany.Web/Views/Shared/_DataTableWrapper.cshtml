@@ -1,0 +1,53 @@
+@model ResultTableViewModel
+@{
+    var tableId = "data-table-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+}
+<div class="table-toolbar">
+    @if (!string.IsNullOrEmpty(Model.Title))
+    {
+        <h3 class="table-toolbar-title">@Model.Title</h3>
+    }
+    @if (Model.Rows.Count > 0 && Model.Columns.Count > 0)
+    {
+        <input type="search" class="form-control table-filter-input" data-table-filter="@tableId" placeholder="Filter rows" aria-label="Filter table rows" />
+    }
+</div>
+@if (Model.Rows.Count == 0 || Model.Columns.Count == 0)
+{
+    <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = Model.EmptyTitle, Message = Model.EmptyMessage })" />
+}
+else
+{
+    <div class="data-table-wrapper">
+        <table class="data-table" id="@tableId">
+            <thead>
+                <tr>
+                    @foreach (var column in Model.Columns)
+                    {
+                        <th scope="col">@column</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        @for (var index = 0; index < Model.Columns.Count; index++)
+                        {
+                            var cell = index < row.Count ? row[index] : null;
+                            var text = string.IsNullOrEmpty(cell?.Text) ? "—" : cell!.Text;
+                            @if (cell?.Tone is not null)
+                            {
+                                <td><span class="status-pill status-pill-@cell.Tone">@text</span></td>
+                            }
+                            else
+                            {
+                                <td>@text</td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

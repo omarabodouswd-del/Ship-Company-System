@@ -1,0 +1,21 @@
+@model ActionButtonViewModel
+@if (Model.IsPrint)
+{
+    <button type="button" class="btn btn-@Model.Variant" data-print>@Model.Text</button>
+}
+else if (Model.Url is not null && Model.ConfirmMessage is not null)
+{
+    <a class="btn btn-@Model.Variant" href="@Model.Url" data-confirm="@Model.ConfirmMessage">@Model.Text</a>
+}
+else if (Model.Url is not null)
+{
+    <a class="btn btn-@Model.Variant" href="@Model.Url">@Model.Text</a>
+}
+else if (Model.ConfirmMessage is not null)
+{
+    <button type="button" class="btn btn-@Model.Variant" data-confirm="@Model.ConfirmMessage">@Model.Text</button>
+}
+else
+{
+    <button type="button" class="btn btn-@Model.Variant">@Model.Text</button>
+}
