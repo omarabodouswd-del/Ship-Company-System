@@ -222,4 +222,17 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
     }
+
+    [Fact]
+    public async Task Globe_UsesBeaconModel()
+    {
+        var client = _factory.CreateClient();
+
+        var js = await client.GetStringAsync("/js/globe.js");
+
+        Assert.Contains("QuadraticBezierCurve3", js);
+        Assert.Contains("beacons", js);
+        Assert.Contains("0xf59e0b", js);
+        Assert.Contains("MeshPhongMaterial", js);
+    }
 }
