@@ -194,4 +194,32 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("#164e63", css);
         Assert.Contains("border-radius: 99px", css);
     }
+
+    [Fact]
+    public async Task Dashboard_ShowsD3ChartsWithLoadingStates()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Contains("charts.js", html);
+        Assert.Contains("Voyage revenue trend", html);
+        Assert.Contains("Fleet utilization by route group", html);
+        Assert.Contains("Fleet readiness", html);
+        Assert.Contains("Compliance attention", html);
+        Assert.Contains("Export report data", html);
+        Assert.Contains("d3-shape", html);
+    }
+
+    [Fact]
+    public async Task D3ShapeAssets_AreServed()
+    {
+        var client = _factory.CreateClient();
+
+        foreach (var path in new[] { "/lib/d3-shape/d3-shape.min.mjs", "/lib/d3-shape/d3-path.mjs", "/js/charts.js" })
+        {
+            var response = await client.GetAsync(path);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+    }
 }
