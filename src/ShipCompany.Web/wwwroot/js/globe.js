@@ -42,16 +42,90 @@ export function startGlobe(host, infoHost) {
     renderer.domElement.setAttribute('role', 'img');
     renderer.domElement.setAttribute('aria-label', 'Interactive globe with amber port pins and moving vessel beacons, preview data');
     host.appendChild(renderer.domElement);
+    const makePlanetTexture = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const ocean = ctx.createLinearGradient(0, 0, 0, 256);
+        ocean.addColorStop(0, '#0b3b63');
+        ocean.addColorStop(0.5, '#062a4a');
+        ocean.addColorStop(1, '#0b3b63');
+        ctx.fillStyle = ocean;
+        ctx.fillRect(0, 0, 512, 256);
+        let seed = 42;
+        const rand = () => {
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            return seed / 4294967296;
+        };
+        const landColors = ['#0e5f47', '#127a56', '#0c4f3c', '#1a7a4f', '#0b5b45'];
+        for (let blob = 0; blob < 16; blob += 1) {
+            const cx = rand() * 512;
+            const cy = 34 + rand() * 188;
+            const base = 18 + rand() * 42;
+            ctx.fillStyle = landColors[blob % landColors.length];
+            ctx.beginPath();
+            for (let step = 0; step < 14; step += 1) {
+                const angle = (step / 14) * Math.PI * 2;
+                const radius = base * (0.55 + rand() * 0.8);
+                const x = cx + Math.cos(angle) * radius * 1.6;
+                const y = cy + Math.sin(angle) * radius;
+                if (step === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.globalAlpha = 0.1;
+        ctx.fillStyle = '#9ff3ff';
+        for (let lat = 24; lat < 256; lat += 32) {
+            ctx.fillRect(0, lat, 512, 1);
+        }
+        ctx.globalAlpha = 1;
+        return new THREE.CanvasTexture(canvas);
+    };
+    const makeCloudTexture = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        let seed = 7;
+        const rand = () => {
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            return seed / 4294967296;
+        };
+        for (let wisp = 0; wisp < 26; wisp += 1) {
+            const cx = rand() * 512;
+            const cy = 30 + rand() * 196;
+            const radius = 14 + rand() * 30;
+            const cloud = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+            cloud.addColorStop(0, 'rgba(220, 240, 255, 0.5)');
+            cloud.addColorStop(1, 'rgba(220, 240, 255, 0)');
+            ctx.fillStyle = cloud;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, radius * 1.9, radius * 0.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        return new THREE.CanvasTexture(canvas);
+    };
     const globe = new THREE.Group();
     scene.add(globe);
     const sphere = new THREE.Mesh(
         new THREE.SphereGeometry(1, 64, 64),
-        new THREE.MeshPhongMaterial({ color: 0x062a4a, emissive: 0x021a33, shininess: 18, transparent: true, opacity: 0.96 })
+        new THREE.MeshPhongMaterial({ map: makePlanetTexture(), emissive: 0x021a33, shininess: 18, transparent: true, opacity: 0.96 })
     );
     globe.add(sphere);
+    const clouds = new THREE.Mesh(
+        new THREE.SphereGeometry(1.022, 48, 48),
+        new THREE.MeshPhongMaterial({ map: makeCloudTexture(), transparent: true, opacity: 0.55, depthWrite: false, shininess: 4 })
+    );
+    globe.add(clouds);
     const wire = new THREE.Mesh(
-        new THREE.SphereGeometry(1.01, 24, 24),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.07 })
+        new THREE.SphereGeometry(1.035, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.05 })
     );
     globe.add(wire);
     const glow = new THREE.Mesh(
@@ -59,6 +133,11 @@ export function startGlobe(host, infoHost) {
         new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.06, side: THREE.BackSide })
     );
     globe.add(glow);
+    const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(1.16, 32, 32),
+        new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.035, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    globe.add(halo);
     const latLon = (lat, lon, r) => {
         const phi = ((90 - lat) * Math.PI) / 180;
         const theta = ((lon + 180) * Math.PI) / 180;
@@ -227,6 +306,7 @@ export function startGlobe(host, infoHost) {
                 pulse.position.copy(data.curve.getPoint(data.t));
             });
             dust.rotation.y += 0.0007;
+            clouds.rotation.y += 0.0011;
         }
         render();
     };
@@ -245,10 +325,16 @@ export function startGlobe(host, infoHost) {
                 o.geometry.dispose();
             }
             const mat = o.material;
+            const release = (m) => {
+                if (m.map) {
+                    m.map.dispose();
+                }
+                m.dispose();
+            };
             if (Array.isArray(mat)) {
-                mat.forEach((m) => m.dispose());
+                mat.forEach(release);
             } else if (mat) {
-                mat.dispose();
+                release(mat);
             }
         });
         renderer.dispose();
