@@ -138,8 +138,8 @@
                     datasets: [{
                         label: payload.valueLabel || '',
                         data: payload.values,
-                        backgroundColor: isLine ? 'rgba(13, 148, 136, 0.15)' : 'rgba(13, 148, 136, 0.65)',
-                        borderColor: 'rgba(13, 148, 136, 1)',
+                        backgroundColor: isLine ? 'rgba(0, 210, 230, 0.15)' : 'rgba(0, 210, 230, 0.55)',
+                        borderColor: 'rgba(0, 240, 255, 0.95)',
                         borderWidth: isLine ? 2 : 0,
                         tension: 0.3,
                         fill: isLine
@@ -151,12 +151,29 @@
                     plugins: {
                         legend: {
                             display: true,
-                            position: 'bottom'
+                            position: 'bottom',
+                            labels: {
+                                color: '#8fa3b8'
+                            }
                         }
                     },
                     scales: {
                         y: {
-                            beginAtZero: true
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(148, 197, 233, 0.12)'
+                            },
+                            ticks: {
+                                color: '#8fa3b8'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(148, 197, 233, 0.08)'
+                            },
+                            ticks: {
+                                color: '#8fa3b8'
+                            }
                         }
                     }
                 }

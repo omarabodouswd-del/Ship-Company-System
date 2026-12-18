@@ -1,32 +1,35 @@
 @model LoginViewModel
 @{
+    Layout = "_LayoutAuth";
     ViewData["Title"] = "Sign in";
 }
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm mt-5">
-                <div class="card-body p-4">
-                    <h1 class="h4 mb-3">Sign in</h1>
-                    <form asp-controller="Account" asp-action="Login" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                        <div class="mb-3">
-                            <label asp-for="UserName" class="form-label"></label>
-                            <input asp-for="UserName" class="form-control" autocomplete="username" />
-                            <span asp-validation-for="UserName" class="text-danger"></span>
-                        </div>
-                        <div class="mb-3">
-                            <label asp-for="Password" class="form-label"></label>
-                            <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                            <span asp-validation-for="Password" class="text-danger"></span>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Sign in</button>
-                    </form>
-                </div>
+<div class="auth-shell">
+    <div class="auth-scene" id="auth-scene" data-harbor-host aria-hidden="true"></div>
+    <div class="auth-card">
+        <div class="auth-brand">Ship Company System</div>
+        <h1 class="auth-title">Maritime command center</h1>
+        <p class="auth-subtitle">Sign in to manage fleet readiness, voyage execution, cargo visibility, and port operations.</p>
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label"></label>
+                <input asp-for="UserName" class="form-control" autocomplete="username" placeholder="Your user name" />
+                <span asp-validation-for="UserName" class="text-danger"></span>
             </div>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Your password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign in</button>
+        </form>
+        <div class="auth-footer">Role-based access · Admin · Customer · Port Agent · Crew Manager</div>
     </div>
 </div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script type="module">
+        import { startHarbor } from '/js/harbor.js';
+        startHarbor(document.getElementById('auth-scene'));
+    </script>
 }
