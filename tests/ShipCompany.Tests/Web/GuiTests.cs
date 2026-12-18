@@ -92,7 +92,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        foreach (var path in new[] { "/", "/Account/Login", "/Result", "/Cargo" })
+        foreach (var path in new[] { "/", "/Account/Login", "/Result", "/Cargo", "/Account/ChangePassword" })
         {
             var html = await client.GetStringAsync(path);
             Assert.DoesNotContain("style=\"", html);

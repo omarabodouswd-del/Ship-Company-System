@@ -28,7 +28,7 @@ ShipCompany.Web is an ASP.NET Core MVC application with Razor Views, Bootstrap 5
 
 ShipCompany.Application defines the service contracts and base abstractions of the system:
 
-- Service interfaces describe the confirmed user-facing flows: sign up, sign in, sign out, change password, initial admin provisioning from environment variables, and account creation by an Admin. Implementations arrive with the business modules; the baseline defines contracts only.
+- Service interfaces describe the confirmed user-facing flows: sign up, sign in, sign out, change password, initial admin provisioning from environment variables, and account creation by an Admin. These account flows are implemented in the Infrastructure layer (BCrypt hashing, EF Core persistence, cookie sign-in) and wired through the presentation layer; the remaining business modules follow the same contracts.
 - Base abstractions include a generic repository interface, a unit of work interface, a password hashing interface, and a marker interface for application services.
 - The application layer orchestrates domain rules and data access through these interfaces. It contains no SQL, no HTTP concerns, and no UI concerns.
 

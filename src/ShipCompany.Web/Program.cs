@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add(new ShipCompany.Web.Filters.MustChangePasswordFilter());
 });
 
 builder.Services.AddAntiforgery(options =>
@@ -50,10 +51,26 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ShipCompany.Application.Services.IAuthenticationService, ShipCompany.Infrastructure.Security.AuthenticationService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IAccountProvisioningService, ShipCompany.Infrastructure.Security.AccountProvisioningService>();
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        await scope.ServiceProvider.GetRequiredService<ShipCompany.Application.Services.IAccountProvisioningService>().ProvisionInitialAdminAsync();
+    }
+    catch (System.Data.Common.DbException ex)
+    {
+        app.Logger.LogError(ex, "Initial admin provisioning could not reach the database.");
+    }
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePagesWithReExecute("/Home/Error");
