@@ -1,32 +1,58 @@
 @{
     ViewData["Title"] = "Dashboard";
 }
-<partial name="_PageHeader" model="@(new PageHeaderViewModel
-{
-    Title = "Dashboard",
-    Subtitle = "System overview and quick actions",
-    Actions = new List<ActionButtonViewModel>
-    {
-        new() { Text = "Open result page demo", Url = "/Result", Variant = "primary" }
-    }
-})" />
-<div class="row g-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h5">Welcome to the Ship Company System</h2>
-                <p class="text-muted-app mb-0">The architecture baseline is in place: the layered solution, the role-aware application shell, and the standardized result page. Operational dashboards will populate once the database schema and business modules are delivered.</p>
-            </div>
+<div class="hero-panel">
+    <div class="hero-head">
+        <div>
+            <div class="hero-eyebrow">Global route intelligence</div>
+            <h1 class="hero-title">Maritime operations command center</h1>
+            <p class="hero-subtitle">Fleet readiness, voyage execution, cargo visibility, and port operations in one role-aware workspace. Drag the globe to orbit, scroll to zoom, and select a port, lane, or vessel marker for details.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="preview-chip preview-chip-cyan">Preview network data</span>
+            <span class="preview-chip">Drag to orbit · scroll to zoom</span>
         </div>
     </div>
+    <div class="globe-stage" id="globe-stage" data-globe-host></div>
+    <div class="globe-info" id="globe-info" hidden>
+        <button type="button" class="globe-info-close" data-globe-close aria-label="Close information">&times;</button>
+        <div class="globe-info-kind" data-globe-kind>Selection</div>
+        <div class="globe-info-name" data-globe-name></div>
+        <div class="globe-info-detail" data-globe-detail></div>
+    </div>
+</div>
+<div class="kpi-grid mt-4">
+    <div class="stat-card stat-card-tone-info">
+        <div class="stat-card-label">Fleet vessels</div>
+        <div class="stat-card-value">16</div>
+        <div class="stat-card-hint">Preview snapshot · seeded demo fleet</div>
+    </div>
+    <div class="stat-card stat-card-tone-success">
+        <div class="stat-card-label">Voyages planned</div>
+        <div class="stat-card-value">60</div>
+        <div class="stat-card-hint">Preview snapshot · all lifecycle stages</div>
+    </div>
+    <div class="stat-card stat-card-tone-warning">
+        <div class="stat-card-label">Bookings active</div>
+        <div class="stat-card-value">50</div>
+        <div class="stat-card-hint">Preview snapshot · seeded demo data</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-label">Ports connected</div>
+        <div class="stat-card-value">16</div>
+        <div class="stat-card-hint">Preview snapshot · regional network</div>
+    </div>
+</div>
+<div class="row g-4 mt-4">
     <div class="col-lg-6">
         <div class="card">
             <div class="card-header">Operations data</div>
             <div class="card-body">
                 <partial name="_EmptyState" model="@(new EmptyStateViewModel
                 {
-                    Title = "No operational data yet",
-                    Message = "Vessels, voyages, bookings, and shipments will appear here after the schema and business modules are delivered."
+                    Title = "Operational modules connect here",
+                    Message = "Vessels, voyages, bookings, and shipments will populate these panels as the business modules bind to the SQL Server data layer. The schema, seed data, reports, and integrity rules are already delivered under database/.",
+                    Action = new ActionButtonViewModel { Text = "Open the result page demo", Url = "/Result", Variant = "primary" }
                 })" />
             </div>
         </div>
@@ -37,11 +63,28 @@
             <div class="card-body">
                 <partial name="_EmptyState" model="@(new EmptyStateViewModel
                 {
-                    Title = "No reports yet",
-                    Message = "Statistical and managerial reports will appear here. The standardized result page shows how report output will look.",
+                    Title = "Statistical and managerial reports",
+                    Message = "Reporting views and stored procedures cover voyage utilization, profitability, revenue by route, maintenance cost, crew availability, expiring certificates, invoices, and claims. The standardized result page shows how report output will look.",
                     Action = new ActionButtonViewModel { Text = "View the result page demo", Url = "/Result", Variant = "secondary" }
                 })" />
             </div>
         </div>
     </div>
 </div>
+@section Scripts {
+    <script type="module">
+        const host = document.getElementById('globe-stage');
+        host.classList.add('scene-status');
+        host.textContent = 'Loading 3D scene';
+        import('/js/globe.js')
+            .then((module) => {
+                host.classList.remove('scene-status');
+                host.textContent = '';
+                module.startGlobe(host, document.getElementById('globe-info'));
+            })
+            .catch(() => {
+                host.classList.add('scene-status-error');
+                host.textContent = '3D preview unavailable in this browser';
+            });
+    </script>
+}
