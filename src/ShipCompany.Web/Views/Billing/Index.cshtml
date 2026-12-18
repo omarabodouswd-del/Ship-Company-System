@@ -1,0 +1,139 @@
+@using ShipCompany.Web.ViewModels
+@{
+    ViewData["Title"] = "Billing & Claims";
+    var header = new PageHeaderViewModel
+    {
+        Title = "Billing & Claims",
+        Subtitle = "Monitor invoices, settle balances and manage cargo claims.",
+        ShowSearch = true
+    };
+    var newClaim = new ActionButtonViewModel { Text = "New claim", Url = "/Result?demo=claim", Variant = "primary" };
+    var download = new ActionButtonViewModel { Text = "Download", Url = "/Result?demo=export", Variant = "ghost" };
+    var tiles = new List<MetricTileViewModel>
+    {
+        new() { Label = "Open receivables", Value = "$" + SnapshotData.OpenReceivables.ToString("N0"), Sub = SnapshotData.InvoicesAwaitingSettlement + " invoices awaiting settlement", Icon = "dollar" },
+        new() { Label = "Claims under review", Value = SnapshotData.ClaimsUnderReview.ToString(), Sub = "Seeded claim register", Icon = "doc" },
+        new() { Label = "Revenue this quarter", Value = "$" + SnapshotData.QuarterRevenue.ToString("N0"), Sub = "Seeded invoice totals · Q4 2026", Icon = "chart" }
+    };
+}
+<partial name="_PageHeader" model="header" />
+
+<section class="stat-grid stat-grid-3" aria-label="Billing key metrics">
+    @foreach (var tile in tiles)
+    {
+        <partial name="_MetricTile" model="tile" />
+    }
+</section>
+
+<section class="card" aria-label="Invoices and payments">
+    <div class="card-head">
+        <h2>Invoices &amp; payments</h2>
+        <div class="card-head-actions">
+            <span class="muted">Customer view is limited to your company</span>
+            <partial name="_ActionButton" model="download" />
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-compact">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Due date</th>
+                    <th>Payment status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var invoice in SnapshotData.Invoices)
+                {
+                    <tr>
+                        <td>
+                            <div class="cell-main">@invoice.Customer</div>
+                            <div class="cell-sub">@invoice.Code</div>
+                        </td>
+                        <td><div class="cell-main">$@invoice.Amount.ToString("N0")</div></td>
+                        <td>@invoice.DueDate</td>
+                        <td>
+                            @if (invoice.Status == "Unpaid")
+                            {
+                                <span class="pill pill-amber">Unpaid</span>
+                            }
+                            else if (invoice.Status == "PartiallyPaid")
+                            {
+                                <span class="pill pill-cyan">Partially paid</span>
+                            }
+                            else
+                            {
+                                <span class="pill pill-green">Paid</span>
+                            }
+                        </td>
+                        <td class="cell-action">
+                            @if (invoice.Status == "FullyPaid")
+                            {
+                                <a class="table-action" href="/Result">View</a>
+                            }
+                            else
+                            {
+                                <a class="table-action table-action-strong" href="/Result?demo=pay">Pay now</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" aria-label="Cargo claims">
+    <div class="card-head">
+        <h2>Cargo claims</h2>
+        <div class="card-head-actions">
+            <span class="muted">Submit and track cargo claim resolution</span>
+            <partial name="_ActionButton" model="newClaim" />
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-compact">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Claim type</th>
+                    <th>Filed</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in SnapshotData.Claims)
+                {
+                    <tr>
+                        <td>
+                            <div class="cell-main">@claim.Code</div>
+                            <div class="cell-sub">$@claim.Amount.ToString("N0") declared</div>
+                        </td>
+                        <td>@claim.ClaimType</td>
+                        <td>@claim.Filed</td>
+                        <td>
+                            @if (claim.Status == "Submitted")
+                            {
+                                <span class="pill pill-cyan">Submitted</span>
+                            }
+                            else if (claim.Status == "UnderReview")
+                            {
+                                <span class="pill pill-amber">Under review</span>
+                            }
+                            else if (claim.Status == "Rejected")
+                            {
+                                <span class="pill pill-rose">Rejected</span>
+                            }
+                            else
+                            {
+                                <span class="pill pill-green">@(claim.Status == "Settled" ? "Settled" : "Approved")</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

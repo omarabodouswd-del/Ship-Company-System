@@ -29,6 +29,12 @@
             </footer>
         </div>
     </div>
+    @if (TempData["StatusMessage"] is string toastMessage)
+    {
+        <div class="toast-stack" data-toast-stack role="status" aria-live="polite">
+            <div class="toast-item">@toastMessage</div>
+        </div>
+    }
     @if (User.Identity?.IsAuthenticated == true)
     {
         <partial name="_PasswordModal" model="@(new ChangePasswordViewModel())" />

@@ -156,11 +156,13 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
         await PostLoginAsync(client, "agent01x", TestPassword);
         var asAgent = await client.GetStringAsync("/");
         Assert.DoesNotContain("Administration", asAgent);
-        Assert.Contains("Fleet Operations", asAgent);
+        Assert.Contains("Port Operations", asAgent);
+        Assert.DoesNotContain("Executive Reports", asAgent);
 
         await PostLoginAsync(client, "admin01x", TestPassword);
         var asAdmin = await client.GetStringAsync("/");
-        Assert.Contains("Administration", asAdmin);
+        Assert.Contains("Executive Reports", asAdmin);
+        Assert.Contains("Fleet Command", asAdmin);
     }
 
     [Fact]
