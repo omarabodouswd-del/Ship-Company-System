@@ -1,6 +1,6 @@
 # Ship Company System
 
-A layered ASP.NET Core MVC system for ship company operations, built on .NET 8, SQL Server, EF Core, and Cookie Authentication. This repository currently contains the architecture baseline: solution structure, governance documentation, database script set, smoke tests, CI, and the presentation shell. Business modules are not implemented yet; schema and entity work is pending the final ER/schema report (see `docs/SCHEMA_PENDING.md`).
+A layered ASP.NET Core MVC system for ship company operations, built on .NET 8, SQL Server, EF Core, and Cookie Authentication. This repository currently contains the architecture baseline: solution structure, governance documentation, the complete SQL Server script set (schema, seed, queries, views, procedures, triggers, indexes), smoke tests, CI, and the presentation shell. Business modules are not implemented yet; the database design is documented in `docs/SCHEMA_PENDING.md`.
 
 ## Solution Structure
 
@@ -129,7 +129,7 @@ The scripts under `database/` are executed in order against the target SQL Serve
 sqlcmd -S localhost\SQLEXPRESS -d ShipCompanyDb -i database/run_all.sql
 ```
 
-Every script must be re-runnable: use `IF NOT EXISTS` guards or `DROP ... IF EXISTS` before `CREATE`, so the database can be rebuilt from scratch in one step. Each script is currently an empty starter because the final ER/schema report is pending. Schema work must not begin before `docs/SCHEMA_PENDING.md` is resolved.
+Every script is re-runnable: `database/01_schema.sql` drops and recreates the 24 tables, `database/02_seed.sql` deletes previously seeded rows before reinserting inside a transaction, and `database/07_indexes.sql` guards each index with IF NOT EXISTS, so the database can be rebuilt from scratch in one step. The schema covers the full documented design (super-sub user hierarchy, fleet, routes, voyages, crew, bookings, shipments, billing, maintenance, certifications, claims, incidents, work hours) with constraints and triggers enforcing the integrity rules; the design report lives in `docs/SCHEMA_PENDING.md`.
 
 ## Database Backup and Restore
 
@@ -155,7 +155,7 @@ WITH REPLACE, RECOVERY;
 
 - `docs/RULES.md` — binding project rules (constraints, super–sub mapping, data access, SQL safety, passwords, accounts, authorization, UI, reporting, code style)
 - `docs/ARCHITECTURE.md` — architecture description and flow documentation
-- `docs/SCHEMA_PENDING.md` — items required before schema and entity work starts
+- `docs/SCHEMA_PENDING.md` — database design report: entities, relationships, and integrity rules
 - `docs/lecture_rules.md` — course rules on databases versus file systems, constraints, and data integrity
 - `docs/SUBMISSION.md` — submission cover sheet template
 - `CONTRIBUTING.md` — branching, pull request, and team rules
