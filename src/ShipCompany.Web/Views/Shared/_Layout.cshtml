@@ -21,6 +21,10 @@
             </footer>
         </div>
     </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <partial name="_PasswordModal" model="@(new ChangePasswordViewModel())" />
+    }
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/chart.js/chart.umd.js"></script>
     <script src="~/js/app.js" asp-append-version="true"></script>

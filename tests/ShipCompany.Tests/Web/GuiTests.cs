@@ -92,10 +92,75 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        foreach (var path in new[] { "/", "/Account/Login", "/Result" })
+        foreach (var path in new[] { "/", "/Account/Login", "/Result", "/Cargo", "/Account/ChangePassword" })
         {
             var html = await client.GetStringAsync(path);
             Assert.DoesNotContain("style=\"", html);
         }
+    }
+
+    [Fact]
+    public async Task CargoYard_ReturnsOk_WithSceneAndManifest()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/Cargo");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("cargo-stage", html);
+        Assert.Contains("cargo.js", html);
+        Assert.Contains("MSCU4100000", html);
+        Assert.Contains("Preview yard data", html);
+    }
+
+    [Fact]
+    public async Task ChangePassword_PostWithoutAntiforgeryToken_IsRejected()
+    {
+        var client = _factory.CreateClient();
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["CurrentPassword"] = "old-password",
+            ["NewPassword"] = "new-password-10",
+            ["ConfirmPassword"] = "new-password-10"
+        });
+
+        var response = await client.PostAsync("/Account/ChangePassword", form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangePassword_PostWithTokenAndValidModel_RedirectsHome()
+    {
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var login = await client.GetStringAsync("/Account/Login");
+        var match = System.Text.RegularExpressions.Regex.Match(login, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"");
+        Assert.True(match.Success);
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["CurrentPassword"] = "old-password",
+            ["NewPassword"] = "new-password-10",
+            ["ConfirmPassword"] = "new-password-10",
+            ["__RequestVerificationToken"] = match.Groups[1].Value
+        });
+
+        var response = await client.PostAsync("/Account/ChangePassword", form);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var location = response.Headers.Location?.OriginalString ?? string.Empty;
+        Assert.True(location == "/" || location.StartsWith("/Home"));
+    }
+
+    [Fact]
+    public async Task Dashboard_ShowsVoyageSearchAndAccountStatusBanner()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Contains("Voyage search", html);
+        Assert.Contains("Container positions", html);
+        Assert.Contains("Fleet under command", html);
     }
 }

@@ -32,6 +32,7 @@
         </div>
         @if (User.Identity?.IsAuthenticated == true)
         {
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#password-modal">Change password</button>
             <form asp-controller="Account" asp-action="Logout" method="post">
                 <button type="submit" class="btn btn-danger btn-sm">Sign out</button>
             </form>

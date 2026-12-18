@@ -1,6 +1,10 @@
 @{
     ViewData["Title"] = "Dashboard";
 }
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = "info", Title = "Account", Message = statusMessage })" />
+}
 <div class="hero-panel">
     <div class="hero-head">
         <div>
@@ -23,7 +27,7 @@
 </div>
 <div class="kpi-grid mt-4">
     <div class="stat-card stat-card-tone-info">
-        <div class="stat-card-label">Fleet vessels</div>
+        <div class="stat-card-label">Fleet under command</div>
         <div class="stat-card-value">16</div>
         <div class="stat-card-hint">Preview snapshot · seeded demo fleet</div>
     </div>
@@ -33,14 +37,36 @@
         <div class="stat-card-hint">Preview snapshot · all lifecycle stages</div>
     </div>
     <div class="stat-card stat-card-tone-warning">
-        <div class="stat-card-label">Bookings active</div>
+        <div class="stat-card-label">Bookings registered</div>
         <div class="stat-card-value">50</div>
         <div class="stat-card-hint">Preview snapshot · seeded demo data</div>
     </div>
     <div class="stat-card">
-        <div class="stat-card-label">Ports connected</div>
-        <div class="stat-card-value">16</div>
-        <div class="stat-card-hint">Preview snapshot · regional network</div>
+        <div class="stat-card-label">Container positions</div>
+        <div class="stat-card-value">80</div>
+        <div class="stat-card-hint">Preview snapshot · yard manifest</div>
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-header">Voyage search</div>
+    <div class="card-body">
+        <form method="get" action="/Result" class="voyage-search">
+            <input type="hidden" name="demo" value="search" />
+            <div class="voyage-search-field">
+                <label class="form-label" for="voyage-origin">Origin port</label>
+                <input class="form-control" id="voyage-origin" name="origin" placeholder="Any origin" />
+            </div>
+            <div class="voyage-search-field">
+                <label class="form-label" for="voyage-destination">Destination port</label>
+                <input class="form-control" id="voyage-destination" name="destination" placeholder="Any destination" />
+            </div>
+            <div class="voyage-search-field">
+                <label class="form-label" for="voyage-departure">Departure date</label>
+                <input class="form-control" id="voyage-departure" name="departure" type="date" />
+            </div>
+            <button type="submit" class="btn btn-primary voyage-search-submit">Search sailings</button>
+        </form>
+        <div class="text-muted-app small mt-4">Search opens the standardized result page demo for voyage search. Live voyage search connects with the voyage scheduling module.</div>
     </div>
 </div>
 <div class="row g-4 mt-4">
