@@ -19,15 +19,7 @@
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <span class="preview-chip preview-chip-amber">Preview yard data</span>
-            <span class="preview-chip">Click a container to inspect</span>
         </div>
-    </div>
-    <div class="cargo-stage" id="cargo-stage" data-cargo-host></div>
-    <div class="globe-info" id="cargo-info" hidden>
-        <button type="button" class="globe-info-close" data-cargo-close aria-label="Close container information">&times;</button>
-        <div class="globe-info-kind" data-cargo-kind>Container selected</div>
-        <div class="globe-info-name" data-cargo-name></div>
-        <div class="globe-info-detail" data-cargo-detail></div>
     </div>
 </div>
 <div class="card mt-4">
@@ -88,32 +80,3 @@
         </div>
     </div>
 </div>
-@section Scripts {
-    <script type="module">
-        const host = document.getElementById('cargo-stage');
-        const info = document.getElementById('cargo-info');
-        host.classList.add('scene-status');
-        host.textContent = 'Loading 3D scene';
-        import('/js/cargo.js')
-            .then((module) => {
-                host.classList.remove('scene-status');
-                host.textContent = '';
-                module.startCargo(host, (item) => {
-                    info.hidden = false;
-                    info.querySelector('[data-cargo-kind]').textContent = 'Container selected';
-                    info.querySelector('[data-cargo-name]').textContent = item.code;
-                    info.querySelector('[data-cargo-detail]').textContent = item.type + ' · ' + item.status + ' · max ' + item.maxWeight.toFixed(2) + ' t';
-                    document.querySelectorAll('[data-cargo-row]').forEach((row) => {
-                        row.classList.toggle('is-selected', row.getAttribute('data-cargo-row') === item.code);
-                    });
-                });
-            })
-            .catch(() => {
-                host.classList.add('scene-status-error');
-                host.textContent = '3D preview unavailable in this browser';
-            });
-        document.querySelector('[data-cargo-close]').addEventListener('click', () => {
-            info.hidden = true;
-        });
-    </script>
-}

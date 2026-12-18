@@ -6,5 +6,7 @@ public sealed class PageHeaderViewModel
 
     public string? Subtitle { get; init; }
 
+    public bool ShowSearch { get; init; }
+
     public IReadOnlyList<ActionButtonViewModel> Actions { get; init; } = Array.Empty<ActionButtonViewModel>();
 }

@@ -14,15 +14,7 @@
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <span class="preview-chip preview-chip-cyan">Preview network data</span>
-            <span class="preview-chip">Drag to orbit · scroll to zoom</span>
         </div>
-    </div>
-    <div class="globe-stage" id="globe-stage" data-globe-host></div>
-    <div class="globe-info" id="globe-info" hidden>
-        <button type="button" class="globe-info-close" data-globe-close aria-label="Close information">&times;</button>
-        <div class="globe-info-kind" data-globe-kind>Selection</div>
-        <div class="globe-info-name" data-globe-name></div>
-        <div class="globe-info-detail" data-globe-detail></div>
     </div>
 </div>
 <div class="kpi-grid mt-4">
@@ -97,20 +89,3 @@
         </div>
     </div>
 </div>
-@section Scripts {
-    <script type="module">
-        const host = document.getElementById('globe-stage');
-        host.classList.add('scene-status');
-        host.textContent = 'Loading 3D scene';
-        import('/js/globe.js')
-            .then((module) => {
-                host.classList.remove('scene-status');
-                host.textContent = '';
-                module.startGlobe(host, document.getElementById('globe-info'));
-            })
-            .catch(() => {
-                host.classList.add('scene-status-error');
-                host.textContent = '3D preview unavailable in this browser';
-            });
-    </script>
-}
