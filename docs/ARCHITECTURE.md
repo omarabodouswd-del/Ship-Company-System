@@ -61,7 +61,7 @@ The database/ folder holds the numbered SQL Server script set, executed in order
 6. database/06_triggers.sql — triggers for integrity checks beyond plain constraints.
 7. database/07_indexes.sql — indexes supporting query and report access paths.
 
-Every script is currently an empty starter because schema work is blocked on the final ER/schema report. The reporting flow is: SQL Server views, stored procedures, and indexed access paths produce the data; the application layer exposes it through services; the presentation layer renders detailed statistical reports for specific database parts and managerial reports for overall statistics through the reporting screens.
+The database scripts form a dependency-ordered SQL Server layer: schema with named constraints and defaults, representative seed data, parameterized reporting queries, reporting views, stored procedures with validation and status-transition enforcement, integrity triggers, and indexed access paths. The reporting flow is: SQL Server views, stored procedures, and indexed access paths produce the data; the application layer exposes it through services; the presentation layer renders detailed statistical reports for specific database parts and managerial reports for overall statistics through the reporting screens.
 
 ## Authentication, Authorization, and Password Lifecycle Flow
 

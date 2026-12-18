@@ -1,53 +1,29 @@
 SET ANSI_NULLS ON;
-
 SET QUOTED_IDENTIFIER ON;
 
 DROP TABLE IF EXISTS [dbo].[WorkHour];
-
 DROP TABLE IF EXISTS [dbo].[Incident];
-
 DROP TABLE IF EXISTS [dbo].[CargoClaim];
-
 DROP TABLE IF EXISTS [dbo].[VesselCertificate];
-
 DROP TABLE IF EXISTS [dbo].[Maintenance];
-
 DROP TABLE IF EXISTS [dbo].[Payment];
-
 DROP TABLE IF EXISTS [dbo].[Invoice];
-
 DROP TABLE IF EXISTS [dbo].[Container];
-
 DROP TABLE IF EXISTS [dbo].[Shipment];
-
 DROP TABLE IF EXISTS [dbo].[Booking];
-
 DROP TABLE IF EXISTS [dbo].[VoyageAssignment];
-
 DROP TABLE IF EXISTS [dbo].[CrewCertification];
-
-DROP TABLE IF EXISTS [dbo].[CrewManager];
-
-DROP TABLE IF EXISTS [dbo].[PortAgent];
-
-DROP TABLE IF EXISTS [dbo].[Customer];
-
-DROP TABLE IF EXISTS [dbo].[Admin];
-
-DROP TABLE IF EXISTS [dbo].[Voyage];
-
 DROP TABLE IF EXISTS [dbo].[CrewMember];
-
+DROP TABLE IF EXISTS [dbo].[Voyage];
 DROP TABLE IF EXISTS [dbo].[RouteStop];
-
 DROP TABLE IF EXISTS [dbo].[Route];
-
 DROP TABLE IF EXISTS [dbo].[Vessel];
-
+DROP TABLE IF EXISTS [dbo].[CrewManager];
+DROP TABLE IF EXISTS [dbo].[PortAgent];
+DROP TABLE IF EXISTS [dbo].[Customer];
+DROP TABLE IF EXISTS [dbo].[Admin];
 DROP TABLE IF EXISTS [dbo].[Port];
-
 DROP TABLE IF EXISTS [dbo].[VesselType];
-
 DROP TABLE IF EXISTS [dbo].[User];
 
 CREATE TABLE [dbo].[User] (
@@ -63,8 +39,29 @@ CREATE TABLE [dbo].[User] (
 CONSTRAINT [PK_User] PRIMARY KEY ([UserId]),
 CONSTRAINT [UQ_User_UserName] UNIQUE ([UserName]),
 CONSTRAINT [UQ_User_Email] UNIQUE ([Email]),
+CONSTRAINT [DF_User_IsActive] DEFAULT (1) FOR [IsActive],
+CONSTRAINT [DF_User_MustChangePassword] DEFAULT (0) FOR [MustChangePassword],
+CONSTRAINT [DF_User_CreatedAt] DEFAULT (SYSUTCDATETIME()) FOR [CreatedAt],
 CONSTRAINT [CK_User_IsActive] CHECK ([IsActive] IN (0, 1)),
 CONSTRAINT [CK_User_MustChangePassword] CHECK ([MustChangePassword] IN (0, 1))
+);
+
+CREATE TABLE [dbo].[VesselType] (
+[VesselTypeId] INT IDENTITY(1,1) NOT NULL,
+[Name] NVARCHAR(60) NOT NULL,
+CONSTRAINT [PK_VesselType] PRIMARY KEY ([VesselTypeId]),
+CONSTRAINT [UQ_VesselType_Name] UNIQUE ([Name])
+);
+
+CREATE TABLE [dbo].[Port] (
+[PortId] INT IDENTITY(1,1) NOT NULL,
+[Name] NVARCHAR(100) NOT NULL,
+[City] NVARCHAR(80) NOT NULL,
+[Country] NVARCHAR(80) NOT NULL,
+[Code] NVARCHAR(10) NOT NULL,
+CONSTRAINT [PK_Port] PRIMARY KEY ([PortId]),
+CONSTRAINT [UQ_Port_Code] UNIQUE ([Code]),
+CONSTRAINT [UQ_Port_Name_City] UNIQUE ([Name], [City])
 );
 
 CREATE TABLE [dbo].[Admin] (
@@ -98,24 +95,6 @@ CONSTRAINT [PK_CrewManager] PRIMARY KEY ([UserId]),
 CONSTRAINT [FK_CrewManager_User] FOREIGN KEY ([UserId]) REFERENCES [dbo].[User] ([UserId])
 );
 
-CREATE TABLE [dbo].[VesselType] (
-[VesselTypeId] INT IDENTITY(1,1) NOT NULL,
-[Name] NVARCHAR(60) NOT NULL,
-CONSTRAINT [PK_VesselType] PRIMARY KEY ([VesselTypeId]),
-CONSTRAINT [UQ_VesselType_Name] UNIQUE ([Name])
-);
-
-CREATE TABLE [dbo].[Port] (
-[PortId] INT IDENTITY(1,1) NOT NULL,
-[Name] NVARCHAR(100) NOT NULL,
-[City] NVARCHAR(80) NOT NULL,
-[Country] NVARCHAR(80) NOT NULL,
-[Code] NVARCHAR(10) NOT NULL,
-CONSTRAINT [PK_Port] PRIMARY KEY ([PortId]),
-CONSTRAINT [UQ_Port_Code] UNIQUE ([Code]),
-CONSTRAINT [UQ_Port_Name_City] UNIQUE ([Name], [City])
-);
-
 CREATE TABLE [dbo].[Vessel] (
 [VesselId] INT IDENTITY(1,1) NOT NULL,
 [Name] NVARCHAR(100) NOT NULL,
@@ -129,6 +108,7 @@ CREATE TABLE [dbo].[Vessel] (
 CONSTRAINT [PK_Vessel] PRIMARY KEY ([VesselId]),
 CONSTRAINT [UQ_Vessel_Name] UNIQUE ([Name]),
 CONSTRAINT [UQ_Vessel_IMOCode] UNIQUE ([IMOCode]),
+CONSTRAINT [DF_Vessel_Status] DEFAULT (N'Active') FOR [Status],
 CONSTRAINT [CK_Vessel_CapacityTons] CHECK ([CapacityTons] > 0),
 CONSTRAINT [CK_Vessel_CapacityVolumeM3] CHECK ([CapacityVolumeM3] > 0),
 CONSTRAINT [CK_Vessel_BuildYear] CHECK ([BuildYear] BETWEEN 1990 AND 2026),
@@ -147,6 +127,7 @@ CREATE TABLE [dbo].[Route] (
 [IsActive] BIT NOT NULL,
 CONSTRAINT [PK_Route] PRIMARY KEY ([RouteId]),
 CONSTRAINT [UQ_Route_Name] UNIQUE ([Name]),
+CONSTRAINT [DF_Route_IsActive] DEFAULT (1) FOR [IsActive],
 CONSTRAINT [CK_Route_Distance] CHECK ([DistanceNauticalMiles] > 0),
 CONSTRAINT [CK_Route_Duration] CHECK ([EstimatedDurationHours] > 0),
 CONSTRAINT [CK_Route_PortsDiffer] CHECK ([OriginPortId] <> [DestinationPortId]),
@@ -176,6 +157,7 @@ CREATE TABLE [dbo].[Voyage] (
 [Status] NVARCHAR(20) NOT NULL,
 CONSTRAINT [PK_Voyage] PRIMARY KEY ([VoyageId]),
 CONSTRAINT [UQ_Voyage_VoyageCode] UNIQUE ([VoyageCode]),
+CONSTRAINT [DF_Voyage_Status] DEFAULT (N'Scheduled') FOR [Status],
 CONSTRAINT [CK_Voyage_Dates] CHECK ([ArrivalDate] > [DepartureDate]),
 CONSTRAINT [CK_Voyage_Status] CHECK ([Status] IN ('Scheduled', 'Loading', 'InTransit', 'Completed', 'Cancelled', 'Delayed')),
 CONSTRAINT [FK_Voyage_Route] FOREIGN KEY ([RouteId]) REFERENCES [dbo].[Route] ([RouteId]),
@@ -191,6 +173,7 @@ CREATE TABLE [dbo].[CrewMember] (
 [PhoneNumber] NVARCHAR(20) NULL,
 [Status] NVARCHAR(20) NOT NULL,
 CONSTRAINT [PK_CrewMember] PRIMARY KEY ([CrewMemberId]),
+CONSTRAINT [DF_CrewMember_Status] DEFAULT (N'Active') FOR [Status],
 CONSTRAINT [CK_CrewMember_Status] CHECK ([Status] IN ('Active', 'OnLeave', 'Inactive'))
 );
 
@@ -234,6 +217,7 @@ CREATE TABLE [dbo].[Booking] (
 [Notes] NVARCHAR(500) NULL,
 CONSTRAINT [PK_Booking] PRIMARY KEY ([BookingId]),
 CONSTRAINT [UQ_Booking_BookingCode] UNIQUE ([BookingCode]),
+CONSTRAINT [DF_Booking_Status] DEFAULT (N'Pending') FOR [Status],
 CONSTRAINT [CK_Booking_TotalWeightTons] CHECK ([TotalWeightTons] > 0),
 CONSTRAINT [CK_Booking_TotalVolumeM3] CHECK ([TotalVolumeM3] > 0),
 CONSTRAINT [CK_Booking_Status] CHECK ([Status] IN ('Pending', 'Confirmed', 'Loading', 'Shipped', 'Delivered', 'Cancelled')),
@@ -252,6 +236,7 @@ CREATE TABLE [dbo].[Shipment] (
 [Status] NVARCHAR(20) NOT NULL,
 CONSTRAINT [PK_Shipment] PRIMARY KEY ([ShipmentId]),
 CONSTRAINT [UQ_Shipment_ShipmentCode] UNIQUE ([ShipmentCode]),
+CONSTRAINT [DF_Shipment_Status] DEFAULT (N'Pending') FOR [Status],
 CONSTRAINT [CK_Shipment_WeightTons] CHECK ([WeightTons] > 0),
 CONSTRAINT [CK_Shipment_VolumeM3] CHECK ([VolumeM3] > 0),
 CONSTRAINT [CK_Shipment_Status] CHECK ([Status] IN ('Pending', 'InTransit', 'Delivered', 'Delayed', 'Lost', 'Cancelled')),
@@ -268,6 +253,7 @@ CREATE TABLE [dbo].[Container] (
 [CurrentShipmentId] INT NULL,
 CONSTRAINT [PK_Container] PRIMARY KEY ([ContainerId]),
 CONSTRAINT [UQ_Container_ContainerCode] UNIQUE ([ContainerCode]),
+CONSTRAINT [DF_Container_Status] DEFAULT (N'Empty') FOR [Status],
 CONSTRAINT [CK_Container_MaxWeightTons] CHECK ([MaxWeightTons] > 0),
 CONSTRAINT [CK_Container_ContainerType] CHECK ([ContainerType] IN ('20ft Standard', '40ft Standard', '40ft High Cube', 'Reefer', 'Open Top')),
 CONSTRAINT [CK_Container_Status] CHECK ([Status] IN ('Empty', 'Loading', 'InTransit', 'AtPort', 'UnderMaintenance')),
@@ -286,6 +272,8 @@ CREATE TABLE [dbo].[Invoice] (
 [Status] NVARCHAR(20) NOT NULL,
 CONSTRAINT [PK_Invoice] PRIMARY KEY ([InvoiceId]),
 CONSTRAINT [UQ_Invoice_InvoiceCode] UNIQUE ([InvoiceCode]),
+CONSTRAINT [DF_Invoice_PaidAmount] DEFAULT (0) FOR [PaidAmount],
+CONSTRAINT [DF_Invoice_Status] DEFAULT (N'Unpaid') FOR [Status],
 CONSTRAINT [CK_Invoice_TotalAmount] CHECK ([TotalAmount] > 0),
 CONSTRAINT [CK_Invoice_PaidAmount] CHECK ([PaidAmount] >= 0 AND [PaidAmount] <= [TotalAmount]),
 CONSTRAINT [CK_Invoice_Dates] CHECK ([DueDate] >= [IssueDate]),
@@ -319,6 +307,7 @@ CREATE TABLE [dbo].[Maintenance] (
 [Cost] DECIMAL(14,2) NOT NULL,
 [Status] NVARCHAR(20) NOT NULL,
 CONSTRAINT [PK_Maintenance] PRIMARY KEY ([MaintenanceId]),
+CONSTRAINT [DF_Maintenance_Status] DEFAULT (N'Scheduled') FOR [Status],
 CONSTRAINT [CK_Maintenance_Cost] CHECK ([Cost] >= 0),
 CONSTRAINT [CK_Maintenance_Dates] CHECK ([EndDate] IS NULL OR [EndDate] >= [StartDate]),
 CONSTRAINT [CK_Maintenance_MaintenanceType] CHECK ([MaintenanceType] IN ('Engine', 'Hull', 'Electrical', 'Safety', 'Docking', 'Other')),
@@ -351,6 +340,7 @@ CREATE TABLE [dbo].[CargoClaim] (
 [ResolutionDate] DATE NULL,
 CONSTRAINT [PK_CargoClaim] PRIMARY KEY ([CargoClaimId]),
 CONSTRAINT [UQ_CargoClaim_ClaimCode] UNIQUE ([ClaimCode]),
+CONSTRAINT [DF_CargoClaim_Status] DEFAULT (N'Submitted') FOR [Status],
 CONSTRAINT [CK_CargoClaim_ClaimAmount] CHECK ([ClaimAmount] > 0),
 CONSTRAINT [CK_CargoClaim_Status] CHECK ([Status] IN ('Submitted', 'UnderReview', 'Approved', 'Rejected', 'Settled')),
 CONSTRAINT [CK_CargoClaim_ResolutionDate] CHECK ([ResolutionDate] IS NULL OR [ResolutionDate] >= [ClaimDate]),
@@ -369,6 +359,7 @@ CREATE TABLE [dbo].[Incident] (
 [IsResolved] BIT NOT NULL,
 CONSTRAINT [PK_Incident] PRIMARY KEY ([IncidentId]),
 CONSTRAINT [UQ_Incident_IncidentCode] UNIQUE ([IncidentCode]),
+CONSTRAINT [DF_Incident_IsResolved] DEFAULT (0) FOR [IsResolved],
 CONSTRAINT [CK_Incident_IncidentType] CHECK ([IncidentType] IN ('Collision', 'Fire', 'Mechanical', 'Weather', 'Security', 'Other')),
 CONSTRAINT [CK_Incident_Severity] CHECK ([Severity] IN ('Low', 'Medium', 'High', 'Critical')),
 CONSTRAINT [CK_Incident_IsResolved] CHECK ([IsResolved] IN (0, 1)),
