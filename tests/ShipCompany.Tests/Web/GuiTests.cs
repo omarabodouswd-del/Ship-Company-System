@@ -163,4 +163,35 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("Container positions", html);
         Assert.Contains("Fleet under command", html);
     }
+
+    [Fact]
+    public async Task Shell_MatchesPelagicConsoleDesign()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Contains("PELAGIC", html);
+        Assert.Contains("MARITIME INTELLIGENCE".ToUpperInvariant(), html.ToUpperInvariant());
+        Assert.Contains("Operations console", html);
+        Assert.Contains("Operations live", html);
+        Assert.Contains("Fleet Command", html);
+        Assert.Contains("Maritime operations /", html);
+        Assert.Contains("No new alerts. All systems operational.", html);
+        Assert.Contains("SECURE SESSION".ToUpperInvariant(), html.ToUpperInvariant());
+        Assert.Contains("Maritime control plane", html);
+        Assert.Contains("topbar-search", html);
+    }
+
+    [Fact]
+    public async Task Stylesheet_MatchesProvidedGlobalShellRules()
+    {
+        var client = _factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/app.css");
+
+        Assert.Contains("::-webkit-scrollbar", css);
+        Assert.Contains("#164e63", css);
+        Assert.Contains("border-radius: 99px", css);
+    }
 }

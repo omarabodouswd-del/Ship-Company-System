@@ -1,10 +1,16 @@
 @using ShipCompany.Web.UI
 <aside class="app-sidebar" id="app-sidebar">
     <div class="sidebar-brand">
-        <a asp-controller="Home" asp-action="Index">Ship Company System</a>
-        <span class="sidebar-brand-text">Operations Portal</span>
+        <a asp-controller="Home" asp-action="Index">
+            <span class="sidebar-brand-icon" aria-hidden="true">&#9875;</span>
+            <span>
+                <span class="sidebar-brand-wordmark">PELAGIC<span class="sidebar-brand-slash"> / </span>OPS</span>
+                <span class="sidebar-brand-tagline">Maritime intelligence</span>
+            </span>
+        </a>
     </div>
     <nav class="sidebar-nav" aria-label="Main navigation">
+        <div class="sidebar-eyebrow">Operations console</div>
         @foreach (var group in NavigationMenu.ForUser(User, Context.Request.Path.Value ?? "/"))
         {
             <div>
@@ -27,4 +33,27 @@
             </div>
         }
     </nav>
+    <div class="sidebar-user">
+        <div class="sidebar-user-card">
+            <div class="sidebar-user-avatar" aria-hidden="true">@(User.Identity?.IsAuthenticated == true ? (User.Identity.Name ?? "?").Substring(0, 1).ToUpperInvariant() : "G")</div>
+            <div class="sidebar-user-meta">
+                <div class="sidebar-user-name">@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Guest")</div>
+                <div class="sidebar-user-role">@(User.Identity?.IsAuthenticated == true ? string.Join(" · ", User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(claim => claim.Value).DefaultIfEmpty("No role")) : "Not signed in")</div>
+            </div>
+            <div class="sidebar-user-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <button type="button" class="sidebar-icon-btn" data-bs-toggle="modal" data-bs-target="#password-modal" title="Change password" aria-label="Change password">&#9881;</button>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="sidebar-icon-btn sidebar-icon-btn-danger" title="Log out" aria-label="Log out">&#10162;</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="sidebar-icon-btn" asp-controller="Account" asp-action="Login" title="Sign in" aria-label="Sign in">&#10140;</a>
+                }
+            </div>
+        </div>
+        <p class="sidebar-session-caption">Pelagic Ops · Secure session</p>
+    </div>
 </aside>

@@ -7,39 +7,34 @@
                 <span></span>
             </span>
         </button>
-        <span class="topbar-page-title">@(ViewData["Title"] ?? "Dashboard")</span>
+        <div>
+            <div class="topbar-context">Maritime operations / <span class="topbar-context-current">@(ViewData["Title"] ?? "Dashboard")</span></div>
+            <div class="topbar-greeting">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <text>Good day, @((User.Identity.Name ?? "there").Split(' ')[0])</text>
+                }
+                else
+                {
+                    <text>Welcome aboard</text>
+                }
+                <span class="topbar-spark" aria-hidden="true">&#10022;</span>
+            </div>
+        </div>
         <partial name="_Breadcrumbs" model="@(ViewData["Breadcrumb"] as IReadOnlyList<BreadcrumbItemViewModel>)" />
     </div>
     <div class="topbar-end">
-        <div class="topbar-identity">
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <div class="topbar-user-name">@User.Identity.Name</div>
-                <div class="topbar-role">
-                    @foreach (var role in User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).DefaultIfEmpty("No role"))
-                    {
-                        <span class="role-badge">@role</span>
-                    }
-                </div>
-            }
-            else
-            {
-                <div class="topbar-user-name">Guest</div>
-                <div class="topbar-role">
-                    <span class="role-badge role-badge-muted">Not signed in</span>
-                </div>
-            }
+        <form class="topbar-search" asp-controller="Result" asp-action="Index" method="get">
+            <input type="hidden" name="demo" value="search" />
+            <span class="topbar-search-icon" aria-hidden="true">&#9906;</span>
+            <input class="topbar-search-input" type="search" name="query" placeholder="Search operations..." aria-label="Search operations" data-topbar-search />
+            <kbd class="topbar-search-kbd">Ctrl K</kbd>
+        </form>
+        <div class="topbar-bell-wrap">
+            <button type="button" class="topbar-bell" data-bell-toggle aria-expanded="false" aria-label="Open alerts">&#9788;</button>
+            <div class="topbar-bell-menu" data-bell-menu hidden>
+                <div>No new alerts. All systems operational.</div>
+            </div>
         </div>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#password-modal">Change password</button>
-            <form asp-controller="Account" asp-action="Logout" method="post">
-                <button type="submit" class="btn btn-danger btn-sm">Sign out</button>
-            </form>
-        }
-        else
-        {
-            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
-        }
     </div>
 </header>

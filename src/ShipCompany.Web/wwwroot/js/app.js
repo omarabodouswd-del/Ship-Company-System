@@ -183,3 +183,45 @@
         }
     });
 })();
+
+(function () {
+    var bell = document.querySelector('[data-bell-toggle]');
+    var menu = document.querySelector('[data-bell-menu]');
+
+    function closeMenu() {
+        if (menu && !menu.hidden) {
+            menu.hidden = true;
+            if (bell) {
+                bell.setAttribute('aria-expanded', 'false');
+            }
+        }
+    }
+
+    if (bell && menu) {
+        bell.addEventListener('click', function () {
+            var opening = menu.hidden;
+            menu.hidden = !opening;
+            bell.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (event) {
+            if (!menu.hidden && !menu.contains(event.target) && event.target !== bell && !bell.contains(event.target)) {
+                closeMenu();
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeMenu();
+            }
+        });
+    }
+
+    var searchInput = document.querySelector('[data-topbar-search]');
+    if (searchInput) {
+        document.addEventListener('keydown', function (event) {
+            if ((event.ctrlKey || event.metaKey) && (event.key === 'k' || event.key === 'K')) {
+                event.preventDefault();
+                searchInput.focus();
+            }
+        });
+    }
+})();
