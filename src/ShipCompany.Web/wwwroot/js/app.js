@@ -219,6 +219,20 @@
     wireMenu('[data-bell-toggle]', '[data-bell-menu]');
     wireMenu('[data-quick-toggle]', '[data-quick-menu]');
 
+    var filterFocus = document.querySelector('[data-filter-focus]');
+    if (filterFocus) {
+        filterFocus.addEventListener('click', function () {
+            var target = document.querySelector('.table-filter-input, .filter-bar .form-control, [data-table-filter]');
+            if (target) {
+                target.focus();
+            }
+        });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-progress]'), function (bar) {
+        bar.style.width = bar.getAttribute('data-progress') + '%';
+    });
+
     var searchInput = document.querySelector('[data-topbar-search]');
     if (searchInput) {
         document.addEventListener('keydown', function (event) {

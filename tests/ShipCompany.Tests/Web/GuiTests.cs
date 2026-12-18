@@ -13,7 +13,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Dashboard_ReturnsOk_WithCommandCenterHero()
+    public async Task Dashboard_ReturnsOk_WithFleetCommandSurface()
     {
         var client = _factory.CreateClient();
 
@@ -22,8 +22,10 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("hero-panel", html);
-        Assert.Contains("globe-stage", html);
-        Assert.Contains("stat-card", html);
+        Assert.Contains("globe-canvas", html);
+        Assert.Contains("metric-tile", html);
+        Assert.Contains("Fleet register", html);
+        Assert.Contains("MV Northern Star", html);
     }
 
     [Fact]
@@ -92,7 +94,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        foreach (var path in new[] { "/", "/Account/Login", "/Result", "/Cargo", "/Account/ChangePassword" })
+        foreach (var path in new[] { "/", "/Voyage", "/Billing", "/Reports", "/Account/Login", "/Result", "/Cargo", "/Account/ChangePassword" })
         {
             var html = await client.GetStringAsync(path);
             Assert.DoesNotContain("style=\"", html);
@@ -153,15 +155,18 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Dashboard_ShowsVoyageSearchAndAccountStatusBanner()
+    public async Task Dashboard_ShowsFleetMetricsAndReadiness()
     {
         var client = _factory.CreateClient();
 
         var html = await client.GetStringAsync("/");
 
-        Assert.Contains("Voyage search", html);
-        Assert.Contains("Container positions", html);
         Assert.Contains("Fleet under command", html);
+        Assert.Contains("Voyages underway", html);
+        Assert.Contains("Port calls today", html);
+        Assert.Contains("Compliance posture", html);
+        Assert.Contains("Fleet readiness", html);
+        Assert.Contains("Compliance attention", html);
     }
 
     [Fact]
@@ -179,8 +184,8 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("Maritime operations /", html);
         Assert.Contains("No new alerts. All systems operational.", html);
         Assert.Contains("SECURE SESSION".ToUpperInvariant(), html.ToUpperInvariant());
-        Assert.Contains("Maritime control plane", html);
-        Assert.Contains("topbar-search", html);
+        Assert.Contains("New operation", html);
+        Assert.Contains("topbar-bell-dot", html);
     }
 
     [Fact]
@@ -196,17 +201,16 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Dashboard_ShowsD3ChartsWithLoadingStates()
+    public async Task Reports_ShowsD3ChartsWithLoadingStates()
     {
         var client = _factory.CreateClient();
 
-        var html = await client.GetStringAsync("/");
+        var html = await client.GetStringAsync("/Reports");
 
         Assert.Contains("charts.js", html);
         Assert.Contains("Voyage revenue trend", html);
         Assert.Contains("Fleet utilization by route group", html);
-        Assert.Contains("Fleet readiness", html);
-        Assert.Contains("Compliance attention", html);
+        Assert.Contains("Gross voyage revenue", html);
         Assert.Contains("Export report data", html);
         Assert.Contains("d3-shape", html);
     }
@@ -237,18 +241,49 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Shell_ShowsQuickActionsAndMetricIcons()
+    public async Task Shell_ShowsOperationButtonAndMetricTiles()
     {
         var client = _factory.CreateClient();
 
         var html = await client.GetStringAsync("/");
         var css = await client.GetStringAsync("/css/app.css");
 
-        Assert.Contains("Quick actions", html);
+        Assert.Contains("New operation", html);
         Assert.Contains("data-quick-menu", html);
-        Assert.Contains("stat-card-icon", html);
+        Assert.Contains("metric-icon", html);
         Assert.Contains("toast-stack", css);
         Assert.Contains("toast-item", css);
+    }
+
+    [Fact]
+    public async Task VoyageScheduler_ShowsFinderAndStatusPills()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/Voyage");
+
+        Assert.Contains("Voyage finder", html);
+        Assert.Contains("Search sailings", html);
+        Assert.Contains("Search operations", html);
+        Assert.Contains("Gulf Singapore Line", html);
+        Assert.Contains("pill-amber", html);
+        Assert.Contains("pill-cyan", html);
+        Assert.Contains("Inspect", html);
+    }
+
+    [Fact]
+    public async Task Billing_ShowsInvoicesAndClaims()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/Billing");
+
+        Assert.Contains("Open receivables", html);
+        Assert.Contains("Invoices &amp; payments", html);
+        Assert.Contains("Cargo claims", html);
+        Assert.Contains("Pay now", html);
+        Assert.Contains("New claim", html);
+        Assert.Contains("Nile Delta Trading", html);
     }
 
     [Fact]

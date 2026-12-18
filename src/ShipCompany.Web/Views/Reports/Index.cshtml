@@ -1,0 +1,198 @@
+@using ShipCompany.Web.ViewModels
+@{
+    ViewData["Title"] = "Executive Reports";
+    var header = new PageHeaderViewModel
+    {
+        Title = "Executive Reports",
+        Subtitle = "Executive reporting suite · synthesized from operational data",
+        ShowSearch = true
+    };
+    var tiles = new List<MetricTileViewModel>
+    {
+        new() { Label = "Gross voyage revenue", Value = "$" + (SnapshotData.GrossRevenue / 1000000m).ToString("0.00") + "M", Sub = "Seeded invoice totals · 2025–2026", Icon = "dollar" },
+        new() { Label = "Fleet utilization", Value = "81%", Sub = "Active share of the seeded fleet", Icon = "chart" },
+        new() { Label = "Maintenance spend", Value = "$" + (SnapshotData.MaintenanceSpend / 1000000m).ToString("0.00") + "M", Sub = SnapshotData.MaintenanceOrders + " maintenance orders · seeded costs", Icon = "wrench" },
+        new() { Label = "Port incidents", Value = SnapshotData.PortIncidents.ToString(), Sub = SnapshotData.IncidentsHigh + " high severity · " + SnapshotData.IncidentsCritical + " critical", Icon = "flag" }
+    };
+}
+<partial name="_PageHeader" model="header" />
+
+<section class="stat-grid" aria-label="Executive key metrics">
+    @foreach (var tile in tiles)
+    {
+        <partial name="_MetricTile" model="tile" />
+    }
+</section>
+
+<section class="grid grid-charts" aria-label="Executive charts">
+    <div class="card">
+        <div class="card-head">
+            <h2>Voyage revenue trend</h2>
+            <div class="card-head-actions">
+                <span class="pill">FY 2025</span>
+                <button type="button" class="btn btn-outline" id="report-export">Export report data</button>
+            </div>
+        </div>
+        <div class="chart-wrap">
+            <div class="chart" id="revenue-chart" data-report-chart></div>
+            <div class="chart-fallback">
+                <h3>Revenue summary</h3>
+                <ul>
+                    <li>Total: $5.95M</li>
+                    <li>Peak: Nov 2026</li>
+                    <li>Range: Dec 2025–Nov 2026</li>
+                </ul>
+            </div>
+        </div>
+        <div class="chart-metrics" aria-label="Revenue summary">
+            <div><span class="metric-label">Total</span><strong id="chart-total">$5.95M</strong></div>
+            <div><span class="metric-label">Top route</span><strong id="chart-top">Northern Europe Express</strong></div>
+            <div><span class="metric-label">Range</span><strong id="chart-range">Dec 2025–Nov 2026</strong></div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head">
+            <h2>Fleet utilization by route group</h2>
+        </div>
+        <div class="chart-wrap">
+            <div class="chart" id="utilization-chart" data-utilization-chart></div>
+            <div class="chart-fallback">
+                <h3>Utilization by route group</h3>
+                <ul>
+                    <li>Northern Europe Express: 84%</li>
+                    <li>Eastern Mediterranean Loop: 78%</li>
+                    <li>Gulf Singapore Line: 91%</li>
+                    <li>Red Sea Shuttle: 72%</li>
+                    <li>Levant Feeder: 81%</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="grid grid-3" aria-label="Operational detail">
+    <div class="card">
+        <div class="card-head">
+            <h2>Maintenance &amp; certificates</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-compact">
+                <thead>
+                    <tr>
+                        <th>Vessel</th>
+                        <th>Work</th>
+                        <th>Cost</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in SnapshotData.Maintenance)
+                    {
+                        <tr>
+                            <td><div class="cell-main">@order.Vessel</div></td>
+                            <td>@order.Work</td>
+                            <td><div class="cell-main">$@order.Cost.ToString("N0")</div></td>
+                            <td><span class="pill pill-green">@order.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">@SnapshotData.MaintenanceOrders maintenance orders · $@SnapshotData.MaintenanceSpend.ToString("N0") within the seeded log · @SnapshotData.CertificatesDueSoon certificates due within 60 days.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>Port operations &amp; incidents</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-compact">
+                <thead>
+                    <tr>
+                        <th>Incident</th>
+                        <th>Port</th>
+                        <th>Type</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var incident in SnapshotData.Incidents)
+                    {
+                        <tr>
+                            <td>
+                                <div class="cell-main">@incident.Code</div>
+                                <div class="cell-sub">@incident.Date</div>
+                            </td>
+                            <td>@incident.Port</td>
+                            <td>@incident.Type</td>
+                            <td>
+                                @if (incident.Severity == "Low")
+                                {
+                                    <span class="pill pill-green">Low</span>
+                                }
+                                else if (incident.Severity == "Medium")
+                                {
+                                    <span class="pill pill-amber">Medium</span>
+                                }
+                                else if (incident.Severity == "High")
+                                {
+                                    <span class="pill pill-rose">High</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill-rose">Critical</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">@SnapshotData.PortIncidents incidents recorded · @SnapshotData.IncidentsHigh high severity · @SnapshotData.IncidentsCritical critical.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>Crew roster &amp; payroll</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-compact">
+                <thead>
+                    <tr>
+                        <th>Crew member</th>
+                        <th>Rank</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in SnapshotData.Crew)
+                    {
+                        <tr>
+                            <td><div class="cell-main">@member.Name</div></td>
+                            <td>@member.Rank</td>
+                            <td><span class="pill pill-green">@member.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">Payroll amounts arrive with the crew module · seeded rows carry ranks and service status only.</p>
+    </div>
+</section>
+
+<script type="module">
+    import('/js/charts.js').then((module) => {
+        const revenueHost = document.querySelector('[data-report-chart]');
+        const utilizationHost = document.querySelector('[data-utilization-chart]');
+        if (revenueHost) {
+            module.renderRevenueTrend(revenueHost, module.REPORT_SERIES);
+        }
+        if (utilizationHost) {
+            module.renderUtilizationBars(utilizationHost, module.UTILIZATION_ROWS);
+        }
+        const exportButton = document.getElementById('report-export');
+        if (exportButton) {
+            exportButton.addEventListener('click', () => module.exportTrendCsv(module.REPORT_SERIES));
+        }
+    });
+</script>

@@ -8,7 +8,7 @@
             </span>
         </button>
         <div>
-            <div class="topbar-context">Maritime operations / <span class="topbar-context-current">@(ViewData["Title"] ?? "Dashboard")</span></div>
+            <div class="topbar-context">Maritime operations / <span class="topbar-context-current">@(ViewData["Title"] ?? "Fleet Command")</span></div>
             <div class="topbar-greeting">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
@@ -25,22 +25,19 @@
     </div>
     <div class="topbar-end">
         <div class="topbar-quick">
-            <button type="button" class="btn btn-primary btn-sm" data-quick-toggle aria-expanded="false"><span aria-hidden="true">+</span> Quick actions</button>
+            <button type="button" class="btn btn-operation" data-quick-toggle aria-expanded="false"><span aria-hidden="true">+</span> New operation</button>
             <div class="topbar-quick-menu" data-quick-menu hidden>
-                <a href="/">Fleet Command overview</a>
+                <a href="/Voyage">Voyage scheduler</a>
                 <a href="/Cargo">Cargo yard demo</a>
-                <a href="/Result?demo=search">Voyage search</a>
-                <a href="/Result">Result page demo</a>
+                <a href="/Billing">Billing &amp; claims</a>
+                <a href="/Reports">Executive reports</a>
             </div>
         </div>
-        <form class="topbar-search" asp-controller="Result" asp-action="Index" method="get">
-            <input type="hidden" name="demo" value="search" />
-            <span class="topbar-search-icon" aria-hidden="true">&#9906;</span>
-            <input class="topbar-search-input" type="search" name="query" placeholder="Search operations..." aria-label="Search operations" data-topbar-search />
-            <kbd class="topbar-search-kbd">Ctrl K</kbd>
-        </form>
         <div class="topbar-bell-wrap">
-            <button type="button" class="topbar-bell" data-bell-toggle aria-expanded="false" aria-label="Open alerts">&#9788;</button>
+            <button type="button" class="topbar-bell" data-bell-toggle aria-expanded="false" aria-label="Open alerts">
+                <span aria-hidden="true">&#9788;</span>
+                <span class="topbar-bell-dot" aria-hidden="true"></span>
+            </button>
             <div class="topbar-bell-menu" data-bell-menu hidden>
                 <div>No new alerts. All systems operational.</div>
             </div>
