@@ -7,7 +7,7 @@ x64/
 x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
-artifacts/
+
 *.user
 *.userosscache
 *.suo
@@ -17,8 +17,7 @@ artifacts/
 .vscode/
 .idea/
 *.rsuser
-*.suo
-*.user
+
 *.DotSettings.user
 project.lock.json
 project.fragment.lock.json
