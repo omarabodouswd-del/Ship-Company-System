@@ -3,7 +3,9 @@
 }
 @if (TempData["StatusMessage"] is string statusMessage)
 {
-    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = "info", Title = "Account", Message = statusMessage })" />
+    <div class="toast-stack" data-toast-stack aria-live="polite">
+        <div class="toast-item" role="status"><span class="toast-icon" aria-hidden="true">&#10003;</span>@statusMessage</div>
+    </div>
 }
 <div class="hero-panel">
     <div class="hero-head">
@@ -27,21 +29,25 @@
 </div>
 <div class="kpi-grid mt-4">
     <div class="stat-card stat-card-tone-info">
+        <svg class="stat-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h16l-3 5H7z"/><path d="M8 14V9h8v5"/><path d="M12 9V5"/><path d="M10 5h4"/></svg>
         <div class="stat-card-label">Fleet under command</div>
         <div class="stat-card-value">16</div>
         <div class="stat-card-hint">Preview snapshot · seeded demo fleet</div>
     </div>
     <div class="stat-card stat-card-tone-success">
+        <svg class="stat-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/><path d="M12 12l3-2"/></svg>
         <div class="stat-card-label">Voyages planned</div>
         <div class="stat-card-value">60</div>
         <div class="stat-card-hint">Preview snapshot · all lifecycle stages</div>
     </div>
     <div class="stat-card stat-card-tone-warning">
+        <svg class="stat-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="7" height="5"/><rect x="13" y="7" width="7" height="5"/><rect x="8.5" y="13" width="7" height="5"/></svg>
         <div class="stat-card-label">Bookings registered</div>
         <div class="stat-card-value">50</div>
         <div class="stat-card-hint">Preview snapshot · seeded demo data</div>
     </div>
     <div class="stat-card">
+        <svg class="stat-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg>
         <div class="stat-card-label">Container positions</div>
         <div class="stat-card-value">80</div>
         <div class="stat-card-hint">Preview snapshot · yard manifest</div>

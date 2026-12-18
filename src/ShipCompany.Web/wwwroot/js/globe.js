@@ -85,18 +85,46 @@ export function startGlobe(host, infoHost) {
             kind: 'Vessel',
             detail: 'Preview vessel track'
         };
+        const startA = latLon(beacon.userData.from.lat, beacon.userData.from.lon, 1.02);
+        const startB = latLon(beacon.userData.to.lat, beacon.userData.to.lon, 1.02);
+        const startMid = startA.clone().add(startB).multiplyScalar(0.5).normalize().multiplyScalar(1.3);
+        beacon.position.copy(new THREE.QuadraticBezierCurve3(startA, startMid, startB).getPoint(beacon.userData.t));
         globe.add(beacon);
         beacons.push(beacon);
     });
     const arcMat = new THREE.LineBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.35 });
+    const arcCurves = [];
     for (let i = 0; i < 10; i += 1) {
         const a = latLon(PORTS[i].lat, PORTS[i].lon, 1.02);
         const b = latLon(PORTS[(i + 7) % PORTS.length].lat, PORTS[(i + 7) % PORTS.length].lon, 1.02);
         const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(1.35);
         const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+        arcCurves.push(curve);
         const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(40));
         globe.add(new THREE.Line(geo, arcMat));
     }
+    const flowPulses = [];
+    const pulseGeo = new THREE.SphereGeometry(0.013, 8, 8);
+    arcCurves.forEach((curve, i) => {
+        const pulse = new THREE.Mesh(pulseGeo, new THREE.MeshBasicMaterial({ color: 0x9ff3ff }));
+        pulse.userData = { curve: curve, t: i / arcCurves.length, speed: 0.0045 + (i % 3) * 0.0012 };
+        pulse.position.copy(curve.getPoint(pulse.userData.t));
+        globe.add(pulse);
+        flowPulses.push(pulse);
+    });
+    const dustPts = new Float32Array(240 * 3);
+    for (let i = 0; i < 240; i += 1) {
+        const r = 1.55 + Math.random() * 1.7;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        dustPts[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        dustPts[i * 3 + 1] = r * Math.cos(phi);
+        dustPts[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPts, 3));
+    const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x69d8e8, size: 0.016, transparent: true, opacity: 0.5 }));
+    globe.add(dust);
     scene.add(new THREE.AmbientLight(0x88ccff, 1.2));
     const key = new THREE.DirectionalLight(0xffffff, 1.5);
     key.position.set(3, 2, 3);
@@ -193,6 +221,12 @@ export function startGlobe(host, infoHost) {
                 const mid = a.clone().add(c).multiplyScalar(0.5).normalize().multiplyScalar(1.3);
                 beacon.position.copy(new THREE.QuadraticBezierCurve3(a, mid, c).getPoint(data.t));
             });
+            flowPulses.forEach((pulse) => {
+                const data = pulse.userData;
+                data.t = (data.t + data.speed) % 1;
+                pulse.position.copy(data.curve.getPoint(data.t));
+            });
+            dust.rotation.y += 0.0007;
         }
         render();
     };

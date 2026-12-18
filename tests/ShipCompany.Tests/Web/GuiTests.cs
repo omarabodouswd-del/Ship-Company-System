@@ -235,4 +235,31 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("0xf59e0b", js);
         Assert.Contains("MeshPhongMaterial", js);
     }
+
+    [Fact]
+    public async Task Shell_ShowsQuickActionsAndMetricIcons()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+        var css = await client.GetStringAsync("/css/app.css");
+
+        Assert.Contains("Quick actions", html);
+        Assert.Contains("data-quick-menu", html);
+        Assert.Contains("stat-card-icon", html);
+        Assert.Contains("toast-stack", css);
+        Assert.Contains("toast-item", css);
+    }
+
+    [Fact]
+    public async Task Harbor_UsesMultiPartShipModel()
+    {
+        var client = _factory.CreateClient();
+
+        var js = await client.GetStringAsync("/js/harbor.js");
+
+        Assert.Contains("funnelBand", js);
+        Assert.Contains("superstructure", js);
+        Assert.Contains("moonPath", js);
+    }
 }

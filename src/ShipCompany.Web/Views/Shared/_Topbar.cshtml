@@ -24,6 +24,15 @@
         <partial name="_Breadcrumbs" model="@(ViewData["Breadcrumb"] as IReadOnlyList<BreadcrumbItemViewModel>)" />
     </div>
     <div class="topbar-end">
+        <div class="topbar-quick">
+            <button type="button" class="btn btn-primary btn-sm" data-quick-toggle aria-expanded="false"><span aria-hidden="true">+</span> Quick actions</button>
+            <div class="topbar-quick-menu" data-quick-menu hidden>
+                <a href="/">Fleet Command overview</a>
+                <a href="/Cargo">Cargo yard demo</a>
+                <a href="/Result?demo=search">Voyage search</a>
+                <a href="/Result">Result page demo</a>
+            </div>
+        </div>
         <form class="topbar-search" asp-controller="Result" asp-action="Index" method="get">
             <input type="hidden" name="demo" value="search" />
             <span class="topbar-search-icon" aria-hidden="true">&#9906;</span>

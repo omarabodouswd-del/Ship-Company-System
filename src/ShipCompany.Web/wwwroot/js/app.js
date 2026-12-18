@@ -185,35 +185,39 @@
 })();
 
 (function () {
-    var bell = document.querySelector('[data-bell-toggle]');
-    var menu = document.querySelector('[data-bell-menu]');
+    function wireMenu(toggleSelector, menuSelector) {
+        var toggle = document.querySelector(toggleSelector);
+        var menu = document.querySelector(menuSelector);
+        if (!toggle || !menu) {
+            return;
+        }
 
-    function closeMenu() {
-        if (menu && !menu.hidden) {
-            menu.hidden = true;
-            if (bell) {
-                bell.setAttribute('aria-expanded', 'false');
+        function close() {
+            if (!menu.hidden) {
+                menu.hidden = true;
+                toggle.setAttribute('aria-expanded', 'false');
             }
         }
-    }
 
-    if (bell && menu) {
-        bell.addEventListener('click', function () {
+        toggle.addEventListener('click', function () {
             var opening = menu.hidden;
             menu.hidden = !opening;
-            bell.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
         });
         document.addEventListener('click', function (event) {
-            if (!menu.hidden && !menu.contains(event.target) && event.target !== bell && !bell.contains(event.target)) {
-                closeMenu();
+            if (!menu.hidden && !menu.contains(event.target) && !toggle.contains(event.target)) {
+                close();
             }
         });
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
-                closeMenu();
+                close();
             }
         });
     }
+
+    wireMenu('[data-bell-toggle]', '[data-bell-menu]');
+    wireMenu('[data-quick-toggle]', '[data-quick-menu]');
 
     var searchInput = document.querySelector('[data-topbar-search]');
     if (searchInput) {
@@ -224,4 +228,13 @@
             }
         });
     }
+
+    document.querySelectorAll('[data-toast-stack] .toast-item').forEach(function (toast) {
+        window.setTimeout(function () {
+            toast.classList.add('is-leaving');
+            window.setTimeout(function () {
+                toast.remove();
+            }, 500);
+        }, 4000);
+    });
 })();

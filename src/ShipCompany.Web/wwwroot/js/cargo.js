@@ -84,6 +84,26 @@ export function startCargo(host, onSelect) {
         boxes.push(mesh);
         byNumber.set(c[0], mesh);
     });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x12324a, metalness: 0.5, roughness: 0.5 });
+    [-1.14, 1.14].forEach((z) => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.2, 0.12), railMat);
+        wall.position.set(0, 0.72, z);
+        scene.add(wall);
+    });
+    const gantryMat = new THREE.MeshStandardMaterial({ color: 0x2a4a5e, metalness: 0.5, roughness: 0.45 });
+    [-1.7, 1.7].forEach((craneX) => {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 2.7), gantryMat);
+        beam.position.set(craneX, 2.62, 0);
+        scene.add(beam);
+        [-1.18, 1.18].forEach((z) => {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.9, 0.16), gantryMat);
+            leg.position.set(craneX, 1.66, z);
+            scene.add(leg);
+        });
+        const trolley = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.36), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.35, roughness: 0.5 }));
+        trolley.position.set(craneX, 2.42, 0.3);
+        scene.add(trolley);
+    });
     const showInfo = (index) => {
         if (!onSelect) {
             return;
