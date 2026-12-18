@@ -1,150 +1,116 @@
-@using ShipCompany.Web.ViewModels
 @{
-    ViewData["Title"] = "Fleet Command";
-    var header = new PageHeaderViewModel
-    {
-        Title = "Fleet Command",
-        Subtitle = "Monitor vessel activity, voyage movement and fleet readiness in real time."
-    };
-    var export = new ActionButtonViewModel { Text = "Export", Url = "/Result?demo=export", Variant = "outline" };
-    var tiles = new List<MetricTileViewModel>
-    {
-        new() { Label = "Fleet under command", Value = SnapshotData.VesselCount + " vessels", Sub = SnapshotData.VesselsActive + " active · " + (SnapshotData.VesselsActive * 100 / SnapshotData.VesselCount) + "% fleet readiness", Icon = "ship" },
-        new() { Label = "Voyages underway", Value = SnapshotData.VoyagesInTransit.ToString(), Sub = "Seeded routes in transit", Icon = "compass" },
-        new() { Label = "Port calls today", Value = "12", Sub = "Preview snapshot · operational counter", Icon = "pin", IconTone = "amber", PreviewSnapshot = true },
-        new() { Label = "Compliance posture", Value = "87%", Sub = SnapshotData.CertificatesLapsed + " certificates lapsed", Icon = "shield" }
-    };
+    ViewData["Title"] = "Dashboard";
 }
-<partial name="_PageHeader" model="header" />
-
-<section class="stat-grid" aria-label="Fleet key metrics">
-    @foreach (var tile in tiles)
-    {
-        <partial name="_MetricTile" model="tile" />
-    }
-</section>
-
-<section class="grid grid-main" aria-label="Vessel activity">
-    <div class="card hero-panel span-2">
-        <div class="hero-panel-head">
-            <div>
-                <h2>Global vessel activity</h2>
-                <p>Seeded voyage lanes · departures in motion across the route network</p>
-            </div>
-            <div class="hero-actions">
-                <span class="pill pill-live"><span class="live-dot"></span>Underway now</span>
-            </div>
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = "info", Title = "Account", Message = statusMessage })" />
+}
+<div class="hero-panel">
+    <div class="hero-head">
+        <div>
+            <div class="hero-eyebrow">Global route intelligence</div>
+            <h1 class="hero-title">Maritime operations command center</h1>
+            <p class="hero-subtitle">Fleet readiness, voyage execution, cargo visibility, and port operations in one role-aware workspace. Drag the globe to orbit, scroll to zoom, and select a port, lane, or vessel marker for details.</p>
         </div>
-        <div class="lanes">
-            @foreach (var voyage in SnapshotData.Voyages)
-            {
-                <div class="lane-row">
-                    <span class="lane-dot @(voyage.Status == "InTransit" ? "lane-dot-cyan" : voyage.Status == "Scheduled" ? "lane-dot-amber" : "lane-dot-green")" aria-hidden="true"></span>
-                    <div class="lane-main">
-                        <div class="cell-main">@voyage.Route</div>
-                        <div class="cell-sub">@voyage.Vessel</div>
-                    </div>
-                    <div class="lane-dates">
-                        <div class="cell-main">@voyage.Departure</div>
-                        <div class="cell-sub">to @voyage.Arrival</div>
-                    </div>
-                    <div class="lane-status">
-                        @if (voyage.Status == "Scheduled")
-                        {
-                            <span class="pill pill-amber">Scheduled</span>
-                        }
-                        else if (voyage.Status == "InTransit")
-                        {
-                            <span class="pill pill-cyan">In Transit</span>
-                        }
-                        else
-                        {
-                            <span class="pill pill-green">Completed</span>
-                        }
-                    </div>
-                </div>
-            }
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="preview-chip preview-chip-cyan">Preview network data</span>
+            <span class="preview-chip">Drag to orbit · scroll to zoom</span>
         </div>
     </div>
-
-    <div class="card">
-        <div class="card-head">
-            <h2>Fleet readiness</h2>
-        </div>
-        <div class="progress-list">
-            <div class="progress-item">
-                <div class="progress-label"><span>Active</span><span>@SnapshotData.VesselsActive · 81%</span></div>
-                <div class="progress-track"><div class="progress-bar" data-progress="81"></div></div>
-            </div>
-            <div class="progress-item">
-                <div class="progress-label"><span>Under maintenance</span><span>@SnapshotData.VesselsUnderMaintenance · 13%</span></div>
-                <div class="progress-track"><div class="progress-bar bar-amber" data-progress="13"></div></div>
-            </div>
-            <div class="progress-item">
-                <div class="progress-label"><span>Retired</span><span>@SnapshotData.VesselsRetired · 6%</span></div>
-                <div class="progress-track"><div class="progress-bar bar-rose" data-progress="6"></div></div>
-            </div>
-        </div>
+    <div class="globe-stage" id="globe-stage" data-globe-host></div>
+    <div class="globe-info" id="globe-info" hidden>
+        <button type="button" class="globe-info-close" data-globe-close aria-label="Close information">&times;</button>
+        <div class="globe-info-kind" data-globe-kind>Selection</div>
+        <div class="globe-info-name" data-globe-name></div>
+        <div class="globe-info-detail" data-globe-detail></div>
     </div>
-
-    <div class="card">
-        <div class="card-head">
-            <h2>Compliance attention</h2>
-        </div>
-        <div class="compliance-note" role="note">
-            <div class="compliance-note-title">47 certificates require attention within 60 days</div>
-            <div class="compliance-note-body">@SnapshotData.CertificatesLapsed certificates have lapsed · @SnapshotData.CertificatesDueSoon of @SnapshotData.CertificatesTotal are due soon.</div>
-        </div>
-        <p class="muted">Flagged certificates block sailing clearances until renewal is recorded.</p>
+</div>
+<div class="kpi-grid mt-4">
+    <div class="stat-card stat-card-tone-info">
+        <div class="stat-card-label">Fleet under command</div>
+        <div class="stat-card-value">16</div>
+        <div class="stat-card-hint">Preview snapshot · seeded demo fleet</div>
     </div>
-</section>
-
-<section class="card" aria-label="Fleet register">
-    <div class="card-head">
-        <h2>Fleet register</h2>
-        <div class="card-head-actions">
-            <partial name="_ActionButton" model="export" />
-        </div>
+    <div class="stat-card stat-card-tone-success">
+        <div class="stat-card-label">Voyages planned</div>
+        <div class="stat-card-value">60</div>
+        <div class="stat-card-hint">Preview snapshot · all lifecycle stages</div>
     </div>
-    <div class="table-responsive">
-        <table class="table table-compact">
-            <thead>
-                <tr>
-                    <th>Vessel</th>
-                    <th>Vessel class</th>
-                    <th>Capacity</th>
-                    <th>Year built</th>
-                    <th>Readiness</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var vessel in SnapshotData.Vessels)
+    <div class="stat-card stat-card-tone-warning">
+        <div class="stat-card-label">Bookings registered</div>
+        <div class="stat-card-value">50</div>
+        <div class="stat-card-hint">Preview snapshot · seeded demo data</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-label">Container positions</div>
+        <div class="stat-card-value">80</div>
+        <div class="stat-card-hint">Preview snapshot · yard manifest</div>
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-header">Voyage search</div>
+    <div class="card-body">
+        <form method="get" action="/Result" class="voyage-search">
+            <input type="hidden" name="demo" value="search" />
+            <div class="voyage-search-field">
+                <label class="form-label" for="voyage-origin">Origin port</label>
+                <input class="form-control" id="voyage-origin" name="origin" placeholder="Any origin" />
+            </div>
+            <div class="voyage-search-field">
+                <label class="form-label" for="voyage-destination">Destination port</label>
+                <input class="form-control" id="voyage-destination" name="destination" placeholder="Any destination" />
+            </div>
+            <div class="voyage-search-field">
+                <label class="form-label" for="voyage-departure">Departure date</label>
+                <input class="form-control" id="voyage-departure" name="departure" type="date" />
+            </div>
+            <button type="submit" class="btn btn-primary voyage-search-submit">Search sailings</button>
+        </form>
+        <div class="text-muted-app small mt-4">Search opens the standardized result page demo for voyage search. Live voyage search connects with the voyage scheduling module.</div>
+    </div>
+</div>
+<div class="row g-4 mt-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Operations data</div>
+            <div class="card-body">
+                <partial name="_EmptyState" model="@(new EmptyStateViewModel
                 {
-                    <tr>
-                        <td>
-                            <div class="cell-main">@vessel.Name</div>
-                            <div class="cell-sub">@vessel.Imo</div>
-                        </td>
-                        <td>@vessel.VesselClass</td>
-                        <td>@vessel.CapacityTons.ToString("N0") t</td>
-                        <td>@vessel.Year</td>
-                        <td>
-                            @if (vessel.Status == "Active")
-                            {
-                                <span class="pill pill-green">Active</span>
-                            }
-                            else if (vessel.Status == "UnderMaintenance")
-                            {
-                                <span class="pill pill-amber">Maintenance</span>
-                            }
-                            else
-                            {
-                                <span class="pill pill-rose">Retired</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                    Title = "Operational modules connect here",
+                    Message = "Vessels, voyages, bookings, and shipments will populate these panels as the business modules bind to the SQL Server data layer. The schema, seed data, reports, and integrity rules are already delivered under database/.",
+                    Action = new ActionButtonViewModel { Text = "Open the result page demo", Url = "/Result", Variant = "primary" }
+                })" />
+            </div>
+        </div>
     </div>
-</section>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Reports</div>
+            <div class="card-body">
+                <partial name="_EmptyState" model="@(new EmptyStateViewModel
+                {
+                    Title = "Statistical and managerial reports",
+                    Message = "Reporting views and stored procedures cover voyage utilization, profitability, revenue by route, maintenance cost, crew availability, expiring certificates, invoices, and claims. The standardized result page shows how report output will look.",
+                    Action = new ActionButtonViewModel { Text = "View the result page demo", Url = "/Result", Variant = "secondary" }
+                })" />
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="module">
+        const host = document.getElementById('globe-stage');
+        host.classList.add('scene-status');
+        host.textContent = 'Loading 3D scene';
+        import('/js/globe.js')
+            .then((module) => {
+                host.classList.remove('scene-status');
+                host.textContent = '';
+                module.startGlobe(host, document.getElementById('globe-info'));
+            })
+            .catch(() => {
+                host.classList.add('scene-status-error');
+                host.textContent = '3D preview unavailable in this browser';
+            });
+    </script>
+}

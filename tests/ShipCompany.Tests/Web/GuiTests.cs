@@ -13,7 +13,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Dashboard_ReturnsOk_WithFleetCommandSurface()
+    public async Task Dashboard_ReturnsOk_WithCommandCenterHero()
     {
         var client = _factory.CreateClient();
 
@@ -22,14 +22,12 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("hero-panel", html);
-        Assert.Contains("lane-row", html);
-        Assert.Contains("metric-tile", html);
-        Assert.Contains("Fleet register", html);
-        Assert.Contains("MV Northern Star", html);
+        Assert.Contains("globe-stage", html);
+        Assert.Contains("stat-card", html);
     }
 
     [Fact]
-    public async Task Login_ReturnsOk_WithSplitHeroPanel()
+    public async Task Login_ReturnsOk_WithCinematicShell()
     {
         var client = _factory.CreateClient();
 
@@ -39,8 +37,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("auth-shell", html);
         Assert.Contains("auth-card", html);
-        Assert.Contains("auth-hero-art", html);
-        Assert.DoesNotContain("harbor.js", html);
+        Assert.Contains("harbor.js", html);
     }
 
     [Fact]
@@ -52,14 +49,16 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.OK, css.StatusCode);
         Assert.Contains("app-shell", await css.Content.ReadAsStringAsync());
 
-        var charts = await client.GetAsync("/js/charts.js");
-        Assert.Equal(HttpStatusCode.OK, charts.StatusCode);
+        var harbor = await client.GetAsync("/js/harbor.js");
+        Assert.Equal(HttpStatusCode.OK, harbor.StatusCode);
+        Assert.Contains("startHarbor", await harbor.Content.ReadAsStringAsync());
 
-        foreach (var removed in new[] { "/js/harbor.js", "/js/globe.js", "/js/ship.js", "/js/cargo.js", "/lib/three/three.module.min.js" })
-        {
-            var gone = await client.GetAsync(removed);
-            Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
-        }
+        var globe = await client.GetAsync("/js/globe.js");
+        Assert.Equal(HttpStatusCode.OK, globe.StatusCode);
+        Assert.Contains("startGlobe", await globe.Content.ReadAsStringAsync());
+
+        var three = await client.GetAsync("/lib/three/three.module.min.js");
+        Assert.Equal(HttpStatusCode.OK, three.StatusCode);
     }
 
     [Fact]
@@ -93,7 +92,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var client = _factory.CreateClient();
 
-        foreach (var path in new[] { "/", "/Voyage", "/Billing", "/Reports", "/Account/Login", "/Result", "/Cargo", "/Account/ChangePassword" })
+        foreach (var path in new[] { "/", "/Account/Login", "/Result", "/Cargo", "/Account/ChangePassword" })
         {
             var html = await client.GetStringAsync(path);
             Assert.DoesNotContain("style=\"", html);
@@ -101,7 +100,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task CargoYard_ReturnsOk_WithYardMapAndManifest()
+    public async Task CargoYard_ReturnsOk_WithSceneAndManifest()
     {
         var client = _factory.CreateClient();
 
@@ -109,9 +108,8 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("yard-map", html);
-        Assert.Contains("yard-slot", html);
-        Assert.Contains("Yard manifest", html);
+        Assert.Contains("cargo-stage", html);
+        Assert.Contains("cargo.js", html);
         Assert.Contains("MSCU4100000", html);
         Assert.Contains("Preview yard data", html);
     }
@@ -155,153 +153,14 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task Dashboard_ShowsFleetMetricsAndReadiness()
+    public async Task Dashboard_ShowsVoyageSearchAndAccountStatusBanner()
     {
         var client = _factory.CreateClient();
 
         var html = await client.GetStringAsync("/");
 
+        Assert.Contains("Voyage search", html);
+        Assert.Contains("Container positions", html);
         Assert.Contains("Fleet under command", html);
-        Assert.Contains("Voyages underway", html);
-        Assert.Contains("Port calls today", html);
-        Assert.Contains("Compliance posture", html);
-        Assert.Contains("Fleet readiness", html);
-        Assert.Contains("Compliance attention", html);
     }
-
-    [Fact]
-    public async Task Shell_MatchesPelagicConsoleDesign()
-    {
-        var client = _factory.CreateClient();
-
-        var html = await client.GetStringAsync("/");
-
-        Assert.Contains("PELAGIC", html);
-        Assert.Contains("MARITIME INTELLIGENCE".ToUpperInvariant(), html.ToUpperInvariant());
-        Assert.Contains("Operations console", html);
-        Assert.Contains("Operations live", html);
-        Assert.Contains("Fleet Command", html);
-        Assert.Contains("Maritime operations /", html);
-        Assert.Contains("No new alerts. All systems operational.", html);
-        Assert.Contains("SECURE SESSION".ToUpperInvariant(), html.ToUpperInvariant());
-        Assert.Contains("New operation", html);
-        Assert.Contains("topbar-bell-dot", html);
-    }
-
-    [Fact]
-    public async Task Stylesheet_MatchesProvidedGlobalShellRules()
-    {
-        var client = _factory.CreateClient();
-
-        var css = await client.GetStringAsync("/css/app.css");
-
-        Assert.Contains("::-webkit-scrollbar", css);
-        Assert.Contains("#164e63", css);
-        Assert.Contains("border-radius: 99px", css);
-    }
-
-    [Fact]
-    public async Task Stylesheet_UnifiesThemeThroughBootstrapVariables()
-    {
-        var client = _factory.CreateClient();
-
-        var css = await client.GetStringAsync("/css/app.css");
-
-        Assert.Contains("--bs-body-bg: var(--ocean-950)", css);
-        Assert.Contains("--bs-card-bg: var(--ocean-800)", css);
-        Assert.Contains("--bs-table-color: var(--color-text)", css);
-        Assert.Contains("--bs-modal-bg: var(--ocean-800)", css);
-    }
-
-    [Fact]
-    public async Task Reports_ShowsD3ChartsWithLoadingStates()
-    {
-        var client = _factory.CreateClient();
-
-        var html = await client.GetStringAsync("/Reports");
-
-        Assert.Contains("charts.js", html);
-        Assert.Contains("Voyage revenue trend", html);
-        Assert.Contains("Fleet utilization by route group", html);
-        Assert.Contains("Gross voyage revenue", html);
-        Assert.Contains("Export report data", html);
-        Assert.Contains("d3-shape", html);
-    }
-
-    [Fact]
-    public async Task D3ShapeAssets_AreServed()
-    {
-        var client = _factory.CreateClient();
-
-        foreach (var path in new[] { "/lib/d3-shape/d3-shape.min.mjs", "/lib/d3-shape/d3-path.mjs", "/js/charts.js" })
-        {
-            var response = await client.GetAsync(path);
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        }
-    }
-
-    [Fact]
-    public async Task Pages_ContainNoThreeDSceneLoaders()
-    {
-        var client = _factory.CreateClient();
-
-        foreach (var path in new[] { "/", "/Account/Login", "/Cargo" })
-        {
-            var html = await client.GetStringAsync(path);
-            Assert.DoesNotContain("three.module", html);
-            Assert.DoesNotContain("startHarbor", html);
-            Assert.DoesNotContain("startGlobe", html);
-            Assert.DoesNotContain("startShip", html);
-            Assert.DoesNotContain("startCargo", html);
-            Assert.DoesNotContain("data-harbor-host", html);
-            Assert.DoesNotContain("data-globe", html);
-        }
-    }
-
-    [Fact]
-    public async Task Shell_ShowsOperationButtonAndMetricTiles()
-    {
-        var client = _factory.CreateClient();
-
-        var html = await client.GetStringAsync("/");
-        var css = await client.GetStringAsync("/css/app.css");
-
-        Assert.Contains("New operation", html);
-        Assert.Contains("data-quick-menu", html);
-        Assert.Contains("metric-icon", html);
-        Assert.Contains("toast-stack", css);
-        Assert.Contains("toast-item", css);
-    }
-
-    [Fact]
-    public async Task VoyageScheduler_ShowsFinderAndStatusPills()
-    {
-        var client = _factory.CreateClient();
-
-        var html = await client.GetStringAsync("/Voyage");
-
-        Assert.Contains("Voyage finder", html);
-        Assert.Contains("Search sailings", html);
-        Assert.Contains("Search operations", html);
-        Assert.Contains("Gulf Singapore Line", html);
-        Assert.Contains("pill-amber", html);
-        Assert.Contains("pill-cyan", html);
-        Assert.Contains("Inspect", html);
-    }
-
-    [Fact]
-    public async Task Billing_ShowsInvoicesAndClaims()
-    {
-        var client = _factory.CreateClient();
-
-        var html = await client.GetStringAsync("/Billing");
-
-        Assert.Contains("Open receivables", html);
-        Assert.Contains("Invoices &amp; payments", html);
-        Assert.Contains("Cargo claims", html);
-        Assert.Contains("Pay now", html);
-        Assert.Contains("New claim", html);
-        Assert.Contains("Nile Delta Trading", html);
-    }
-
 }

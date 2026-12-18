@@ -7,40 +7,39 @@
                 <span></span>
             </span>
         </button>
-        <div>
-            <div class="topbar-context">Maritime operations / <span class="topbar-context-current">@(ViewData["Title"] ?? "Fleet Command")</span></div>
-            <div class="topbar-greeting">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <text>Good day, @((User.Identity.Name ?? "there").Split(' ')[0])</text>
-                }
-                else
-                {
-                    <text>Welcome aboard</text>
-                }
-                <span class="topbar-spark" aria-hidden="true">&#10022;</span>
-            </div>
-        </div>
+        <span class="topbar-page-title">@(ViewData["Title"] ?? "Dashboard")</span>
         <partial name="_Breadcrumbs" model="@(ViewData["Breadcrumb"] as IReadOnlyList<BreadcrumbItemViewModel>)" />
     </div>
     <div class="topbar-end">
-        <div class="topbar-quick">
-            <button type="button" class="btn btn-operation" data-quick-toggle aria-expanded="false"><span aria-hidden="true">+</span> New operation</button>
-            <div class="topbar-quick-menu" data-quick-menu hidden>
-                <a href="/Voyage">Voyage scheduler</a>
-                <a href="/Cargo">Cargo yard demo</a>
-                <a href="/Billing">Billing &amp; claims</a>
-                <a href="/Reports">Executive reports</a>
-            </div>
+        <div class="topbar-identity">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="topbar-user-name">@User.Identity.Name</div>
+                <div class="topbar-role">
+                    @foreach (var role in User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).DefaultIfEmpty("No role"))
+                    {
+                        <span class="role-badge">@role</span>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="topbar-user-name">Guest</div>
+                <div class="topbar-role">
+                    <span class="role-badge role-badge-muted">Not signed in</span>
+                </div>
+            }
         </div>
-        <div class="topbar-bell-wrap">
-            <button type="button" class="topbar-bell" data-bell-toggle aria-expanded="false" aria-label="Open alerts">
-                <span aria-hidden="true">&#9788;</span>
-                <span class="topbar-bell-dot" aria-hidden="true"></span>
-            </button>
-            <div class="topbar-bell-menu" data-bell-menu hidden>
-                <div>No new alerts. All systems operational.</div>
-            </div>
-        </div>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#password-modal">Change password</button>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-danger btn-sm">Sign out</button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
+        }
     </div>
 </header>

@@ -1,93 +1,53 @@
 using System.Security.Claims;
-using ShipCompany.Domain.Constants;
 using ShipCompany.Web.UI;
-using ShipCompany.Web.ViewModels;
-using Xunit;
 
 namespace ShipCompany.Tests.Web;
 
-public sealed class NavigationMenuTests
+public class NavigationMenuTests
 {
-    [Fact]
-    public void AdminSeesExactlyTheFourCoreScreens()
-    {
-        var items = NavigationMenu.ForUser(PrincipalWithRoles(Roles.Admin), "/");
-
-        Assert.Equal(4, items.Count);
-        Assert.Equal(new[] { "Fleet Command", "Voyage Scheduler", "Billing & Claims", "Executive Reports" }, items.Select(item => item.Text).ToArray());
-        Assert.All(items, item => Assert.True(item.IsEnabled));
-    }
-
-    [Fact]
-    public void CustomerSeesVoyageCargoAndBillingScreens()
-    {
-        var items = NavigationMenu.ForUser(PrincipalWithRoles(Roles.Customer), "/Voyage");
-
-        Assert.Equal(new[] { "Voyage Scheduler", "Cargo & Container Yard", "Billing & Claims" }, items.Select(item => item.Text).ToArray());
-    }
-
-    [Fact]
-    public void CrewManagerSeesCrewSoonItemAndReports()
-    {
-        var items = NavigationMenu.ForUser(PrincipalWithRoles(Roles.CrewManager), "/Reports");
-
-        Assert.Equal(new[] { "Crew & Certifications", "Executive Reports" }, items.Select(item => item.Text).ToArray());
-        Assert.False(items.Single(item => item.Text == "Crew & Certifications").IsEnabled);
-        Assert.True(items.Single(item => item.Text == "Executive Reports").IsEnabled);
-    }
-
-    [Fact]
-    public void PortAgentSeesCargoAndPortSoonItem()
-    {
-        var items = NavigationMenu.ForUser(PrincipalWithRoles(Roles.PortAgent), "/Cargo");
-
-        Assert.Equal(new[] { "Cargo & Container Yard", "Port Operations" }, items.Select(item => item.Text).ToArray());
-        Assert.False(items.Single(item => item.Text == "Port Operations").IsEnabled);
-    }
-
-    [Fact]
-    public void AnonymousSeesEveryScreenWithSoonItemsMarked()
-    {
-        var items = NavigationMenu.ForUser(new ClaimsPrincipal(new ClaimsIdentity()), "/");
-
-        Assert.Equal(7, items.Count);
-        Assert.Equal(2, items.Count(item => !item.IsEnabled));
-        Assert.Equal(new[] { "Port Operations", "Crew & Certifications" }, items.Where(item => !item.IsEnabled).Select(item => item.Text).ToArray());
-    }
-
-    [Fact]
-    public void ActiveScreenMatchesCurrentPath()
-    {
-        var onFleet = NavigationMenu.ForUser(PrincipalWithRoles(Roles.Admin), "/");
-        Assert.True(onFleet.Single(item => item.Text == "Fleet Command").IsActive);
-        Assert.False(onFleet.Single(item => item.Text == "Voyage Scheduler").IsActive);
-
-        var onBilling = NavigationMenu.ForUser(PrincipalWithRoles(Roles.Admin), "/Billing");
-        Assert.True(onBilling.Single(item => item.Text == "Billing & Claims").IsActive);
-
-        var onHomeIndex = NavigationMenu.ForUser(PrincipalWithRoles(Roles.Admin), "/Home/Index");
-        Assert.True(onHomeIndex.Single(item => item.Text == "Fleet Command").IsActive);
-    }
-
-    [Fact]
-    public void IconsAreAssignedPerScreen()
-    {
-        var items = NavigationMenu.ForUser(PrincipalWithRoles(Roles.Admin), "/");
-
-        Assert.Equal("ship", items.Single(item => item.Text == "Fleet Command").Icon);
-        Assert.Equal("compass", items.Single(item => item.Text == "Voyage Scheduler").Icon);
-        Assert.Equal("receipt", items.Single(item => item.Text == "Billing & Claims").Icon);
-        Assert.Equal("chart", items.Single(item => item.Text == "Executive Reports").Icon);
-    }
-
     private static ClaimsPrincipal PrincipalWithRoles(params string[] roles)
     {
-        var identity = new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, "nav-test") }, "Test");
-        foreach (var role in roles)
-        {
-            identity.AddClaim(new Claim(ClaimTypes.Role, role));
-        }
+        var claims = new List<Claim> { new(ClaimTypes.Name, "demo") };
+        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth"));
+    }
 
-        return new ClaimsPrincipal(identity);
+    [Fact]
+    public void Admin_SeesAdministrationGroup()
+    {
+        var groups = NavigationMenu.ForUser(PrincipalWithRoles("Admin"), "/Home/Index");
+
+        Assert.Contains(groups, group => group.Title == "Administration");
+        Assert.Contains(groups, group => group.Title == "Crew and Certifications");
+    }
+
+    [Fact]
+    public void Customer_DoesNotSeeStaffOnlyGroups()
+    {
+        var groups = NavigationMenu.ForUser(PrincipalWithRoles("Customer"), "/Home/Index");
+
+        Assert.DoesNotContain(groups, group => group.Title == "Administration");
+        Assert.DoesNotContain(groups, group => group.Title == "Crew and Certifications");
+        Assert.DoesNotContain(groups, group => group.Title == "Fleet Operations");
+    }
+
+    [Fact]
+    public void Anonymous_SeesOnlyPublicItems()
+    {
+        var groups = NavigationMenu.ForUser(new ClaimsPrincipal(new ClaimsIdentity()), "/Home/Index");
+
+        var items = groups.SelectMany(group => group.Items).ToList();
+        Assert.All(items, item => Assert.True(item.IsEnabled));
+        Assert.Contains(items, item => item.Text == "Overview");
+        Assert.Contains(items, item => item.Text == "Result Page Demo");
+    }
+
+    [Fact]
+    public void ActiveItem_MatchesCurrentPath()
+    {
+        var groups = NavigationMenu.ForUser(PrincipalWithRoles("Admin"), "/Result");
+
+        var item = groups.SelectMany(group => group.Items).Single(item => item.Text == "Result Page Demo");
+        Assert.True(item.IsActive);
     }
 }

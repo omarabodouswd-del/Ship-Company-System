@@ -3,17 +3,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Maritime Ship Company</title>
+    <title>@ViewData["Title"] - Ship Company System</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
-    <script type="importmap">
-        {
-            "imports": {
-                "d3-path": "/lib/d3-shape/d3-path.mjs",
-                "d3-shape": "/lib/d3-shape/d3-shape.min.mjs"
-            }
-        }
-    </script>
 </head>
 <body>
     <div class="app-shell">
@@ -24,17 +16,11 @@
                 @RenderBody()
             </main>
             <footer class="app-footer">
-                <span>Pelagic Ops · Maritime control plane</span>
-                <span>Data source: Preview snapshot · seeded demo data</span>
+                <span>Ship Company System · Maritime Operations</span>
+                <span>.NET 8 · SQL Server · Chart.js</span>
             </footer>
         </div>
     </div>
-    @if (TempData["StatusMessage"] is string toastMessage)
-    {
-        <div class="toast-stack" data-toast-stack role="status" aria-live="polite">
-            <div class="toast-item">@toastMessage</div>
-        </div>
-    }
     @if (User.Identity?.IsAuthenticated == true)
     {
         <partial name="_PasswordModal" model="@(new ChangePasswordViewModel())" />

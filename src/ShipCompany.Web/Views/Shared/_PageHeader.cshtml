@@ -1,33 +1,19 @@
 @model PageHeaderViewModel
 <div class="page-header">
     <div class="page-header-text">
-        <div class="page-header-live"><span class="live-dot"></span>Operations live</div>
         <h1>@Model.Title</h1>
         @if (!string.IsNullOrEmpty(Model.Subtitle))
         {
             <p class="page-header-subtitle">@Model.Subtitle</p>
         }
     </div>
-    <div class="page-header-side">
-        @if (Model.ShowSearch)
-        {
-            <div class="topbar-search">
-                <svg class="topbar-search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
-                <input class="topbar-search-input" type="search" placeholder="Search operations..." aria-label="Search operations" data-topbar-search />
-                <kbd class="topbar-search-kbd">Ctrl K</kbd>
-            </div>
-            <button type="button" class="topbar-bell" data-filter-focus aria-label="Focus table filters">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v5l-4 2v-7z"/></svg>
-            </button>
-        }
-        @if (Model.Actions.Count > 0)
-        {
-            <div class="page-header-actions">
-                @foreach (var action in Model.Actions)
-                {
-                    <partial name="_ActionButton" model="action" />
-                }
-            </div>
-        }
-    </div>
+    @if (Model.Actions.Count > 0)
+    {
+        <div class="page-header-actions">
+            @foreach (var action in Model.Actions)
+            {
+                <partial name="_ActionButton" model="action" />
+            }
+        </div>
+    }
 </div>
