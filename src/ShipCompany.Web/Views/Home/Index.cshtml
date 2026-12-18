@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="container-fluid">
+    <div class="page-header">
+        <h1 class="h3 mb-0">Dashboard</h1>
+    </div>
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card shadow-sm dashboard-tile">
+                <div class="card-body">
+                    <div class="tile-label">Accounts</div>
+                    <div class="tile-value">—</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card shadow-sm dashboard-tile">
+                <div class="card-body">
+                    <div class="tile-label">Operations</div>
+                    <div class="tile-value">—</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card shadow-sm dashboard-tile">
+                <div class="card-body">
+                    <div class="tile-label">Reports</div>
+                    <div class="tile-value">—</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card shadow-sm dashboard-tile">
+                <div class="card-body">
+                    <div class="tile-label">Statistics</div>
+                    <div class="tile-value">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mt-1">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <span class="fw-semibold">Activity</span>
+                </div>
+                <div class="card-body">
+                    <canvas id="dashboard-chart" height="110"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <span class="fw-semibold">Recent activity</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-0">No activity to display yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

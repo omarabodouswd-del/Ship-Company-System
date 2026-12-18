@@ -1,0 +1,80 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Ship Company System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="app-sidebar">
+            <div class="sidebar-brand">
+                <a asp-controller="Home" asp-action="Index">Ship Company System</a>
+            </div>
+            <nav class="sidebar-nav">
+                <a class="sidebar-link active" asp-controller="Home" asp-action="Index">Dashboard</a>
+            </nav>
+        </aside>
+        <div class="app-body">
+            <header class="app-topbar">
+                <div class="topbar-start">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="sidebar-toggle">Menu</button>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                            @if (ViewData["Breadcrumb"] is IReadOnlyList<BreadcrumbItem> breadcrumbItems)
+                            {
+                                foreach (var item in breadcrumbItems)
+                                {
+                                    if (item.Url is null)
+                                    {
+                                        <li class="breadcrumb-item active" aria-current="page">@item.Title</li>
+                                    }
+                                    else
+                                    {
+                                        <li class="breadcrumb-item"><a href="@item.Url">@item.Title</a></li>
+                                    }
+                                }
+                            }
+                        </ol>
+                    </nav>
+                </div>
+                <div class="topbar-end">
+                    <div class="topbar-identity">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="fw-semibold">@User.Identity.Name</div>
+                            <div class="topbar-role">@string.Join(", ", User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).DefaultIfEmpty("No role"))</div>
+                        }
+                        else
+                        {
+                            <div class="fw-semibold">Guest</div>
+                            <div class="topbar-role">Not signed in</div>
+                        }
+                    </div>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Sign out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
+                    }
+                </div>
+            </header>
+            <main class="app-main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
