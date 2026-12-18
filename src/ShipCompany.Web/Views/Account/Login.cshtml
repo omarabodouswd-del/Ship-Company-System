@@ -4,7 +4,6 @@
     ViewData["Title"] = "Sign in";
 }
 <div class="auth-shell">
-    <div class="auth-scene" id="auth-scene" data-harbor-host></div>
     <div class="auth-card">
         <div class="auth-brand">Ship Company System</div>
         <h1 class="auth-title">Maritime command center</h1>
@@ -28,19 +27,4 @@
 </div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script type="module">
-        const host = document.getElementById('auth-scene');
-        host.classList.add('scene-status');
-        host.textContent = 'Loading 3D scene';
-        import('/js/harbor.js')
-            .then((module) => {
-                host.classList.remove('scene-status');
-                host.textContent = '';
-                module.startHarbor(host);
-            })
-            .catch(() => {
-                host.classList.add('scene-status-error');
-                host.textContent = '3D preview unavailable in this browser';
-            });
-    </script>
 }

@@ -22,8 +22,8 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("hero-panel", html);
-        Assert.Contains("globe-stage", html);
         Assert.Contains("stat-card", html);
+        Assert.DoesNotContain("/js/globe.js", html);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("auth-shell", html);
         Assert.Contains("auth-card", html);
-        Assert.Contains("harbor.js", html);
+        Assert.DoesNotContain("/js/harbor.js", html);
     }
 
     [Fact]
@@ -49,16 +49,16 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.OK, css.StatusCode);
         Assert.Contains("app-shell", await css.Content.ReadAsStringAsync());
 
-        var harbor = await client.GetAsync("/js/harbor.js");
-        Assert.Equal(HttpStatusCode.OK, harbor.StatusCode);
-        Assert.Contains("startHarbor", await harbor.Content.ReadAsStringAsync());
+        var appJs = await client.GetAsync("/js/app.js");
+        Assert.Equal(HttpStatusCode.OK, appJs.StatusCode);
 
-        var globe = await client.GetAsync("/js/globe.js");
-        Assert.Equal(HttpStatusCode.OK, globe.StatusCode);
-        Assert.Contains("startGlobe", await globe.Content.ReadAsStringAsync());
+        var charts = await client.GetAsync("/js/charts.js");
+        Assert.Equal(HttpStatusCode.OK, charts.StatusCode);
 
-        var three = await client.GetAsync("/lib/three/three.module.min.js");
-        Assert.Equal(HttpStatusCode.OK, three.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/js/harbor.js")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/js/globe.js")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/js/cargo.js")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/lib/three/three.module.min.js")).StatusCode);
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
-    public async Task CargoYard_ReturnsOk_WithSceneAndManifest()
+    public async Task CargoYard_ReturnsOk_WithManifest()
     {
         var client = _factory.CreateClient();
 
@@ -108,8 +108,7 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("cargo-stage", html);
-        Assert.Contains("cargo.js", html);
+        Assert.DoesNotContain("/js/cargo.js", html);
         Assert.Contains("MSCU4100000", html);
         Assert.Contains("Preview yard data", html);
     }
@@ -162,5 +161,19 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("Voyage search", html);
         Assert.Contains("Container positions", html);
         Assert.Contains("Fleet under command", html);
+    }
+
+    [Fact]
+    public async Task Stylesheet_UnifiesThemeThroughBootstrapVariables()
+    {
+        var client = _factory.CreateClient();
+
+        var css = await client.GetStringAsync("/css/app.css");
+
+        Assert.Contains("html:root", css);
+        Assert.Contains("--bs-body-bg: var(--ocean-950)", css);
+        Assert.Contains("--bs-card-bg: var(--ocean-800)", css);
+        Assert.Contains("--bs-table-color: var(--color-text)", css);
+        Assert.Contains("--bs-modal-bg: var(--ocean-800)", css);
     }
 }
