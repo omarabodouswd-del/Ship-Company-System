@@ -4,40 +4,9 @@
     ViewData["Title"] = "Sign in";
 }
 <div class="auth-shell">
-    <div class="auth-scene">
-        <div class="auth-hero">
-            <div class="auth-hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Operations live</div>
-            <h2 class="auth-hero-title">Maritime operations, one console</h2>
-            <p class="auth-hero-copy">Fleet readiness, voyage execution, cargo visibility and port operations — connected across every role.</p>
-            <svg class="auth-hero-art" viewBox="0 0 520 240" fill="none" aria-hidden="true">
-                <path d="M40 176h440" stroke="#1a4a66" stroke-width="2" />
-                <path d="M40 190c40 10 80 10 120 0s80-10 120 0 80 10 120 0 80-10 120 0" stroke="#0e7490" stroke-width="2.5" stroke-linecap="round" />
-                <path d="M40 206c40 10 80 10 120 0s80-10 120 0 80 10 120 0 80-10 120 0" stroke="#0b5b72" stroke-width="2" stroke-linecap="round" />
-                <path d="M150 176l22-46h150l30 46z" fill="#123a55" />
-                <path d="M322 130l26-8v54h-26z" fill="#0b2436" />
-                <rect x="196" y="104" width="26" height="16" rx="2" fill="#0e7490" />
-                <rect x="226" y="104" width="26" height="16" rx="2" fill="#f59e0b" />
-                <rect x="256" y="104" width="26" height="16" rx="2" fill="#94a3b8" />
-                <rect x="196" y="118" width="26" height="16" rx="2" fill="#b45309" />
-                <rect x="226" y="118" width="26" height="16" rx="2" fill="#164e63" />
-                <rect x="330" y="104" width="22" height="24" rx="2" fill="#d7e3ee" />
-                <path d="M356 176v-64h6l10 14v50z" fill="#d7e3ee" />
-                <rect x="358" y="98" width="8" height="14" fill="#f59e0b" />
-                <circle cx="430" cy="64" r="22" stroke="#00f0ff" stroke-width="2" opacity="0.55" />
-                <circle cx="430" cy="64" r="12" fill="#9ff3ff" opacity="0.25" />
-                <path d="M60 60h64M76 76h40" stroke="#1a4a66" stroke-width="3" stroke-linecap="round" />
-            </svg>
-            <ul class="auth-hero-list">
-                <li>Fleet Command · live readiness and register</li>
-                <li>Voyage Scheduler · published sailings</li>
-                <li>Billing &amp; Claims · invoices and claims</li>
-                <li>Executive Reports · revenue and utilization</li>
-            </ul>
-        </div>
-    </div>
+    <div class="auth-scene" id="auth-scene" data-harbor-host></div>
     <div class="auth-card">
-        <div class="auth-brand">PELAGIC<span class="sidebar-brand-slash"> / </span>OPS</div>
-        <div class="sidebar-brand-tagline">Maritime intelligence</div>
+        <div class="auth-brand">Ship Company System</div>
         <h1 class="auth-title">Maritime command center</h1>
         <p class="auth-subtitle">Sign in to manage fleet readiness, voyage execution, cargo visibility, and port operations.</p>
         <form asp-controller="Account" asp-action="Login" method="post">
@@ -54,9 +23,24 @@
             </div>
             <button type="submit" class="btn btn-primary w-100">Sign in</button>
         </form>
-        <div class="auth-footer">Pelagic Ops · Secure session · Admin · Customer · Port Agent · Crew Manager</div>
+        <div class="auth-footer">Role-based access · Admin · Customer · Port Agent · Crew Manager</div>
     </div>
 </div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script type="module">
+        const host = document.getElementById('auth-scene');
+        host.classList.add('scene-status');
+        host.textContent = 'Loading 3D scene';
+        import('/js/harbor.js')
+            .then((module) => {
+                host.classList.remove('scene-status');
+                host.textContent = '';
+                module.startHarbor(host);
+            })
+            .catch(() => {
+                host.classList.add('scene-status-error');
+                host.textContent = '3D preview unavailable in this browser';
+            });
+    </script>
 }

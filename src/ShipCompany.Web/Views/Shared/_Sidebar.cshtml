@@ -1,95 +1,30 @@
 @using ShipCompany.Web.UI
 <aside class="app-sidebar" id="app-sidebar">
     <div class="sidebar-brand">
-        <a asp-controller="Home" asp-action="Index">
-            <span class="sidebar-brand-icon" aria-hidden="true">&#9875;</span>
-            <span>
-                <span class="sidebar-brand-wordmark">PELAGIC<span class="sidebar-brand-slash"> / </span>OPS</span>
-                <span class="sidebar-brand-tagline">Maritime intelligence</span>
-            </span>
-        </a>
+        <a asp-controller="Home" asp-action="Index">Ship Company System</a>
+        <span class="sidebar-brand-text">Operations Portal</span>
     </div>
     <nav class="sidebar-nav" aria-label="Main navigation">
-        <div class="sidebar-eyebrow">Operations console</div>
-        <ul class="sidebar-items">
-            @foreach (var item in NavigationMenu.ForUser(User, Context.Request.Path.Value ?? "/"))
-            {
-                <li>
-                    @if (item.IsEnabled && item.Url is not null)
+        @foreach (var group in NavigationMenu.ForUser(User, Context.Request.Path.Value ?? "/"))
+        {
+            <div>
+                <div class="sidebar-group-title">@group.Title</div>
+                <ul class="sidebar-items">
+                    @foreach (var item in group.Items)
                     {
-                        <a class="sidebar-link @(item.IsActive ? "active" : null)" href="@item.Url" aria-current="@(item.IsActive ? "page" : null)">
-                            <span class="sidebar-link-main">
-                                @if (item.Icon == "ship")
-                                {
-                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h16l-3 5H7z"/><path d="M8 14V9h8v5"/><path d="M12 9V5"/><path d="M10 5h4"/></svg>
-                                }
-                                else if (item.Icon == "compass")
-                                {
-                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/><path d="M12 12l3-2"/></svg>
-                                }
-                                else if (item.Icon == "boxes")
-                                {
-                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="7" height="5"/><rect x="13" y="7" width="7" height="5"/><rect x="8.5" y="13" width="7" height="5"/></svg>
-                                }
-                                else if (item.Icon == "landmark")
-                                {
-                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 20V10h12v10"/><path d="M12 4l8 6H4z"/></svg>
-                                }
-                                else if (item.Icon == "users")
-                                {
-                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/><circle cx="17" cy="10" r="2.4"/><path d="M15.2 15.2c2.3.4 3.8 1.9 3.8 3.8"/></svg>
-                                }
-                                else if (item.Icon == "receipt")
-                                {
-                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
-                                }
-                                else
-                                {
-                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>
-                                }
-                                <span>@item.Text</span>
-                            </span>
-                            @if (item.IsActive)
+                        <li>
+                            @if (item.IsEnabled && item.Url is not null)
                             {
-                                <span class="sidebar-link-chevron" aria-hidden="true">&#8250;</span>
+                                <a class="sidebar-link @(item.IsActive ? "active" : null)" href="@item.Url" aria-current="@(item.IsActive ? "page" : null)">@item.Text</a>
                             }
-                        </a>
+                            else
+                            {
+                                <span class="sidebar-link-soon" aria-disabled="true">@item.Text<span class="soon-tag">Soon</span></span>
+                            }
+                        </li>
                     }
-                    else
-                    {
-                        <span class="sidebar-link-soon" aria-disabled="true">
-                            <span class="sidebar-link-main">
-                                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
-                                <span>@item.Text</span>
-                            </span>
-                            <span class="soon-tag">Soon</span>
-                        </span>
-                    }
-                </li>
-            }
-        </ul>
+                </ul>
+            </div>
+        }
     </nav>
-    <div class="sidebar-user">
-        <div class="sidebar-user-card">
-            <div class="sidebar-user-avatar" aria-hidden="true">@(User.Identity?.IsAuthenticated == true ? (User.Identity.Name ?? "?").Substring(0, 1).ToUpperInvariant() : "G")</div>
-            <div class="sidebar-user-meta">
-                <div class="sidebar-user-name">@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Guest")</div>
-                <div class="sidebar-user-role">@(User.Identity?.IsAuthenticated == true ? string.Join(" · ", User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(claim => claim.Value).DefaultIfEmpty("No role")) : "Not signed in")</div>
-            </div>
-            <div class="sidebar-user-actions">
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <button type="button" class="sidebar-icon-btn" data-bs-toggle="modal" data-bs-target="#password-modal" title="Change password" aria-label="Change password">&#9881;</button>
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button type="submit" class="sidebar-icon-btn sidebar-icon-btn-danger" title="Log out" aria-label="Log out">&#10162;</button>
-                    </form>
-                }
-                else
-                {
-                    <a class="sidebar-icon-btn" asp-controller="Account" asp-action="Login" title="Sign in" aria-label="Sign in">&#10140;</a>
-                }
-            </div>
-        </div>
-        <p class="sidebar-session-caption">Pelagic Ops · Secure session</p>
-    </div>
 </aside>
