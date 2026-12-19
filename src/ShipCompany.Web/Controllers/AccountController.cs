@@ -10,10 +10,12 @@ namespace ShipCompany.Web.Controllers;
 public class AccountController : Controller
 {
     private readonly IAuthenticationService? _authenticationService;
+    private readonly IConfiguration? _configuration;
 
-    public AccountController(IAuthenticationService? authenticationService = null)
+    public AccountController(IAuthenticationService? authenticationService = null, IConfiguration? configuration = null)
     {
         _authenticationService = authenticationService;
+        _configuration = configuration;
     }
 
     [HttpGet]
@@ -56,6 +58,78 @@ public class AccountController : Controller
         catch (System.Data.Common.DbException)
         {
             ModelState.AddModelError(string.Empty, "Sign-in is temporarily unavailable.");
+            return View(model);
+        }
+
+        return RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet]
+    public IActionResult SignUp()
+    {
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel>
+        {
+            new("Create account", null)
+        };
+        return View(new SignUpViewModel());
+    }
+
+    [HttpPost]
+    public IActionResult SignUp(SignUpViewModel model)
+    {
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel>
+        {
+            new("Create account", null)
+        };
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var accountType = model.AccountType?.Trim().ToLowerInvariant();
+        if (accountType != "customer" && accountType != "admin")
+        {
+            ModelState.AddModelError(nameof(SignUpViewModel.AccountType), "Choose a customer or admin account.");
+            return View(model);
+        }
+
+        if (accountType == "admin")
+        {
+            var requiredCode = _configuration?["Signup:AdminAccessCode"];
+            if (string.IsNullOrWhiteSpace(requiredCode) || !string.Equals(requiredCode, model.AdminAccessCode, StringComparison.Ordinal))
+            {
+                ModelState.AddModelError(nameof(SignUpViewModel.AdminAccessCode), "The admin access code is not valid.");
+                return View(model);
+            }
+        }
+
+        if (_authenticationService is null)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            if (accountType == "admin")
+            {
+                _authenticationService.SignUpAdminAsync(model.UserName, model.Email, model.Password).GetAwaiter().GetResult();
+            }
+            else
+            {
+                _authenticationService.SignUpAsync(model.UserName, model.Email, model.Password).GetAwaiter().GetResult();
+            }
+
+            _authenticationService.SignInAsync(model.UserName, model.Password).GetAwaiter().GetResult();
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            return View(model);
+        }
+        catch (System.Data.Common.DbException)
+        {
+            ModelState.AddModelError(string.Empty, "Account creation is temporarily unavailable.");
             return View(model);
         }
 

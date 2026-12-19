@@ -1,0 +1,55 @@
+@model SignUpViewModel
+@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = "Create account";
+}
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-brand">Ship Company System</div>
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-subtitle">Choose a customer account for bookings and cargo, or an admin account with the access code.</p>
+        <form asp-controller="Account" asp-action="SignUp" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <div class="mb-3">
+                <label class="form-label">Account type</label>
+                <div>
+                    <label class="form-label"><input asp-for="AccountType" type="radio" value="customer" /> Customer account</label>
+                </div>
+                <div>
+                    <label class="form-label"><input asp-for="AccountType" type="radio" value="admin" /> Admin account (access code required)</label>
+                </div>
+                <span asp-validation-for="AccountType" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label"></label>
+                <input asp-for="UserName" class="form-control" autocomplete="username" placeholder="Your user name" />
+                <span asp-validation-for="UserName" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="Your email address" />
+                <span asp-validation-for="Email" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="At least 10 characters" />
+                <span asp-validation-for="Password" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Repeat your password" />
+                <span asp-validation-for="ConfirmPassword" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="AdminAccessCode" class="form-label"></label>
+                <input asp-for="AdminAccessCode" class="form-control" autocomplete="off" placeholder="Required only for admin accounts" />
+                <span asp-validation-for="AdminAccessCode" class="form-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Create account</button>
+        </form>
+        <div class="auth-footer">Already registered? <a asp-controller="Account" asp-action="Login">Sign in</a></div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
