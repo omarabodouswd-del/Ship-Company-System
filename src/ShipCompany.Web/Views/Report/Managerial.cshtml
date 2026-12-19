@@ -10,21 +10,21 @@
         Subtitle = "Revenue by route and overdue receivables from live data.",
     })
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Revenue by route</h2>
-                <p class="section-subtitle">Invoiced and collected amounts per route, month, and currency.</p>
+                <p class="text-muted-app">Invoiced and collected amounts per route, month, and currency.</p>
             </div>
         </div>
         @if (Model.RevenueByRoute.Count == 0)
         {
-            <p class="empty-note">No invoices in the selected window.</p>
+            <p class="text-muted-app">No invoices in the selected window.</p>
         }
         else
         {
-            <div class="data-table">
-                <table>
+            <div class="card-body">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">Route</th>
@@ -53,21 +53,21 @@
         }
     </section>
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Overdue invoices</h2>
-                <p class="section-subtitle">Invoices past their due date with outstanding balance.</p>
+                <p class="text-muted-app">Invoices past their due date with outstanding balance.</p>
             </div>
         </div>
         @if (Model.OverdueInvoices.Count == 0)
         {
-            <p class="empty-note">No overdue invoices. Everything is current.</p>
+            <p class="text-muted-app">No overdue invoices. Everything is current.</p>
         }
         else
         {
-            <div class="data-table">
-                <table>
+            <div class="card-body">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">Invoice</th>

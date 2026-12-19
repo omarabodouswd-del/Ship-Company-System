@@ -90,5 +90,10 @@ public sealed class VesselCertController : Controller
             ModelState.AddModelError(string.Empty, ex.Message);
             return View(model);
         }
+        catch (System.Data.Common.DbException)
+        {
+            ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
+            return View(model);
+        }
     }
 }

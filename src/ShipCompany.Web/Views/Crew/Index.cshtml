@@ -25,11 +25,11 @@
     }
     else
     {
-        <div class="data-table">
-            <div class="data-table-toolbar">
-                <input class="table-filter-input" type="search" placeholder="Filter crew members" data-table-filter />
+        <div class="card-body">
+            <div class="table-toolbar">
+                <input class="form-control table-filter-input" type="search" placeholder="Filter crew members" data-table-filter />
             </div>
-            <table>
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th scope="col">Crew member</th>
@@ -51,7 +51,7 @@
                             <td>@row.HireDate.ToString("yyyy-MM-dd")</td>
                             <td>@row.ActiveAssignments</td>
                             <td><span class="status-pill @(row.Status == "Active" ? "status-pill-success" : row.Status == "OnLeave" ? "status-pill-warning" : "status-pill-neutral")">@row.Status</span></td>
-                            <td><a class="button button-ghost button-small" href="/Crew/Details/@row.CrewMemberId">Open</a></td>
+                            <td><a class="btn btn-sm" href="/Crew/Details/@row.CrewMemberId">Open</a></td>
                         </tr>
                     }
                 </tbody>

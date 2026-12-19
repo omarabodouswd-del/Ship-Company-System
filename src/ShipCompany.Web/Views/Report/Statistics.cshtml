@@ -10,21 +10,21 @@
         Subtitle = "Fleet utilization, incident distribution, and maintenance costs from live data.",
     })
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Voyage utilization</h2>
-                <p class="section-subtitle">Load weight against vessel capacity per voyage, busiest first.</p>
+                <p class="text-muted-app">Load weight against vessel capacity per voyage, busiest first.</p>
             </div>
         </div>
         @if (Model.Utilization.Count == 0)
         {
-            <p class="empty-note">No voyages in the selected window.</p>
+            <p class="text-muted-app">No voyages in the selected window.</p>
         }
         else
         {
-            <div class="data-table">
-                <table>
+            <div class="card-body">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">Voyage</th>
@@ -55,21 +55,21 @@
         }
     </section>
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Incident summary</h2>
-                <p class="section-subtitle">Incident counts by home port, severity, and type.</p>
+                <p class="text-muted-app">Incident counts by home port, severity, and type.</p>
             </div>
         </div>
         @if (Model.Incidents.Count == 0)
         {
-            <p class="empty-note">No incidents recorded.</p>
+            <p class="text-muted-app">No incidents recorded.</p>
         }
         else
         {
-            <div class="data-table">
-                <table>
+            <div class="card-body">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">Home port</th>
@@ -96,21 +96,21 @@
         }
     </section>
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Maintenance costs</h2>
-                <p class="section-subtitle">Spent and in-progress cost per vessel, highest first.</p>
+                <p class="text-muted-app">Spent and in-progress cost per vessel, highest first.</p>
             </div>
         </div>
         @if (Model.MaintenanceCosts.Count == 0)
         {
-            <p class="empty-note">No vessels found.</p>
+            <p class="text-muted-app">No vessels found.</p>
         }
         else
         {
-            <div class="data-table">
-                <table>
+            <div class="card-body">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">Vessel</th>

@@ -24,11 +24,11 @@
         })
     }
 
-    <div class="data-table">
-        <div class="data-table-toolbar">
-            <input class="table-filter-input" type="search" placeholder="Filter users" data-table-filter />
+    <div class="card-body">
+        <div class="table-toolbar">
+            <input class="form-control table-filter-input" type="search" placeholder="Filter users" data-table-filter />
         </div>
-        <table>
+        <table class="data-table">
             <thead>
                 <tr>
                     <th scope="col">User</th>
@@ -43,20 +43,20 @@
                 @foreach (var row in Model.Rows)
                 {
                     <tr>
-                        <td>@row.UserName<div class="muted small">@row.FullName</div></td>
+                        <td>@row.UserName<div class="text-muted-app">@row.FullName</div></td>
                         <td>@row.Email</td>
                         <td><span class="status-pill status-pill-info">@row.Role</span></td>
                         <td><span class="status-pill @(row.IsActive ? "status-pill-success" : "status-pill-danger")">@(row.IsActive ? "Active" : "Deactivated")</span></td>
                         <td>@row.CreatedAt.ToString("yyyy-MM-dd")</td>
                         <td>
                             <div class="row-actions">
-                                <a class="button button-ghost button-small" href="/User/Form?id=@row.UserId">Edit</a>
-                                <a class="button button-ghost button-small" href="/User/ResetPassword/@row.UserId">Reset password</a>
+                                <a class="btn btn-sm" href="/User/Form?id=@row.UserId">Edit</a>
+                                <a class="btn btn-sm" href="/User/ResetPassword/@row.UserId">Reset password</a>
                                 <form method="post" asp-controller="User" asp-action="ToggleActive" class="inline-form">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="id" value="@row.UserId" />
                                     <input type="hidden" name="isActive" value="@(!row.IsActive)" />
-                                    <button class="button button-secondary button-small" type="submit">@(row.IsActive ? "Deactivate" : "Activate")</button>
+                                    <button class="btn btn-secondary btn-sm" type="submit">@(row.IsActive ? "Deactivate" : "Activate")</button>
                                 </form>
                             </div>
                         </td>

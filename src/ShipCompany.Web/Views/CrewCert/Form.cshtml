@@ -10,44 +10,44 @@
         Subtitle = "Credential for " + Model.CrewName + ". The expiry date must be later than the issue date.",
     })
 
-    <form class="form-card" method="post" asp-controller="CrewCert" asp-action="Form">
+    <form class="card p-4" method="post" asp-controller="CrewCert" asp-action="Form">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="CrewCertificationId" />
         <input type="hidden" asp-for="CrewMemberId" />
         <input type="hidden" asp-for="CrewName" />
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
 
         <div class="form-grid">
             <div class="form-field">
                 <label asp-for="CertificationName">Certification name</label>
                 <input asp-for="CertificationName" required maxlength="100" />
-                <span asp-validation-for="CertificationName" class="field-validation-error"></span>
+                <span asp-validation-for="CertificationName" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="CertificationCode">Certification code</label>
                 <input asp-for="CertificationCode" required maxlength="40" />
-                <span asp-validation-for="CertificationCode" class="field-validation-error"></span>
+                <span asp-validation-for="CertificationCode" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="IssuingAuthority">Issuing authority</label>
                 <input asp-for="IssuingAuthority" required maxlength="100" />
-                <span asp-validation-for="IssuingAuthority" class="field-validation-error"></span>
+                <span asp-validation-for="IssuingAuthority" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="IssueDate">Issue date</label>
                 <input asp-for="IssueDate" type="date" required />
-                <span asp-validation-for="IssueDate" class="field-validation-error"></span>
+                <span asp-validation-for="IssueDate" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="ExpiryDate">Expiry date</label>
                 <input asp-for="ExpiryDate" type="date" required />
-                <span asp-validation-for="ExpiryDate" class="field-validation-error"></span>
+                <span asp-validation-for="ExpiryDate" class="form-error"></span>
             </div>
         </div>
 
         <div class="form-actions">
-            <a class="button button-ghost" href="/Crew/Details/@Model.CrewMemberId">Cancel</a>
-            <button class="button button-primary" type="submit">Save certification</button>
+            <a class="btn" href="/Crew/Details/@Model.CrewMemberId">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save certification</button>
         </div>
     </form>
 </div>
