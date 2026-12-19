@@ -107,7 +107,7 @@ public static class DatabaseBootstrapper
         return State switch
         {
             DatabaseState.NoServer => "SQL Server was not found on this PC. Press Win+R, type services.msc, start 'SQL Server (MSSQLSERVER)', then run run.bat again.",
-            DatabaseState.SchemaIncomplete => "The SQL database was found, but its tables are not ready" + detail + ". Close every black window, run run.bat again, and send me this whole message.",
+            DatabaseState.SchemaIncomplete => "The SQL database was found, but it is not ready for this app" + detail + ". Close every black window, and send me this whole message.",
             DatabaseState.Ready => "The database is connected but the save failed" + detail + ". Send me this whole message.",
             _ => "The app could not verify the database" + detail + ". Close every black window and run run.bat again."
         };
@@ -219,24 +219,42 @@ public static class DatabaseBootstrapper
         var builder = new SqlConnectionStringBuilder(connection);
 
         // The canonical script (ShipCompany_Complete_SSMS.sql) DROPs ShipCompanyDB when
-        // it exists before recreating it, so it may only run when the database is
-        // missing. An existing ShipCompanyDB is NEVER overwritten automatically.
-        bool alreadyExists;
+        // it exists before recreating it. It runs when the database is missing, or when
+        // the database does not match this app's schema AFTER a safety backup has been
+        // written. A current ShipCompanyDB is never touched again.
         using (var master = new SqlConnection(new SqlConnectionStringBuilder(connection) { InitialCatalog = "master", ConnectTimeout = 5 }.ConnectionString))
         {
             master.Open();
             using var probe = master.CreateCommand();
             probe.CommandText = "SELECT CASE WHEN DB_ID(N'ShipCompanyDB') IS NULL THEN 0 ELSE 1 END;";
-            alreadyExists = Convert.ToInt32(probe.ExecuteScalar()) == 1;
+            var alreadyExists = Convert.ToInt32(probe.ExecuteScalar()) == 1;
 
-            if (!alreadyExists)
+            var mustBuild = true;
+            if (alreadyExists)
+            {
+                mustBuild = !SchemaIsCurrent(connection, out var tableCount);
+                if (mustBuild)
+                {
+                    if (tableCount > 0 && !BackupExistingDatabase(master, logger))
+                    {
+                        State = DatabaseState.SchemaIncomplete;
+                        LastError = "ShipCompanyDB holds tables this app does not recognise and the safety backup failed, so nothing was changed";
+                        logger.LogWarning("ShipCompanyDB has an unexpected structure and a safety backup could not be written, so nothing was changed.");
+                        return;
+                    }
+
+                    logger.LogWarning("ShipCompanyDB does not match this app's schema. A safety backup was written and the database is now rebuilt from ShipCompany_Complete_SSMS.sql.");
+                }
+            }
+
+            if (mustBuild)
             {
                 var scriptPath = FindBootstrapScript(contentRootPath);
                 if (scriptPath is null)
                 {
                     State = DatabaseState.SchemaIncomplete;
                     LastError = "database/ShipCompany_Complete_SSMS.sql was not found next to the application (checked " + contentRootPath + " and " + AppContext.BaseDirectory + ")";
-                    logger.LogWarning("ShipCompanyDB is missing and the setup script was not found next to the application.");
+                    logger.LogWarning("ShipCompanyDB needs to be (re)built and the setup script was not found next to the application.");
                     return;
                 }
 
@@ -244,7 +262,7 @@ public static class DatabaseBootstrapper
                 {
                     using var command = master.CreateCommand();
                     command.CommandText = batch;
-                    command.CommandTimeout = 120;
+                    command.CommandTimeout = 300;
                     command.ExecuteNonQuery();
                 }
 
@@ -261,14 +279,47 @@ public static class DatabaseBootstrapper
             if (!ready)
             {
                 State = DatabaseState.SchemaIncomplete;
-                LastError = "ShipCompanyDB exists but does not have the ShipCompanyDB tables yet";
-                logger.LogWarning("ShipCompanyDB exists on {Server} but does not match the ShipCompanyDB schema. Run database\\ShipCompany_Complete_SSMS.sql in SSMS to create it (the script replaces ShipCompanyDB).", builder.DataSource);
+                LastError = "ShipCompanyDB still does not have the ShipCompanyDB tables after setup";
+                logger.LogWarning("ShipCompanyDB still does not match the ShipCompanyDB schema after running the setup script.");
                 return;
             }
         }
 
         State = DatabaseState.Ready;
         logger.LogInformation("Database connection verified: {Server}, database {Database}.", builder.DataSource, builder.InitialCatalog);
+    }
+
+    private static bool SchemaIsCurrent(string connection, out int tableCount)
+    {
+        using var check = new SqlConnection(new SqlConnectionStringBuilder(connection) { ConnectTimeout = 5 }.ConnectionString);
+        check.Open();
+        using var command = check.CreateCommand();
+        command.CommandText = @"SELECT (SELECT COUNT(*) FROM sys.tables),
+CASE WHEN OBJECT_ID(N'[dbo].[VOYAGE]') IS NOT NULL AND COL_LENGTH(N'[dbo].[USER]', N'Password') IS NOT NULL THEN 1 ELSE 0 END;";
+        using var reader = command.ExecuteReader();
+        reader.Read();
+        tableCount = reader.GetInt32(0);
+        return reader.GetInt32(1) == 1;
+    }
+
+    private static bool BackupExistingDatabase(SqlConnection master, ILogger logger)
+    {
+        try
+        {
+            var fileName = "ShipCompanyDB-pre-migration-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + ".bak";
+            using var backup = master.CreateCommand();
+            backup.CommandText = "BACKUP DATABASE [ShipCompanyDB] TO DISK = @fileName WITH INIT, COPY_ONLY;";
+            backup.Parameters.AddWithValue("@fileName", fileName);
+            backup.CommandTimeout = 300;
+            backup.ExecuteNonQuery();
+            logger.LogWarning("A safety backup of the previous ShipCompanyDB was written to the SQL Server default backup folder as {FileName}.", fileName);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not back up the existing ShipCompanyDB before rebuilding it.");
+            return false;
+        }
     }
 
     private static string? FindBootstrapScript(string contentRootPath)
