@@ -25,11 +25,11 @@
     }
     else
     {
-        <div class="data-table">
-            <div class="data-table-toolbar">
-                <input class="table-filter-input" type="search" placeholder="Filter incidents" data-table-filter />
+        <div class="card-body">
+            <div class="table-toolbar">
+                <input class="form-control table-filter-input" type="search" placeholder="Filter incidents" data-table-filter />
             </div>
-            <table>
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th scope="col">Code</th>
@@ -53,13 +53,13 @@
                             <td><span class="status-pill @(row.IsResolved ? "status-pill-success" : "status-pill-warning")">@(row.IsResolved ? "Resolved" : "Open")</span></td>
                             <td>
                                 <div class="row-actions">
-                                    <a class="button button-ghost button-small" href="/Incident/Form?id=@row.IncidentId">Edit</a>
+                                    <a class="btn btn-sm" href="/Incident/Form?id=@row.IncidentId">Edit</a>
                                     @if (!row.IsResolved)
                                     {
                                         <form method="post" asp-controller="Incident" asp-action="Close" class="inline-form">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@row.IncidentId" />
-                                            <button class="button button-secondary button-small" type="submit">Close</button>
+                                            <button class="btn btn-secondary btn-sm" type="submit">Close</button>
                                         </form>
                                     }
                                 </div>

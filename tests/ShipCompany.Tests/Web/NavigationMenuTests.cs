@@ -20,7 +20,7 @@ public class NavigationMenuTests
         var items = groups.SelectMany(group => group.Items).ToList();
         Assert.All(items, item => Assert.True(item.IsEnabled));
         Assert.Contains(items, item => item.Text == "Overview");
-        Assert.DoesNotContain(groups, group => group.Title == "Administration");
+        Assert.Contains(groups, group => group.Title == "Administration" && group.Items.Any(item => item.Text == "User Management" && item.IsEnabled));
     }
 
     [Fact]

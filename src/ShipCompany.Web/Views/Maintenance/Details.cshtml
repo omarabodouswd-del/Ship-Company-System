@@ -15,35 +15,35 @@
         },
     })
 
-    <div class="metric-grid">
-        <div class="metric-card">
-            <div class="metric-label">Status</div>
-            <div class="metric-value"><span class="status-pill @(Model.Status == "Completed" ? "status-pill-success" : Model.Status == "Cancelled" ? "status-pill-neutral" : Model.Status == "InProgress" ? "status-pill-info" : "status-pill-warning")">@Model.Status</span></div>
+    <div class="kpi-grid">
+        <div class="stat-card">
+            <div class="stat-card-label">Status</div>
+            <div class="stat-card-value"><span class="status-pill @(Model.Status == "Completed" ? "status-pill-success" : Model.Status == "Cancelled" ? "status-pill-neutral" : Model.Status == "InProgress" ? "status-pill-info" : "status-pill-warning")">@Model.Status</span></div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">Type</div>
-            <div class="metric-value">@Model.MaintenanceType</div>
+        <div class="stat-card">
+            <div class="stat-card-label">Type</div>
+            <div class="stat-card-value">@Model.MaintenanceType</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">Start</div>
+        <div class="stat-card">
+            <div class="stat-card-label">Start</div>
             <div class="metric-value mono">@Model.StartDate.ToString("yyyy-MM-dd")</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">End</div>
+        <div class="stat-card">
+            <div class="stat-card-label">End</div>
             <div class="metric-value mono">@(Model.EndDate?.ToString("yyyy-MM-dd") ?? "—")</div>
         </div>
     </div>
 
-    <section class="detail-card">
+    <section class="card">
         <h2>Description</h2>
-        <p class="detail-body">@Model.Description</p>
+        <p class="card-body">@Model.Description</p>
     </section>
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Review decisions</h2>
-                <p class="section-subtitle">Approve starts the job, Reject cancels it, Reschedule moves the window.</p>
+                <p class="text-muted-app">Approve starts the job, Reject cancels it, Reschedule moves the window.</p>
             </div>
         </div>
         <div class="action-bar">
@@ -51,13 +51,13 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="MaintenanceId" value="@Model.MaintenanceId" />
                 <input type="hidden" name="Decision" value="Approve" />
-                <button class="button button-primary" type="submit">Approve</button>
+                <button class="btn btn-primary" type="submit">Approve</button>
             </form>
             <form method="post" asp-controller="Maintenance" asp-action="Review" class="inline-form">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="MaintenanceId" value="@Model.MaintenanceId" />
                 <input type="hidden" name="Decision" value="Reject" />
-                <button class="button button-danger" type="submit">Reject</button>
+                <button class="btn btn-danger" type="submit">Reject</button>
             </form>
             <form method="post" asp-controller="Maintenance" asp-action="Review" class="inline-form inline-form-dates">
                 @Html.AntiForgeryToken()
@@ -67,7 +67,7 @@
                 <input id="NewStartDate" name="NewStartDate" type="date" required />
                 <label class="visually-hidden" for="NewEndDate">New end date</label>
                 <input id="NewEndDate" name="NewEndDate" type="date" />
-                <button class="button button-secondary" type="submit">Reschedule</button>
+                <button class="btn btn-secondary" type="submit">Reschedule</button>
             </form>
         </div>
     </section>

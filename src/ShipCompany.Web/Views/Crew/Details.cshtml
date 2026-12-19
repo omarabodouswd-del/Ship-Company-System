@@ -15,40 +15,40 @@
         },
     })
 
-    <div class="metric-grid">
-        <div class="metric-card">
-            <div class="metric-label">Status</div>
-            <div class="metric-value"><span class="status-pill @(Model.Status == "Active" ? "status-pill-success" : Model.Status == "OnLeave" ? "status-pill-warning" : "status-pill-neutral")">@Model.Status</span></div>
+    <div class="kpi-grid">
+        <div class="stat-card">
+            <div class="stat-card-label">Status</div>
+            <div class="stat-card-value"><span class="status-pill @(Model.Status == "Active" ? "status-pill-success" : Model.Status == "OnLeave" ? "status-pill-warning" : "status-pill-neutral")">@Model.Status</span></div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">Certifications</div>
-            <div class="metric-value">@Model.Certifications.Count</div>
+        <div class="stat-card">
+            <div class="stat-card-label">Certifications</div>
+            <div class="stat-card-value">@Model.Certifications.Count</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">Assignments</div>
-            <div class="metric-value">@Model.Assignments.Count</div>
+        <div class="stat-card">
+            <div class="stat-card-label">Assignments</div>
+            <div class="stat-card-value">@Model.Assignments.Count</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-label">Phone</div>
-            <div class="metric-value">@(Model.PhoneNumber ?? "—")</div>
+        <div class="stat-card">
+            <div class="stat-card-label">Phone</div>
+            <div class="stat-card-value">@(Model.PhoneNumber ?? "—")</div>
         </div>
     </div>
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Certifications</h2>
-                <p class="section-subtitle">Credentials required for voyage assignment windows.</p>
+                <p class="text-muted-app">Credentials required for voyage assignment windows.</p>
             </div>
         </div>
         @if (Model.Certifications.Count == 0)
         {
-            <p class="empty-note">No certifications recorded yet.</p>
+            <p class="text-muted-app">No certifications recorded yet.</p>
         }
         else
         {
-            <div class="data-table">
-                <table>
+            <div class="card-body">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">Certification</th>
@@ -68,7 +68,7 @@
                                 <td>@cert.IssuingAuthority</td>
                                 <td>@cert.IssueDate.ToString("yyyy-MM-dd")</td>
                                 <td><span class="status-pill @(cert.ExpiryDate < DateTime.UtcNow.Date ? "status-pill-danger" : cert.ExpiryDate < DateTime.UtcNow.Date.AddMonths(3) ? "status-pill-warning" : "status-pill-success")">@cert.ExpiryDate.ToString("yyyy-MM-dd")</span></td>
-                                <td><a class="button button-ghost button-small" href="/CrewCert/Form?crewId=@cert.CrewMemberId&id=@cert.CrewCertificationId">Edit</a></td>
+                                <td><a class="btn btn-sm" href="/CrewCert/Form?crewId=@cert.CrewMemberId&id=@cert.CrewCertificationId">Edit</a></td>
                             </tr>
                         }
                     </tbody>
@@ -77,21 +77,21 @@
         }
     </section>
 
-    <section class="table-card">
-        <div class="section-heading">
+    <section class="card">
+        <div class="card-header">
             <div>
                 <h2>Voyage assignments</h2>
-                <p class="section-subtitle">Current and past crewing windows.</p>
+                <p class="text-muted-app">Current and past crewing windows.</p>
             </div>
         </div>
         @if (Model.Assignments.Count == 0)
         {
-            <p class="empty-note">No voyage assignments yet.</p>
+            <p class="text-muted-app">No voyage assignments yet.</p>
         }
         else
         {
-            <div class="data-table">
-                <table>
+            <div class="card-body">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th scope="col">Voyage</th>
@@ -104,7 +104,7 @@
                         @foreach (var assignment in Model.Assignments)
                         {
                             <tr>
-                                <td><a href="/Voyage/Details/@assignment.VoyageId" class="link-strong mono">@assignment.VoyageCode</a></td>
+                                <td><a href="/Voyage/Details/@assignment.VoyageId" class="mono">@assignment.VoyageCode</a></td>
                                 <td>@assignment.Role</td>
                                 <td>@assignment.AssignmentStart.ToString("yyyy-MM-dd")</td>
                                 <td>@assignment.AssignmentEnd.ToString("yyyy-MM-dd")</td>

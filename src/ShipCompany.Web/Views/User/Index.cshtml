@@ -1,0 +1,68 @@
+@model ShipCompany.Web.ViewModels.UserAdminIndexViewModel
+@{
+    ViewData["Title"] = "User management";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = "User management",
+        Subtitle = "Create accounts, update profiles, deactivate users, and reset passwords.",
+        Actions = new List<ShipCompany.Web.ViewModels.ActionButtonViewModel>
+        {
+            new() { Text = "Add user", Url = "/User/Form", Variant = "primary" },
+        },
+    })
+
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        @await Html.PartialAsync("_AlertBanner", new ShipCompany.Web.ViewModels.AlertViewModel
+        {
+            Tone = TempData["StatusTone"] as string ?? "info",
+            Title = "User management",
+            Message = statusMessage,
+        })
+    }
+
+    <div class="card-body">
+        <div class="table-toolbar">
+            <input class="form-control table-filter-input" type="search" placeholder="Filter users" data-table-filter />
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">User</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Created</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.UserName<div class="text-muted-app">@row.FullName</div></td>
+                        <td>@row.Email</td>
+                        <td><span class="status-pill status-pill-info">@row.Role</span></td>
+                        <td><span class="status-pill @(row.IsActive ? "status-pill-success" : "status-pill-danger")">@(row.IsActive ? "Active" : "Deactivated")</span></td>
+                        <td>@row.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-sm" href="/User/Form?id=@row.UserId">Edit</a>
+                                <a class="btn btn-sm" href="/User/ResetPassword/@row.UserId">Reset password</a>
+                                <form method="post" asp-controller="User" asp-action="ToggleActive" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@row.UserId" />
+                                    <input type="hidden" name="isActive" value="@(!row.IsActive)" />
+                                    <button class="btn btn-secondary btn-sm" type="submit">@(row.IsActive ? "Deactivate" : "Activate")</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

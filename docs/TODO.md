@@ -53,9 +53,15 @@ Stack truth: ASP.NET Core 8 MVC + Razor + EF Core + SQL Server (no separate fron
 
 ## Phase 6 — GUI consistency and release
 
-- [ ] Cross-page consistency pass (360/768/1440, focus states, empty/loading/error states on every data view)
-- [ ] Full verification: build, 57+ tests, hygiene greps, runtime smoke as admin and customer
-- [ ] Release package refresh (same tag `v1.0.0`) + runbook check
+- [x] Cross-page consistency pass (360/768/1440, focus states, empty/loading/error states on every data view)
+- [x] Full verification: build, 91 tests, hygiene greps, runtime smoke as admin and customer
+- [x] Release package refresh (same tag `v1.0.0`) + runbook check
+
+### GUI contract extension (documented)
+
+All module views use the provided `app.css` vocabulary (`btn`, `form-control`, `form-label`, `form-error`, `card`, `card-header`, `card-body`, `stat-card`, `kpi-grid`, `table-toolbar`, `table-filter-input`, `data-table`, `status-pill`, `mono`, `text-muted-app`, `empty-state`, `alert`). Nine helper classes were genuinely missing and were appended to `app.css` using the existing design tokens only (no `!important`, no new framework): `module-page`, `form-grid` (collapses to one column under 768px), `form-field`, `form-field-wide`, `form-actions`, `row-actions`, `inline-form`, `inline-form-dates`, `visually-hidden` (accessibility utility).
+
+Dashboard KPIs now show live database counts via the `Kpi` view component; when SQL Server is unreachable the values render as "—" with "Preview snapshot · database unreachable" labels (strict-accuracy rule).
 
 ## Feature status summary (audit baseline)
 

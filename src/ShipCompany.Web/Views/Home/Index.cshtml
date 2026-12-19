@@ -17,28 +17,7 @@
         </div>
     </div>
 </div>
-<div class="kpi-grid mt-4">
-    <div class="stat-card stat-card-tone-info">
-        <div class="stat-card-label">Fleet under command</div>
-        <div class="stat-card-value">16</div>
-        <div class="stat-card-hint">Preview snapshot · seeded demo fleet</div>
-    </div>
-    <div class="stat-card stat-card-tone-success">
-        <div class="stat-card-label">Voyages planned</div>
-        <div class="stat-card-value">60</div>
-        <div class="stat-card-hint">Preview snapshot · all lifecycle stages</div>
-    </div>
-    <div class="stat-card stat-card-tone-warning">
-        <div class="stat-card-label">Bookings registered</div>
-        <div class="stat-card-value">50</div>
-        <div class="stat-card-hint">Preview snapshot · seeded demo data</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Container positions</div>
-        <div class="stat-card-value">80</div>
-        <div class="stat-card-hint">Preview snapshot · yard manifest</div>
-    </div>
-</div>
+@await Component.InvokeAsync("Kpi")
 <div class="card mt-4">
     <div class="card-header">Voyage search</div>
     <div class="card-body">

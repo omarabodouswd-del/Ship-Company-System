@@ -25,11 +25,11 @@
     }
     else
     {
-        <div class="data-table">
-            <div class="data-table-toolbar">
-                <input class="table-filter-input" type="search" placeholder="Filter maintenance" data-table-filter />
+        <div class="card-body">
+            <div class="table-toolbar">
+                <input class="form-control table-filter-input" type="search" placeholder="Filter maintenance" data-table-filter />
             </div>
-            <table>
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th scope="col">Vessel</th>
@@ -49,7 +49,7 @@
                             <td>@row.StartDate.ToString("yyyy-MM-dd") — @(row.EndDate?.ToString("yyyy-MM-dd") ?? "open")</td>
                             <td>@row.Cost.ToString("N2")</td>
                             <td><span class="status-pill @(row.Status == "Completed" ? "status-pill-success" : row.Status == "Cancelled" ? "status-pill-neutral" : row.Status == "InProgress" ? "status-pill-info" : "status-pill-warning")">@row.Status</span></td>
-                            <td><a class="button button-ghost button-small" href="/Maintenance/Details/@row.MaintenanceId">Open</a></td>
+                            <td><a class="btn btn-sm" href="/Maintenance/Details/@row.MaintenanceId">Open</a></td>
                         </tr>
                     }
                 </tbody>

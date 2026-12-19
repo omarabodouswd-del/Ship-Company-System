@@ -1,0 +1,141 @@
+@model ShipCompany.Web.ViewModels.ReportStatisticsViewModel
+@{
+    ViewData["Title"] = "Statistical reports";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = "Statistical reports",
+        Subtitle = "Fleet utilization, incident distribution, and maintenance costs from live data.",
+    })
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2>Voyage utilization</h2>
+                <p class="text-muted-app">Load weight against vessel capacity per voyage, busiest first.</p>
+            </div>
+        </div>
+        @if (Model.Utilization.Count == 0)
+        {
+            <p class="text-muted-app">No voyages in the selected window.</p>
+        }
+        else
+        {
+            <div class="card-body">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Voyage</th>
+                            <th scope="col">Vessel</th>
+                            <th scope="col">Route</th>
+                            <th scope="col">Departure</th>
+                            <th scope="col">Load / capacity</th>
+                            <th scope="col">Utilization</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Utilization)
+                        {
+                            <tr>
+                                <td class="mono">@row.VoyageCode</td>
+                                <td>@row.VesselName</td>
+                                <td>@row.RouteName</td>
+                                <td>@row.DepartureDate.ToString("yyyy-MM-dd")</td>
+                                <td>@row.LoadTons.ToString("0.##") / @row.CapacityTons.ToString("0.##") t</td>
+                                <td><span class="status-pill @(row.UtilizationPercent >= 80 ? "status-pill-success" : row.UtilizationPercent >= 40 ? "status-pill-info" : "status-pill-neutral")">@row.UtilizationPercent.ToString("0.00")%</span></td>
+                                <td>@row.Status</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2>Incident summary</h2>
+                <p class="text-muted-app">Incident counts by home port, severity, and type.</p>
+            </div>
+        </div>
+        @if (Model.Incidents.Count == 0)
+        {
+            <p class="text-muted-app">No incidents recorded.</p>
+        }
+        else
+        {
+            <div class="card-body">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Home port</th>
+                            <th scope="col">Severity</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Incidents</th>
+                            <th scope="col">Resolved</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Incidents)
+                        {
+                            <tr>
+                                <td>@row.HomePort</td>
+                                <td><span class="status-pill @(row.Severity == "Critical" || row.Severity == "High" ? "status-pill-danger" : row.Severity == "Medium" ? "status-pill-warning" : "status-pill-neutral")">@row.Severity</span></td>
+                                <td>@row.IncidentType</td>
+                                <td>@row.IncidentCount</td>
+                                <td>@row.ResolvedCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2>Maintenance costs</h2>
+                <p class="text-muted-app">Spent and in-progress cost per vessel, highest first.</p>
+            </div>
+        </div>
+        @if (Model.MaintenanceCosts.Count == 0)
+        {
+            <p class="text-muted-app">No vessels found.</p>
+        }
+        else
+        {
+            <div class="card-body">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Vessel</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Jobs</th>
+                            <th scope="col">Total cost</th>
+                            <th scope="col">In-progress cost</th>
+                            <th scope="col">Scheduled</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.MaintenanceCosts)
+                        {
+                            <tr>
+                                <td>@row.VesselName</td>
+                                <td>@row.VesselType</td>
+                                <td>@row.MaintenanceCount</td>
+                                <td class="mono">@row.TotalCost.ToString("N2")</td>
+                                <td class="mono">@row.InProgressCost.ToString("N2")</td>
+                                <td>@row.ScheduledCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

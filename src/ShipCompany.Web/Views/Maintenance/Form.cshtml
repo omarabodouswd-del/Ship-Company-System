@@ -10,16 +10,16 @@
         Subtitle = Model.VesselName.Length > 0 ? "Vessel: " + Model.VesselName : "Plan a maintenance job for a vessel.",
     })
 
-    <form class="form-card" method="post" asp-controller="Maintenance" asp-action="Form">
+    <form class="card p-4" method="post" asp-controller="Maintenance" asp-action="Form">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="MaintenanceId" />
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
 
         <div class="form-grid">
             <div class="form-field">
                 <label asp-for="VesselId">Vessel ID</label>
                 <input asp-for="VesselId" type="number" required min="1" />
-                <span asp-validation-for="VesselId" class="field-validation-error"></span>
+                <span asp-validation-for="VesselId" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="MaintenanceType">Type</label>
@@ -29,22 +29,22 @@
                         <option value="@type">@type</option>
                     }
                 </select>
-                <span asp-validation-for="MaintenanceType" class="field-validation-error"></span>
+                <span asp-validation-for="MaintenanceType" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="StartDate">Start date</label>
                 <input asp-for="StartDate" type="date" required />
-                <span asp-validation-for="StartDate" class="field-validation-error"></span>
+                <span asp-validation-for="StartDate" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="EndDate">End date (optional)</label>
                 <input asp-for="EndDate" type="date" />
-                <span asp-validation-for="EndDate" class="field-validation-error"></span>
+                <span asp-validation-for="EndDate" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="Cost">Cost</label>
                 <input asp-for="Cost" type="number" step="0.01" min="0" required />
-                <span asp-validation-for="Cost" class="field-validation-error"></span>
+                <span asp-validation-for="Cost" class="form-error"></span>
             </div>
             <div class="form-field">
                 <label asp-for="Status">Status</label>
@@ -54,18 +54,18 @@
                         <option value="@status">@status</option>
                     }
                 </select>
-                <span asp-validation-for="Status" class="field-validation-error"></span>
+                <span asp-validation-for="Status" class="form-error"></span>
             </div>
             <div class="form-field form-field-wide">
                 <label asp-for="Description">Description</label>
                 <textarea asp-for="Description" rows="3" required maxlength="500"></textarea>
-                <span asp-validation-for="Description" class="field-validation-error"></span>
+                <span asp-validation-for="Description" class="form-error"></span>
             </div>
         </div>
 
         <div class="form-actions">
-            <a class="button button-ghost" href="/Maintenance">Cancel</a>
-            <button class="button button-primary" type="submit">Save maintenance</button>
+            <a class="btn" href="/Maintenance">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save maintenance</button>
         </div>
     </form>
 </div>

@@ -25,11 +25,11 @@
     }
     else
     {
-        <div class="data-table">
-            <div class="data-table-toolbar">
-                <input class="table-filter-input" type="search" placeholder="Filter certificates" data-table-filter />
+        <div class="card-body">
+            <div class="table-toolbar">
+                <input class="form-control table-filter-input" type="search" placeholder="Filter certificates" data-table-filter />
             </div>
-            <table>
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th scope="col">Vessel</th>
@@ -51,7 +51,7 @@
                             <td>@row.IssuingAuthority</td>
                             <td>@row.IssueDate.ToString("yyyy-MM-dd")</td>
                             <td><span class="status-pill @(row.ExpiryDate < DateTime.UtcNow.Date ? "status-pill-danger" : row.ExpiryDate < DateTime.UtcNow.Date.AddMonths(3) ? "status-pill-warning" : "status-pill-success")">@row.ExpiryDate.ToString("yyyy-MM-dd")</span></td>
-                            <td><a class="button button-ghost button-small" href="/VesselCert/Form?vesselId=@row.VesselId&id=@row.VesselCertificateId">Edit</a></td>
+                            <td><a class="btn btn-sm" href="/VesselCert/Form?vesselId=@row.VesselId&id=@row.VesselCertificateId">Edit</a></td>
                         </tr>
                     }
                 </tbody>
