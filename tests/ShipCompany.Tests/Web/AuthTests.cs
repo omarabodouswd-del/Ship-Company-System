@@ -24,6 +24,7 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
 
     public sealed class AuthFactory : WebApplicationFactory<Program>
     {
+        private readonly string _databaseName = "AuthTestsDb-" + Guid.NewGuid().ToString("N");
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.ConfigureServices(services =>
@@ -36,7 +37,7 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
                     services.Remove(context);
                 }
 
-                services.AddDbContext<ShipCompanyDbContext>(configure => configure.UseInMemoryDatabase("AuthTestsDb"));
+                services.AddDbContext<ShipCompanyDbContext>(configure => configure.UseInMemoryDatabase(_databaseName));
             });
         }
 

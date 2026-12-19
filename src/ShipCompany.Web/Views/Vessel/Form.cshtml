@@ -1,0 +1,69 @@
+@model VesselFormViewModel
+@{
+    ViewData["Title"] = Model.VesselId == 0 ? "Register vessel" : "Edit vessel";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.VesselId == 0 ? "Register vessel" : "Edit vessel",
+    Subtitle = "Fleet registry",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to vessels", Url = "/Vessel", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="Vessel" asp-action="Form" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <input type="hidden" asp-for="VesselId" />
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="IMOCode" class="form-label"></label>
+                <input asp-for="IMOCode" class="form-control" />
+                <span asp-validation-for="IMOCode" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="VesselTypeId" class="form-label"></label>
+                <select asp-for="VesselTypeId" asp-items="Model.VesselTypes" class="form-control">
+                    <option value="">Select a type...</option>
+                </select>
+                <span asp-validation-for="VesselTypeId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HomePortId" class="form-label"></label>
+                <select asp-for="HomePortId" asp-items="Model.Ports" class="form-control">
+                    <option value="">Select a home port...</option>
+                </select>
+                <span asp-validation-for="HomePortId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CapacityTons" class="form-label"></label>
+                <input asp-for="CapacityTons" class="form-control" />
+                <span asp-validation-for="CapacityTons" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CapacityVolumeM3" class="form-label"></label>
+                <input asp-for="CapacityVolumeM3" class="form-control" />
+                <span asp-validation-for="CapacityVolumeM3" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="BuildYear" class="form-label"></label>
+                <input asp-for="BuildYear" class="form-control" />
+                <span asp-validation-for="BuildYear" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Model.Statuses" class="form-control"></select>
+                <span asp-validation-for="Status" class="form-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Save vessel</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

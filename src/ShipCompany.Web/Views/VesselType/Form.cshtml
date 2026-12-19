@@ -1,0 +1,30 @@
+@model VesselTypeFormViewModel
+@{
+    ViewData["Title"] = Model.VesselTypeId == 0 ? "Add type" : "Edit type";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.VesselTypeId == 0 ? "Add vessel type" : "Edit vessel type",
+    Subtitle = "Fleet classification",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to types", Url = "/VesselType", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="VesselType" asp-action="Form" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <input type="hidden" asp-for="VesselTypeId" />
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="form-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Save type</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

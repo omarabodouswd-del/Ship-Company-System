@@ -24,7 +24,9 @@ public static class NavigationMenu
                 Title = "Fleet Operations",
                 Items = new[]
                 {
-                    new { Text = "Vessels", Url = "/Vessel", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager, Roles.PortAgent } },
+                    new { Text = "Vessels", Url = "/Vessel", Enabled = true, Roles = new[] { Roles.Admin } },
+                    new { Text = "Ports", Url = "/Port", Enabled = true, Roles = new[] { Roles.Admin } },
+                    new { Text = "Vessel types", Url = "/VesselType", Enabled = true, Roles = new[] { Roles.Admin } },
                     new { Text = "Maintenance", Url = "/Maintenance", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } },
                     new { Text = "Vessel Certificates", Url = "/VesselCertificate", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager, Roles.PortAgent } }
                 }
@@ -36,6 +38,8 @@ public static class NavigationMenu
                 {
                     new { Text = "Routes", Url = "/Route", Enabled = false, Roles = new[] { Roles.Admin, Roles.PortAgent } },
                     new { Text = "Voyages", Url = "/Voyage", Enabled = true, Roles = Array.Empty<string>() },
+                    new { Text = "Schedule a voyage", Url = "/Voyage/Form", Enabled = true, Roles = new[] { Roles.Admin } },
+                    new { Text = "Routes", Url = "/Route", Enabled = true, Roles = new[] { Roles.Admin } },
                     new { Text = "Voyage Assignments", Url = "/VoyageAssignment", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } }
                 }
             },

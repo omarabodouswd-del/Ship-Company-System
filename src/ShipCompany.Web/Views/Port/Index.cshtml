@@ -1,0 +1,57 @@
+@model IReadOnlyList<ShipCompany.Domain.Entities.Port>
+@{
+    ViewData["Title"] = "Ports";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Ports",
+    Subtitle = "Ports used by routes and vessels",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Add port", Url = "/Port/Form", Variant = "primary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Ports", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No ports yet", Message = "Add the first port to start building routes.", Action = new ActionButtonViewModel { Text = "Add port", Url = "/Port/Form", Variant = "primary" } })" />
+        }
+        else
+        {
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">Ports · @Model.Count</div>
+                <input type="search" class="form-control table-filter-input" data-table-filter="ports-table" placeholder="Filter ports" aria-label="Filter port rows" />
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table" id="ports-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Code</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">City</th>
+                            <th scope="col">Country</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var port in Model)
+                        {
+                            <tr>
+                                <td class="mono">@port.Code</td>
+                                <td>@port.Name</td>
+                                <td>@port.City</td>
+                                <td>@port.Country</td>
+                                <td><a class="btn btn-secondary" href="/Port/Form/@port.PortId">Edit</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

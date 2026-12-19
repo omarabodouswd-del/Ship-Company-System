@@ -55,6 +55,9 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ShipCompany.Application.Services.IAuthenticationService, ShipCompany.Infrastructure.Security.AuthenticationService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IAccountProvisioningService, ShipCompany.Infrastructure.Security.AccountProvisioningService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IBookingService, ShipCompany.Infrastructure.Services.BookingService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IFleetService, ShipCompany.Infrastructure.Services.FleetService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IRouteService, ShipCompany.Infrastructure.Services.RouteService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IVoyageService, ShipCompany.Infrastructure.Services.VoyageService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

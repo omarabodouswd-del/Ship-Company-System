@@ -14,15 +14,23 @@
 @{
     ViewData["Title"] = "Voyages";
 }
+@{
+    var voyageActions = new List<ActionButtonViewModel> { new() { Text = "Book a voyage", Url = "/Booking/Create", Variant = "primary" } };
+    if (User.IsInRole(Roles.Admin))
+    {
+        voyageActions.Add(new ActionButtonViewModel { Text = "Schedule a voyage", Url = "/Voyage/Form", Variant = "secondary" });
+    }
+}
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
     Title = "Voyages",
     Subtitle = "Scheduled sailings with live capacity from the booking log",
-    Actions = new List<ActionButtonViewModel>
-    {
-        new() { Text = "Book a voyage", Url = "/Booking/Create", Variant = "primary" }
-    }
+    Actions = voyageActions
 })" />
+@if (TempData["StatusMessage"] is string voyageStatusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Voyages", Message = voyageStatusMessage })" />
+}
 <div class="card mt-4">
     <div class="card-body">
         @if (Model.Rows.Count == 0)
@@ -61,14 +69,16 @@
                                 <td>@voyage.RemainingTons.ToString("0.##") t / @voyage.RemainingVolumeM3.ToString("0.##") m3</td>
                                 <td><span class="status-pill @PillFor(voyage.Status)">@voyage.Status</span></td>
                                 <td>
-                                    @if (voyage.IsBookable && (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Customer)))
-                                    {
-                                        <a class="btn btn-primary" href="/Booking/Create?voyageId=@voyage.VoyageId">Book</a>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted-app">—</span>
-                                    }
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        @if (voyage.IsBookable && (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Customer)))
+                                        {
+                                            <a class="btn btn-primary" href="/Booking/Create?voyageId=@voyage.VoyageId">Book</a>
+                                        }
+                                        @if (User.IsInRole(Roles.Admin))
+                                        {
+                                            <a class="btn btn-secondary" href="/Voyage/Details/@voyage.VoyageId">Manage</a>
+                                        }
+                                    </div>
                                 </td>
                             </tr>
                         }

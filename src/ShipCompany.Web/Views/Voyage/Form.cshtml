@@ -1,0 +1,55 @@
+@model VoyageFormViewModel
+@{
+    ViewData["Title"] = Model.VoyageId == 0 ? "Schedule a voyage" : "Edit voyage";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.VoyageId == 0 ? "Schedule a voyage" : "Edit voyage",
+    Subtitle = "Assign a vessel to a route and set the sailing window",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to voyages", Url = "/Voyage", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="Voyage" asp-action="Form" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <input type="hidden" asp-for="VoyageId" />
+            <div class="mb-3">
+                <label asp-for="VoyageCode" class="form-label"></label>
+                <input asp-for="VoyageCode" class="form-control" />
+                <span asp-validation-for="VoyageCode" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RouteId" class="form-label"></label>
+                <select asp-for="RouteId" asp-items="Model.Routes" class="form-control">
+                    <option value="">Select a route...</option>
+                </select>
+                <span asp-validation-for="RouteId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="VesselId" class="form-label"></label>
+                <select asp-for="VesselId" asp-items="Model.Vessels" class="form-control">
+                    <option value="">Select a vessel...</option>
+                </select>
+                <span asp-validation-for="VesselId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DepartureDate" class="form-label"></label>
+                <input asp-for="DepartureDate" class="form-control" />
+                <span asp-validation-for="DepartureDate" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ArrivalDate" class="form-label"></label>
+                <input asp-for="ArrivalDate" class="form-control" />
+                <span asp-validation-for="ArrivalDate" class="form-error"></span>
+            </div>
+            <div class="text-muted-app small mb-3">Arrival must be after departure, and one vessel cannot have two overlapping voyages.</div>
+            <button type="submit" class="btn btn-primary w-100">Save voyage</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
