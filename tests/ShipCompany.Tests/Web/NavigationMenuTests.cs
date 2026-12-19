@@ -41,15 +41,15 @@ public class NavigationMenuTests
         var items = groups.SelectMany(group => group.Items).ToList();
         Assert.All(items, item => Assert.True(item.IsEnabled));
         Assert.Contains(items, item => item.Text == "Overview");
-        Assert.Contains(items, item => item.Text == "Result Page Demo");
+        Assert.Contains(items, item => item.Text == "Voyages" && item.Url == "/Voyage");
     }
 
     [Fact]
     public void ActiveItem_MatchesCurrentPath()
     {
-        var groups = NavigationMenu.ForUser(PrincipalWithRoles("Admin"), "/Result");
+        var groups = NavigationMenu.ForUser(PrincipalWithRoles("Admin"), "/Voyage");
 
-        var item = groups.SelectMany(group => group.Items).Single(item => item.Text == "Result Page Demo");
+        var item = groups.SelectMany(group => group.Items).Single(item => item.Url == "/Voyage");
         Assert.True(item.IsActive);
     }
 }

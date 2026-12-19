@@ -35,6 +35,33 @@ public class BookingService : IBookingService
         }).ToList();
     }
 
+    public async Task<IReadOnlyList<VoyageListRow>> SearchVoyagesAsync(string? origin, string? destination, DateTime? departure, CancellationToken cancellationToken = default)
+    {
+        var rows = await (
+            from v in _db.Voyages.AsNoTracking()
+            join r in _db.Routes.AsNoTracking() on v.RouteId equals r.RouteId
+            join ves in _db.Vessels.AsNoTracking() on v.VesselId equals ves.VesselId
+            join op in _db.Ports.AsNoTracking() on r.OriginPortId equals op.PortId
+            join dp in _db.Ports.AsNoTracking() on r.DestinationPortId equals dp.PortId
+            orderby v.DepartureDate
+            select new VoyageListRow(v.VoyageId, v.VoyageCode, ves.Name, r.Name, op.Name, dp.Name, v.DepartureDate, v.ArrivalDate, v.Status, ves.CapacityTons, ves.CapacityVolumeM3, 0m, 0m)
+            ).ToListAsync(cancellationToken);
+
+        var reserved = await ReservedCapacityAsync(rows.Select(r => r.VoyageId), cancellationToken);
+        var originFilter = origin?.Trim().ToLower();
+        var destinationFilter = destination?.Trim().ToLower();
+        return rows
+            .Where(r => (string.IsNullOrEmpty(originFilter) || r.OriginPort.ToLower().Contains(originFilter))
+                && (string.IsNullOrEmpty(destinationFilter) || r.DestinationPort.ToLower().Contains(destinationFilter))
+                && (departure == null || r.DepartureDate.Date == departure.Value.Date))
+            .Select(r => r with
+            {
+                BookedTons = reserved.TryGetValue(r.VoyageId, out var usage) ? usage.Tons : 0m,
+                BookedVolumeM3 = reserved.TryGetValue(r.VoyageId, out var volumeUsage) ? volumeUsage.M3 : 0m
+            })
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<BookingListRow>> ListBookingsAsync(int? customerId, CancellationToken cancellationToken = default)
     {
         var query =

@@ -35,7 +35,7 @@
             <span class="status-pill @PillFor(Model.Voyage.Status)">@Model.Voyage.Status</span>
         </div>
         <div class="data-table-wrapper">
-            <table class="data-table">
+            <table class="data-table" data-table-paginate="10">
                 <tbody>
                     <tr><th scope="row">Vessel</th><td>@Model.Voyage.VesselName</td></tr>
                     <tr><th scope="row">Route</th><td>@Model.Voyage.RouteName</td></tr>
@@ -75,7 +75,7 @@
         else
         {
             <div class="data-table-wrapper">
-                <table class="data-table">
+                <table class="data-table" data-table-paginate="10">
                     <thead>
                         <tr>
                             <th scope="col">Crew member</th>

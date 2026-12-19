@@ -75,4 +75,4 @@ Dashboard KPIs now show live database counts via the `Kpi` view component; when 
 | Crew/maintenance/incidents/certificates | missing | Phase 4 |
 | User management + real reports | missing | Phase 5 |
 | Dashboard KPIs | preview snapshot labels | Phase 5 |
-| Search/filter/pagination | partial components | every data view |
+| Search/filter/pagination | done — client filter + paginator on every data view | every data view |
