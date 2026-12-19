@@ -32,6 +32,9 @@ public static class DatabaseBootstrapper
             candidates.Add("Server=(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
             candidates.Add("Server=.\\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
             candidates.Add("Server=(localdb)\\MSSQLLocalDB;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=np:localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=np:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=np:.\\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
 
             string? reachable = null;
             foreach (var candidate in candidates.Distinct())
@@ -55,6 +58,8 @@ public static class DatabaseBootstrapper
                 configuration["ConnectionStrings:DefaultConnection"] = reachable;
             }
 
+            logger.LogInformation("Using database connection {Connection}.", Redact(reachable));
+
             Provision(reachable, environment.ContentRootPath, logger);
         }
         catch (Exception ex)
@@ -68,7 +73,7 @@ public static class DatabaseBootstrapper
         var probe = new SqlConnectionStringBuilder(candidate)
         {
             InitialCatalog = "master",
-            ConnectTimeout = 2
+            ConnectTimeout = 1
         };
 
         try
