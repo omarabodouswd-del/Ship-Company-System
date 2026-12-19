@@ -3,17 +3,17 @@
     <div class="stat-card stat-card-tone-info">
         <div class="stat-card-label">Fleet under command</div>
         <div class="stat-card-value">@(Model.Live ? Model.FleetCount.ToString() : "—")</div>
-        <div class="stat-card-hint">@(Model.Live ? "Live database count · vessels registered" : "Preview snapshot · database unreachable")</div>
+        <div class="stat-card-hint">@(Model.Live ? ShipCompany.Web.Infrastructure.DatabaseBootstrapper.DemoMode ? "Demo mode · sample vessels" : "Live database count · vessels registered" : "Preview snapshot · database unreachable")</div>
     </div>
     <div class="stat-card stat-card-tone-success">
         <div class="stat-card-label">Voyages planned</div>
         <div class="stat-card-value">@(Model.Live ? Model.VoyageCount.ToString() : "—")</div>
-        <div class="stat-card-hint">@(Model.Live ? "Live database count · all lifecycle stages" : "Preview snapshot · database unreachable")</div>
+        <div class="stat-card-hint">@(Model.Live ? ShipCompany.Web.Infrastructure.DatabaseBootstrapper.DemoMode ? "Demo mode · sample voyages" : "Live database count · all lifecycle stages" : "Preview snapshot · database unreachable")</div>
     </div>
     <div class="stat-card stat-card-tone-warning">
         <div class="stat-card-label">Bookings registered</div>
         <div class="stat-card-value">@(Model.Live ? Model.BookingCount.ToString() : "—")</div>
-        <div class="stat-card-hint">@(Model.Live ? "Live database count · customer bookings" : "Preview snapshot · database unreachable")</div>
+        <div class="stat-card-hint">@(Model.Live ? ShipCompany.Web.Infrastructure.DatabaseBootstrapper.DemoMode ? "Demo mode · sample bookings" : "Live database count · customer bookings" : "Preview snapshot · database unreachable")</div>
     </div>
     <div class="stat-card">
         <div class="stat-card-label">Container positions</div>

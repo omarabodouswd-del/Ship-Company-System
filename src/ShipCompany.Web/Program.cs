@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipCompany.Domain.Constants;
 using ShipCompany.Infrastructure.DependencyInjection;
+using ShipCompany.Infrastructure.Persistence;
+using ShipCompany.Web.Infrastructure;
 using ShipCompany.Web.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,6 +52,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddInfrastructure(builder.Configuration);
+DatabaseBootstrapper.TryEnableDemoFallback(builder.Services, builder.Configuration);
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ShipCompany.Application.Services.IAuthenticationService, ShipCompany.Infrastructure.Security.AuthenticationService>();
@@ -73,6 +76,13 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 var app = builder.Build();
 
 ShipCompany.Web.Infrastructure.DatabaseBootstrapper.ResolveAndProvision(app.Configuration, app.Environment, app.Logger);
+if (DatabaseBootstrapper.DemoMode)
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        DemoDataSeeder.Seed(scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>());
+    }
+}
 
 using (var scope = app.Services.CreateScope())
 {
