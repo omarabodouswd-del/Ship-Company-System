@@ -2,10 +2,31 @@ using Microsoft.Data.SqlClient;
 
 namespace ShipCompany.Web.Infrastructure;
 
+public enum DatabaseState
+{
+    Unknown,
+    NoServer,
+    SchemaIncomplete,
+    Ready
+}
+
 public static class DatabaseBootstrapper
 {
     private static readonly object Gate = new();
     private static bool _completed;
+
+    public static DatabaseState State { get; private set; } = DatabaseState.Unknown;
+
+    public static string UnreachableMessage()
+    {
+        return State switch
+        {
+            DatabaseState.NoServer => "SQL Server was not found on this PC. Press Win+R, type services.msc, start 'SQL Server (MSSQLSERVER)', then run run.bat again.",
+            DatabaseState.SchemaIncomplete => "The SQL database was found, but its tables are not ready. Close every black window, run run.bat again, and send me the red line in the SERVER window.",
+            DatabaseState.Ready => "The database is connected but the save failed. Send me the red error line in the SERVER window.",
+            _ => "The app could not verify the database. Close every black window and run run.bat again."
+        };
+    }
 
     public static void ResolveAndProvision(IConfiguration configuration, IWebHostEnvironment environment, ILogger logger)
     {
@@ -33,13 +54,15 @@ public static class DatabaseBootstrapper
             candidates.Add("Server=.\\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
             candidates.Add("Server=(localdb)\\MSSQLLocalDB;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
             candidates.Add("Server=np:localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=np:\\\\localhost\\pipe\\sql\\query;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
             candidates.Add("Server=np:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=np:.\\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=lpc:localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=lpc:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
 
             string? reachable = null;
             foreach (var candidate in candidates.Distinct())
             {
-                if (ServerIsReachable(candidate))
+                if (ServerIsReachable(candidate, logger))
                 {
                     reachable = candidate;
                     break;
@@ -48,7 +71,8 @@ public static class DatabaseBootstrapper
 
             if (reachable is null)
             {
-                logger.LogWarning("No reachable SQL Server instance was found. Account and data features will show database setup steps until SQL Server is available.");
+                State = DatabaseState.NoServer;
+                logger.LogWarning("No reachable SQL Server instance was found on this PC.");
                 return;
             }
 
@@ -59,39 +83,42 @@ public static class DatabaseBootstrapper
             }
 
             logger.LogInformation("Using database connection {Connection}.", Redact(reachable));
-
             Provision(reachable, environment.ContentRootPath, logger);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Automatic database setup did not complete. Follow the manual setup steps in README.md.");
+            logger.LogError(ex, "Automatic database setup did not complete.");
         }
     }
 
-    private static bool ServerIsReachable(string candidate)
+    private static bool ServerIsReachable(string candidate, ILogger logger)
     {
         var probe = new SqlConnectionStringBuilder(candidate)
         {
             InitialCatalog = "master",
-            ConnectTimeout = 1
+            ConnectTimeout = 2
         };
 
         try
         {
             using var connection = new SqlConnection(probe.ConnectionString);
             connection.Open();
+            logger.LogInformation("SQL Server answered on {Server}.", probe.DataSource);
             return true;
         }
-        catch (SqlException ex) when (ex.Number is 4060 or 18456 or 233)
+        catch (SqlException ex) when (ex.Number == 4060)
         {
+            logger.LogInformation("SQL Server answered on {Server} (error {Number}).", probe.DataSource, ex.Number);
             return true;
         }
-        catch (SqlException)
+        catch (SqlException ex)
         {
+            logger.LogInformation("No answer on {Server}: error {Number} {Message}", probe.DataSource, ex.Number, ex.Message);
             return false;
         }
-        catch
+        catch (Exception ex)
         {
+            logger.LogInformation("No answer on {Server}: {Message}", probe.DataSource, ex.Message);
             return false;
         }
     }
@@ -116,6 +143,7 @@ public static class DatabaseBootstrapper
             var needsSetup = Convert.ToInt32(probe.ExecuteScalar()) == 1;
             if (!needsSetup)
             {
+                State = DatabaseState.Ready;
                 logger.LogInformation("Database connection verified: {Server}, database {Database}.", builder.DataSource, builder.InitialCatalog);
                 return;
             }
@@ -129,23 +157,34 @@ public static class DatabaseBootstrapper
 
         if (!Directory.Exists(scriptsPath))
         {
-            logger.LogWarning("Database schema is missing and no database scripts folder was found next to the application. Run database/run_all.sql manually.");
+            State = DatabaseState.SchemaIncomplete;
+            logger.LogWarning("Database schema is missing and no database scripts folder was found next to the application.");
             return;
         }
 
         foreach (var script in Directory.GetFiles(scriptsPath, "0*.sql").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
         {
-            foreach (var batch in SplitBatches(File.ReadAllText(script)))
+            try
             {
-                using var command = check.CreateCommand();
-                command.CommandText = batch;
-                command.CommandTimeout = 120;
-                command.ExecuteNonQuery();
-            }
+                foreach (var batch in SplitBatches(File.ReadAllText(script)))
+                {
+                    using var command = check.CreateCommand();
+                    command.CommandText = batch;
+                    command.CommandTimeout = 120;
+                    command.ExecuteNonQuery();
+                }
 
-            logger.LogInformation("Applied database script {Script}.", Path.GetFileName(script));
+                logger.LogInformation("Applied database script {Script}.", Path.GetFileName(script));
+            }
+            catch (Exception ex)
+            {
+                State = DatabaseState.SchemaIncomplete;
+                logger.LogError(ex, "Database script {Script} failed.", Path.GetFileName(script));
+                return;
+            }
         }
 
+        State = DatabaseState.Ready;
         logger.LogInformation("Database setup completed on {Server}, database {Database}.", builder.DataSource, builder.InitialCatalog);
     }
 
