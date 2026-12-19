@@ -23,18 +23,24 @@ echo   Ship Company System - quick start
 echo ==============================================
 echo.
 
-if not defined ConnectionStrings__DefaultConnection (
-    set "ConnectionStrings__DefaultConnection=Server=localhost\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
-    echo Using default connection: localhost SQLEXPRESS, database ShipCompanyDb.
-    echo Set ConnectionStrings__DefaultConnection before running to override.
-    echo.
-)
+if not defined ConnectionStrings__DefaultConnection goto :ask_connection
+goto :connection_ready
+
+:ask_connection
+set /p "SQLINSTANCE=SQL Server instance [localhost\SQLEXPRESS]: "
+if not defined SQLINSTANCE set "SQLINSTANCE=localhost\SQLEXPRESS"
+set "ConnectionStrings__DefaultConnection=Server=%SQLINSTANCE%;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
+echo Using connection: %SQLINSTANCE% -^> database ShipCompanyDb.
+echo.
+
+:connection_ready
+if not defined SQLINSTANCE set "SQLINSTANCE=localhost\SQLEXPRESS"
 
 if exist "database\run_all.sql" (
     where sqlcmd >nul 2>nul
     if not errorlevel 1 (
         choice /c YN /n /m "Create or refresh the database with sqlcmd now? [Y/N] "
-        if not errorlevel 2 sqlcmd -S localhost\SQLEXPRESS -E -i "database\run_all.sql"
+        if not errorlevel 2 sqlcmd -S %SQLINSTANCE% -E -i "database\run_all.sql"
     )
 )
 
