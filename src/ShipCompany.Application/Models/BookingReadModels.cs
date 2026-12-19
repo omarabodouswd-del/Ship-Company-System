@@ -2,7 +2,6 @@ namespace ShipCompany.Application.Models;
 
 public sealed record VoyageListRow(
     int VoyageId,
-    string VoyageCode,
     string VesselName,
     string RouteName,
     string OriginPort,
@@ -10,6 +9,7 @@ public sealed record VoyageListRow(
     DateTime DepartureDate,
     DateTime ArrivalDate,
     string Status,
+    bool DepartureApproved,
     decimal CapacityTons,
     decimal CapacityVolumeM3,
     decimal BookedTons,
@@ -17,20 +17,21 @@ public sealed record VoyageListRow(
 {
     public decimal RemainingTons => CapacityTons - BookedTons;
     public decimal RemainingVolumeM3 => CapacityVolumeM3 - BookedVolumeM3;
-    public bool IsBookable => (Status == "Scheduled" || Status == "Loading") && RemainingTons > 0 && RemainingVolumeM3 > 0;
+    public bool IsBookable => Status == "Scheduled" && RemainingTons > 0 && RemainingVolumeM3 > 0;
 }
 
 public sealed record BookingListRow(
     int BookingId,
-    string BookingCode,
+    int CustomerId,
     string CustomerName,
-    string VoyageCode,
+    int VoyageId,
     string VesselName,
+    string RouteName,
     DateTime BookingDate,
-    decimal TotalWeightTons,
-    decimal TotalVolumeM3,
+    DateTime CutoffDate,
     string Status,
-    string? Notes)
+    decimal CancellationFee,
+    DateTime BookedOn)
 {
-    public bool CanCancel => Status is "Pending" or "Confirmed" or "Loading";
+    public bool CanCancel => Status is "Pending" or "Confirmed";
 }

@@ -2,13 +2,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
-using ShipCompany.Domain.Entities;
 using ShipCompany.Web.ViewModels;
+using ShipCompany.Domain.Entities;
 
 namespace ShipCompany.Web.Controllers;
 
 [Authorize(Roles = Roles.Admin)]
-public sealed class VesselCertController : Controller
+public class VesselCertController : Controller
 {
     private readonly IFleetService _fleet;
 
@@ -17,45 +17,31 @@ public sealed class VesselCertController : Controller
         _fleet = fleet;
     }
 
+    [HttpGet]
     public async Task<IActionResult> Index(int? vesselId)
     {
-        return View(new VesselCertificateIndexViewModel
-        {
-            VesselId = vesselId,
-            Rows = await _fleet.ListVesselCertificatesAsync(vesselId),
-        });
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Vessel certificates", null) };
+        return View(await _fleet.ListVesselCertificatesAsync(vesselId));
     }
 
+    [HttpGet]
     public async Task<IActionResult> Form(int? id, int? vesselId)
     {
-        if (id is null)
+        var row = id is null ? null : await _fleet.GetVesselCertificateRowAsync(id.Value);
+        if (id is not null && row is null)
         {
-            var vessel = vesselId is null ? null : await _fleet.GetVesselAsync(vesselId.Value);
-            return View(new VesselCertificateFormViewModel
-            {
-                VesselId = vesselId ?? 0,
-                VesselName = vessel?.Name ?? string.Empty,
-            });
-        }
-
-        var row = await _fleet.GetVesselCertificateRowAsync(id.Value);
-        if (row is null)
-        {
-            TempData["StatusMessage"] = "Vessel certificate not found.";
-            TempData["StatusTone"] = "warning";
-            return RedirectToAction(nameof(Index));
+            return NotFound();
         }
 
         return View(new VesselCertificateFormViewModel
         {
-            VesselCertificateId = row.VesselCertificateId,
-            VesselId = row.VesselId,
-            VesselName = row.VesselName,
-            CertificateName = row.CertificateName,
-            CertificateCode = row.CertificateCode,
-            IssuingAuthority = row.IssuingAuthority,
-            IssueDate = row.IssueDate,
-            ExpiryDate = row.ExpiryDate,
+            CertificateId = row?.CertificateId ?? 0,
+            VesselId = row?.VesselId ?? vesselId ?? 0,
+            VesselName = row?.VesselName ?? string.Empty,
+            CertificateType = row?.CertificateType ?? string.Empty,
+            Insurer = row?.Insurer,
+            IssueDate = row?.IssueDate ?? DateTime.UtcNow.Date,
+            ExpiryDate = row?.ExpiryDate ?? DateTime.UtcNow.Date.AddYears(1)
         });
     }
 
@@ -63,37 +49,33 @@ public sealed class VesselCertController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Form(VesselCertificateFormViewModel model)
     {
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            return View(model);
+            try
+            {
+                await _fleet.SaveVesselCertificateAsync(new VesselCertificate
+                {
+                    CertificateId = model.CertificateId,
+                    VesselId = model.VesselId,
+                    CertificateType = model.CertificateType,
+                    Insurer = model.Insurer,
+                    IssueDate = model.IssueDate.Date,
+                    ExpiryDate = model.ExpiryDate.Date
+                });
+                TempData["StatusMessage"] = "Vessel certificate saved.";
+                TempData["StatusTone"] = "success";
+                return RedirectToAction(nameof(Index), new { vesselId = model.VesselId });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (System.Data.Common.DbException)
+            {
+                ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
+            }
         }
 
-        try
-        {
-            var saved = await _fleet.SaveVesselCertificateAsync(new VesselCertificate
-            {
-                VesselCertificateId = model.VesselCertificateId,
-                VesselId = model.VesselId,
-                CertificateName = model.CertificateName,
-                IssuingAuthority = model.IssuingAuthority,
-                IssueDate = model.IssueDate.Date,
-                ExpiryDate = model.ExpiryDate.Date,
-            });
-            TempData["StatusMessage"] = saved.VesselCertificateId == model.VesselCertificateId && model.VesselCertificateId != 0
-                ? "Vessel certificate updated."
-                : "Vessel certificate added.";
-            TempData["StatusTone"] = "success";
-            return RedirectToAction(nameof(Index), new { vesselId = saved.VesselId });
-        }
-        catch (InvalidOperationException ex)
-        {
-            ModelState.AddModelError(string.Empty, ex.Message);
-            return View(model);
-        }
-        catch (System.Data.Common.DbException)
-        {
-            ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
-            return View(model);
-        }
+        return View(model);
     }
 }

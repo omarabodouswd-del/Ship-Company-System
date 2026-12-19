@@ -29,7 +29,7 @@ echo The app finds SQL Server and creates the database by itself.
 echo.
 echo Optional - to force a specific SQL Server instance, close this
 echo window, open PowerShell in this folder and run:
-echo   $env:ConnectionStrings__DefaultConnection="Server=YOUR_SERVER;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
+echo   $env:ConnectionStrings__DefaultConnection="Server=YOUR_SERVER;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True"
 echo   .\run.bat
 echo.
 echo First-run admin setup. Press Enter on all three to skip.
@@ -44,7 +44,7 @@ if defined INITIAL_ADMIN_PASSWORD if not defined INITIAL_ADMIN_EMAIL goto :parti
 if defined INITIAL_ADMIN_EMAIL if not defined INITIAL_ADMIN_USERNAME goto :partial
 if defined INITIAL_ADMIN_EMAIL if not defined INITIAL_ADMIN_PASSWORD goto :partial
 
-if not defined ConnectionStrings__DefaultConnection set "ConnectionStrings__DefaultConnection=Server=localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
+if not defined ConnectionStrings__DefaultConnection set "ConnectionStrings__DefaultConnection=Server=localhost;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True"
 
 set "ASPNETCORE_URLS=http://localhost:5080"
 echo.

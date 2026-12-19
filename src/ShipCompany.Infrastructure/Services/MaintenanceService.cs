@@ -1,4 +1,4 @@
-using ShipCompany.Application.Abstractions;
+using Microsoft.EntityFrameworkCore;
 using ShipCompany.Application.Models;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Entities;
@@ -8,47 +8,50 @@ namespace ShipCompany.Infrastructure.Services;
 
 public sealed class MaintenanceService : IMaintenanceService
 {
-    private static readonly string[] MaintenanceTypes = { "Engine", "Hull", "Electrical", "Safety", "Docking", "Other" };
-    private static readonly string[] MaintenanceStatuses = { "Scheduled", "InProgress", "Completed", "Cancelled" };
-    private static readonly Dictionary<string, string[]> MaintenanceTransitions = new()
+    private static readonly string[] Statuses = { "Requested", "Scheduled", "In Progress", "Completed", "Rejected" };
+
+    private static readonly Dictionary<string, string[]> Transitions = new()
     {
-        ["Scheduled"] = new[] { "InProgress", "Completed", "Cancelled" },
-        ["InProgress"] = new[] { "Completed", "Cancelled" },
-        ["Completed"] = Array.Empty<string>(),
-        ["Cancelled"] = Array.Empty<string>(),
+        ["Requested"] = new[] { "Scheduled", "Rejected" },
+        ["Scheduled"] = new[] { "In Progress", "Completed", "Rejected" },
+        ["In Progress"] = new[] { "Completed" }
     };
 
     private readonly ShipCompanyDbContext _db;
-    private readonly IRepository<Maintenance> _maintenance;
-    private readonly IRepository<Vessel> _vessels;
 
-    public MaintenanceService(IRepository<Maintenance> maintenance, IRepository<Vessel> vessels, ShipCompanyDbContext db)
+    public MaintenanceService(ShipCompanyDbContext db)
     {
-        _maintenance = maintenance;
-        _vessels = vessels;
         _db = db;
     }
 
     public async Task<List<MaintenanceListRow>> ListMaintenanceAsync(int? vesselId, CancellationToken cancellationToken = default)
     {
-        var vessels = await _vessels.ListAsync(null, cancellationToken);
-        var records = await _maintenance.ListAsync(
-            vesselId is null ? null : m => m.VesselId == vesselId, cancellationToken);
-        return records
-            .Select(m => new MaintenanceListRow
+        var query = _db.MaintenanceRecords.AsNoTracking()
+            .Join(_db.Vessels, m => m.VesselId, v => v.VesselId, (m, v) => new { m, v })
+            .Join(_db.Admins, x => x.m.ReviewedByAdminID, a => a.UserId, (x, a) => new { x.m, x.v, a })
+            .Join(_db.Users, x => x.a.UserId, u => u.UserId, (x, u) => new { x.m, x.v, u });
+        if (vesselId is > 0)
+        {
+            query = query.Where(x => x.m.VesselId == vesselId);
+        }
+
+        return await query
+            .OrderByDescending(x => x.m.RequestDate)
+            .Select(x => new MaintenanceListRow
             {
-                MaintenanceId = m.MaintenanceId,
-                VesselId = m.VesselId,
-                VesselName = vessels.FirstOrDefault(v => v.VesselId == m.VesselId)?.Name ?? string.Empty,
-                MaintenanceType = m.MaintenanceType,
-                Description = m.Description,
-                StartDate = m.StartDate,
-                EndDate = m.EndDate,
-                Cost = m.Cost,
-                Status = m.Status,
+                MaintenanceId = x.m.MaintenanceId,
+                VesselId = x.m.VesselId,
+                VesselName = x.v.Name,
+                Description = x.m.Description,
+                RequestDate = x.m.RequestDate,
+                ScheduledDate = x.m.ScheduledDate,
+                CompletionDate = x.m.CompletionDate,
+                Cost = x.m.Cost,
+                Status = x.m.Status,
+                ReviewedByName = x.u.FullName,
+                ReviewedOn = x.m.ReviewedOn
             })
-            .OrderByDescending(m => m.StartDate)
-            .ToList();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<MaintenanceListRow?> GetMaintenanceRowAsync(int maintenanceId, CancellationToken cancellationToken = default)
@@ -57,114 +60,94 @@ public sealed class MaintenanceService : IMaintenanceService
         return rows.FirstOrDefault(m => m.MaintenanceId == maintenanceId);
     }
 
-    public async Task<Maintenance> SaveMaintenanceAsync(Maintenance maintenance, CancellationToken cancellationToken = default)
+    public async Task<MaintenanceRecord> SaveMaintenanceAsync(MaintenanceRecord maintenance, CancellationToken cancellationToken = default)
     {
-        if (maintenance.VesselId == 0 || await _vessels.GetAsync(maintenance.VesselId, cancellationToken) is null)
+        if (!await _db.Vessels.AnyAsync(v => v.VesselId == maintenance.VesselId, cancellationToken))
         {
             throw new InvalidOperationException("Vessel not found.");
         }
 
-        if (!MaintenanceTypes.Contains(maintenance.MaintenanceType))
+        if (!await _db.Admins.AnyAsync(a => a.UserId == maintenance.ReviewedByAdminID, cancellationToken))
         {
-            throw new InvalidOperationException("Unknown maintenance type.");
+            throw new InvalidOperationException("Admin not found.");
         }
 
-        if (string.IsNullOrWhiteSpace(maintenance.Description))
+        if (maintenance.RequestDate == default)
         {
-            throw new InvalidOperationException("Maintenance description is required.");
+            throw new InvalidOperationException("The request date is required.");
         }
 
         if (maintenance.Cost < 0)
         {
-            throw new InvalidOperationException("Maintenance cost must not be negative.");
+            throw new InvalidOperationException("The cost must be zero or more.");
         }
 
-        if (maintenance.EndDate is not null && maintenance.EndDate < maintenance.StartDate)
+        if (!Statuses.Contains(maintenance.Status))
         {
-            throw new InvalidOperationException("Maintenance end date must not precede the start date.");
-        }
-
-        if (!MaintenanceStatuses.Contains(maintenance.Status))
-        {
-            throw new InvalidOperationException("Unknown maintenance status.");
+            throw new InvalidOperationException("Invalid maintenance status.");
         }
 
         if (maintenance.MaintenanceId == 0)
         {
-            await _maintenance.AddAsync(maintenance, cancellationToken);
-            await _db.SaveChangesAsync(cancellationToken);
-            return maintenance;
+            _db.MaintenanceRecords.Add(maintenance);
         }
-
-        var existing = await _maintenance.GetAsync(maintenance.MaintenanceId, cancellationToken);
-        if (existing is null)
+        else
         {
-            throw new InvalidOperationException("Maintenance record not found.");
+            var existing = await _db.MaintenanceRecords.FirstOrDefaultAsync(m => m.MaintenanceId == maintenance.MaintenanceId, cancellationToken)
+                ?? throw new InvalidOperationException("Maintenance record not found.");
+            existing.VesselId = maintenance.VesselId;
+            existing.ReviewedByAdminID = maintenance.ReviewedByAdminID;
+            existing.Description = maintenance.Description;
+            existing.RequestDate = maintenance.RequestDate;
+            existing.ScheduledDate = maintenance.ScheduledDate;
+            existing.CompletionDate = maintenance.CompletionDate;
+            existing.Cost = maintenance.Cost;
+            existing.Status = maintenance.Status;
         }
 
-        if (existing.Status != maintenance.Status
-            && !MaintenanceTransitions[existing.Status].Contains(maintenance.Status))
+        await _db.SaveChangesAsync(cancellationToken);
+        return maintenance;
+    }
+
+    public async Task ReviewMaintenanceAsync(int maintenanceId, string decision, DateTime? newScheduledDate, DateTime? newCompletionDate, int reviewedByAdminId, CancellationToken cancellationToken = default)
+    {
+        var record = await _db.MaintenanceRecords.FirstOrDefaultAsync(m => m.MaintenanceId == maintenanceId, cancellationToken)
+            ?? throw new InvalidOperationException("Maintenance record not found.");
+
+        if (!await _db.Admins.AnyAsync(a => a.UserId == reviewedByAdminId, cancellationToken))
+        {
+            throw new InvalidOperationException("Admin not found.");
+        }
+
+        var target = (decision ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "schedule" => "Scheduled",
+            "start" => "In Progress",
+            "complete" => "Completed",
+            "reject" => "Rejected",
+            _ => throw new InvalidOperationException("Invalid maintenance status transition.")
+        };
+
+        if (!Transitions.TryGetValue(record.Status, out var allowed) || !allowed.Contains(target))
         {
             throw new InvalidOperationException("Invalid maintenance status transition.");
         }
 
-        existing.VesselId = maintenance.VesselId;
-        existing.MaintenanceType = maintenance.MaintenanceType;
-        existing.Description = maintenance.Description;
-        existing.StartDate = maintenance.StartDate;
-        existing.EndDate = maintenance.EndDate;
-        existing.Cost = maintenance.Cost;
-        existing.Status = maintenance.Status;
-        _maintenance.Update(existing);
-        await _db.SaveChangesAsync(cancellationToken);
-        return existing;
-    }
-
-    public async Task ReviewMaintenanceAsync(int maintenanceId, string decision, DateTime? newStartDate, DateTime? newEndDate, CancellationToken cancellationToken = default)
-    {
-        var existing = await _maintenance.GetAsync(maintenanceId, cancellationToken);
-        if (existing is null)
+        if (target == "Scheduled" && newScheduledDate is null)
         {
-            throw new InvalidOperationException("Maintenance record not found.");
+            throw new InvalidOperationException("The scheduled date is required.");
         }
 
-        switch (decision)
+        if (target == "Completed" && newCompletionDate is null)
         {
-            case "Approve":
-                if (existing.Status != "Scheduled")
-                {
-                    throw new InvalidOperationException("Only scheduled maintenance can be approved.");
-                }
-
-                existing.Status = "InProgress";
-                break;
-            case "Reject":
-                if (existing.Status != "Scheduled" && existing.Status != "InProgress")
-                {
-                    throw new InvalidOperationException("Only scheduled or in-progress maintenance can be rejected.");
-                }
-
-                existing.Status = "Cancelled";
-                break;
-            case "Reschedule":
-                if (existing.Status != "Scheduled")
-                {
-                    throw new InvalidOperationException("Only scheduled maintenance can be rescheduled.");
-                }
-
-                if (newStartDate is null || (newEndDate is not null && newEndDate < newStartDate))
-                {
-                    throw new InvalidOperationException("Reschedule requires a valid new date window.");
-                }
-
-                existing.StartDate = newStartDate.Value.Date;
-                existing.EndDate = newEndDate?.Date;
-                break;
-            default:
-                throw new InvalidOperationException("Unknown maintenance decision.");
+            throw new InvalidOperationException("The completion date is required.");
         }
 
-        _maintenance.Update(existing);
+        record.Status = target;
+        record.ScheduledDate = target == "Scheduled" ? newScheduledDate?.Date : record.ScheduledDate;
+        record.CompletionDate = target == "Completed" ? newCompletionDate?.Date : record.CompletionDate;
+        record.ReviewedByAdminID = reviewedByAdminId;
+        record.ReviewedOn = DateTime.UtcNow;
         await _db.SaveChangesAsync(cancellationToken);
     }
 }

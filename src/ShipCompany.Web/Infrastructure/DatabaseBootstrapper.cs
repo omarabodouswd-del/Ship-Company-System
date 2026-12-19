@@ -81,14 +81,14 @@ public static class DatabaseBootstrapper
             candidates.Add(configured);
         }
 
-        candidates.Add("Server=localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-        candidates.Add("Server=(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-        candidates.Add("Server=.\\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-        candidates.Add("Server=(localdb)\\MSSQLLocalDB;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-        candidates.Add("Server=np:\\\\localhost\\pipe\\sql\\query;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-        candidates.Add("Server=np:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-        candidates.Add("Server=lpc:localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-        candidates.Add("Server=lpc:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=localhost;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=(local);Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=.\\SQLEXPRESS;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=(localdb)\\MSSQLLocalDB;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=np:\\\\localhost\\pipe\\sql\\query;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=np:(local);Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=lpc:localhost;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=lpc:(local);Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
 
         foreach (var candidate in candidates.Distinct())
         {
@@ -139,15 +139,15 @@ public static class DatabaseBootstrapper
                 candidates.Add(configured);
             }
 
-            candidates.Add("Server=localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=.\\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=(localdb)\\MSSQLLocalDB;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=np:localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=np:\\\\localhost\\pipe\\sql\\query;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=np:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=lpc:localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
-            candidates.Add("Server=lpc:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=localhost;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=(local);Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=.\\SQLEXPRESS;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=(localdb)\\MSSQLLocalDB;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=np:localhost;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=np:\\\\localhost\\pipe\\sql\\query;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=np:(local);Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=lpc:localhost;Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
+            candidates.Add("Server=lpc:(local);Database=ShipCompanyDB;Trusted_Connection=True;TrustServerCertificate=True");
 
             string? reachable = null;
             foreach (var candidate in candidates.Distinct())
@@ -218,72 +218,76 @@ public static class DatabaseBootstrapper
     {
         var builder = new SqlConnectionStringBuilder(connection);
 
+        // The canonical script (ShipCompany_Complete_SSMS.sql) DROPs ShipCompanyDB when
+        // it exists before recreating it, so it may only run when the database is
+        // missing. An existing ShipCompanyDB is NEVER overwritten automatically.
+        bool alreadyExists;
         using (var master = new SqlConnection(new SqlConnectionStringBuilder(connection) { InitialCatalog = "master", ConnectTimeout = 5 }.ConnectionString))
         {
             master.Open();
-            using var create = master.CreateCommand();
-            create.CommandText = "IF DB_ID(N'ShipCompanyDb') IS NULL CREATE DATABASE [ShipCompanyDb];";
-            create.ExecuteNonQuery();
+            using var probe = master.CreateCommand();
+            probe.CommandText = "SELECT CASE WHEN DB_ID(N'ShipCompanyDB') IS NULL THEN 0 ELSE 1 END;";
+            alreadyExists = Convert.ToInt32(probe.ExecuteScalar()) == 1;
+
+            if (!alreadyExists)
+            {
+                var scriptPath = FindBootstrapScript(contentRootPath);
+                if (scriptPath is null)
+                {
+                    State = DatabaseState.SchemaIncomplete;
+                    LastError = "database/ShipCompany_Complete_SSMS.sql was not found next to the application (checked " + contentRootPath + " and " + AppContext.BaseDirectory + ")";
+                    logger.LogWarning("ShipCompanyDB is missing and the setup script was not found next to the application.");
+                    return;
+                }
+
+                foreach (var batch in SplitBatches(File.ReadAllText(scriptPath)))
+                {
+                    using var command = master.CreateCommand();
+                    command.CommandText = batch;
+                    command.CommandTimeout = 120;
+                    command.ExecuteNonQuery();
+                }
+
+                logger.LogInformation("Applied database setup script {Script}.", Path.GetFileName(scriptPath));
+            }
         }
 
         using var check = new SqlConnection(new SqlConnectionStringBuilder(connection) { ConnectTimeout = 5 }.ConnectionString);
         check.Open();
         using (var probe = check.CreateCommand())
         {
-            probe.CommandText = "SELECT CASE WHEN OBJECT_ID(N'[dbo].[User]') IS NULL THEN 1 ELSE 0 END;";
-            var needsSetup = Convert.ToInt32(probe.ExecuteScalar()) == 1;
-            if (!needsSetup)
-            {
-                State = DatabaseState.Ready;
-                logger.LogInformation("Database connection verified: {Server}, database {Database}.", builder.DataSource, builder.InitialCatalog);
-                return;
-            }
-        }
-
-        var scriptsPath = Path.Combine(contentRootPath, "database");
-        if (!Directory.Exists(scriptsPath))
-        {
-            scriptsPath = Path.Combine(AppContext.BaseDirectory, "database");
-        }
-
-        if (!Directory.Exists(scriptsPath))
-        {
-            scriptsPath = Path.GetFullPath(Path.Combine(contentRootPath, "..", "..", "database"));
-        }
-
-        if (!Directory.Exists(scriptsPath))
-        {
-            State = DatabaseState.SchemaIncomplete;
-            LastError = "database scripts folder was not found next to the application (checked " + contentRootPath + " and " + AppContext.BaseDirectory + ")";
-            logger.LogWarning("Database schema is missing and no database scripts folder was found next to the application.");
-            return;
-        }
-
-        foreach (var script in Directory.GetFiles(scriptsPath, "0*.sql").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
-        {
-            try
-            {
-                foreach (var batch in SplitBatches(File.ReadAllText(script)))
-                {
-                    using var command = check.CreateCommand();
-                    command.CommandText = batch;
-                    command.CommandTimeout = 120;
-                    command.ExecuteNonQuery();
-                }
-
-                logger.LogInformation("Applied database script {Script}.", Path.GetFileName(script));
-            }
-            catch (Exception ex)
+            probe.CommandText = "SELECT CASE WHEN OBJECT_ID(N'[dbo].[VOYAGE]') IS NOT NULL AND COL_LENGTH(N'[dbo].[USER]', N'Password') IS NOT NULL THEN 1 ELSE 0 END;";
+            var ready = Convert.ToInt32(probe.ExecuteScalar()) == 1;
+            if (!ready)
             {
                 State = DatabaseState.SchemaIncomplete;
-                LastError = script + " failed: " + FirstLine(ex.Message);
-                logger.LogError(ex, "Database script {Script} failed.", Path.GetFileName(script));
+                LastError = "ShipCompanyDB exists but does not have the ShipCompanyDB tables yet";
+                logger.LogWarning("ShipCompanyDB exists on {Server} but does not match the ShipCompanyDB schema. Run database\\ShipCompany_Complete_SSMS.sql in SSMS to create it (the script replaces ShipCompanyDB).", builder.DataSource);
                 return;
             }
         }
 
         State = DatabaseState.Ready;
-        logger.LogInformation("Database setup completed on {Server}, database {Database}.", builder.DataSource, builder.InitialCatalog);
+        logger.LogInformation("Database connection verified: {Server}, database {Database}.", builder.DataSource, builder.InitialCatalog);
+    }
+
+    private static string? FindBootstrapScript(string contentRootPath)
+    {
+        foreach (var scriptsPath in new[]
+        {
+            Path.Combine(contentRootPath, "database"),
+            Path.Combine(AppContext.BaseDirectory, "database"),
+            Path.GetFullPath(Path.Combine(contentRootPath, "..", "..", "database"))
+        })
+        {
+            var candidate = Path.Combine(scriptsPath, "ShipCompany_Complete_SSMS.sql");
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     private static IEnumerable<string> SplitBatches(string script)

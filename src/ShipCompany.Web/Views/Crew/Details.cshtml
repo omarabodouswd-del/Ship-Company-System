@@ -1,118 +1,64 @@
 @model ShipCompany.Application.Models.CrewDetailRow
 @{
-    ViewData["Title"] = Model.FullName;
+    ViewData["Title"] = "Crew member";
 }
-
-<div class="module-page">
-    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.FullName,
+    Subtitle = Model.Position,
+    Actions = new List<ActionButtonViewModel>
     {
-        Title = Model.FullName,
-        Subtitle = Model.Position + " · " + Model.Nationality + " · hired " + Model.HireDate.ToString("yyyy-MM-dd"),
-        Actions = new List<ShipCompany.Web.ViewModels.ActionButtonViewModel>
-        {
-            new ShipCompany.Web.ViewModels.ActionButtonViewModel { Text = "Edit", Url = "/Crew/Form?id=" + Model.CrewMemberId, Variant = "secondary" },
-            new ShipCompany.Web.ViewModels.ActionButtonViewModel { Text = "Add certification", Url = "/CrewCert/Form?crewId=" + Model.CrewMemberId, Variant = "primary" },
-        },
-    })
-
-    <div class="kpi-grid">
-        <div class="stat-card">
-            <div class="stat-card-label">Status</div>
-            <div class="stat-card-value"><span class="status-pill @(Model.Status == "Active" ? "status-pill-success" : Model.Status == "OnLeave" ? "status-pill-warning" : "status-pill-neutral")">@Model.Status</span></div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-card-label">Certifications</div>
-            <div class="stat-card-value">@Model.Certifications.Count</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-card-label">Assignments</div>
-            <div class="stat-card-value">@Model.Assignments.Count</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-card-label">Phone</div>
-            <div class="stat-card-value">@(Model.PhoneNumber ?? "—")</div>
-        </div>
+        new() { Text = "Back to crew", Url = "/Crew", Variant = "secondary" },
+        new() { Text = "Add certification", Url = "/CrewCert/Form?crewMemberId=" + Model.CrewMemberId, Variant = "primary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-header">Crew details</div>
+    <div class="card-body">
+        <dl class="form-grid">
+            <div class="form-field"><dt class="form-label">Rank</dt><dd>@Model.Position</dd></div>
+            <div class="form-field"><dt class="form-label">Phone</dt><dd class="mono">@(Model.PhoneNumber ?? "—")</dd></div>
+            <div class="form-field"><dt class="form-label">Salary</dt><dd class="mono">@Model.Salary.ToString("0.##")</dd></div>
+            <div class="form-field"><dt class="form-label">Hire date</dt><dd class="mono">@Model.HireDate.ToString("yyyy-MM-dd")</dd></div>
+            <div class="form-field"><dt class="form-label">Status</dt><dd><span class="status-pill">@Model.Status</span></dd></div>
+        </dl>
     </div>
-
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2>Certifications</h2>
-                <p class="text-muted-app">Credentials required for voyage assignment windows.</p>
-            </div>
-        </div>
-        @if (Model.Certifications.Count == 0)
-        {
-            <p class="text-muted-app">No certifications recorded yet.</p>
-        }
-        else
-        {
-            <div class="card-body">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Certification</th>
-                            <th scope="col">Code</th>
-                            <th scope="col">Authority</th>
-                            <th scope="col">Issued</th>
-                            <th scope="col">Expires</th>
-                            <th scope="col"><span class="visually-hidden">Edit</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var cert in Model.Certifications)
-                        {
-                            <tr>
-                                <td>@cert.CertificationName</td>
-                                <td class="mono">@cert.CertificationCode</td>
-                                <td>@cert.IssuingAuthority</td>
-                                <td>@cert.IssueDate.ToString("yyyy-MM-dd")</td>
-                                <td><span class="status-pill @(cert.ExpiryDate < DateTime.UtcNow.Date ? "status-pill-danger" : cert.ExpiryDate < DateTime.UtcNow.Date.AddMonths(3) ? "status-pill-warning" : "status-pill-success")">@cert.ExpiryDate.ToString("yyyy-MM-dd")</span></td>
-                                <td><a class="btn btn-sm" href="/CrewCert/Form?crewId=@cert.CrewMemberId&id=@cert.CrewCertificationId">Edit</a></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
-
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2>Voyage assignments</h2>
-                <p class="text-muted-app">Current and past crewing windows.</p>
-            </div>
-        </div>
-        @if (Model.Assignments.Count == 0)
-        {
-            <p class="text-muted-app">No voyage assignments yet.</p>
-        }
-        else
-        {
-            <div class="card-body">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Voyage</th>
-                            <th scope="col">Role</th>
-                            <th scope="col">From</th>
-                            <th scope="col">To</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var assignment in Model.Assignments)
-                        {
-                            <tr>
-                                <td><a href="/Voyage/Details/@assignment.VoyageId" class="mono">@assignment.VoyageCode</a></td>
-                                <td>@assignment.Role</td>
-                                <td>@assignment.AssignmentStart.ToString("yyyy-MM-dd")</td>
-                                <td>@assignment.AssignmentEnd.ToString("yyyy-MM-dd")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+</div>
+<div class="card mt-4">
+    <div class="card-header">Certifications</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Certification</th><th>Issued</th><th>Expiry</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var cert in Model.Certifications)
+            {
+                <tr>
+                    <td>@cert.CertificationName</td>
+                    <td class="mono">@cert.IssueDate.ToString("yyyy-MM-dd")</td>
+                    <td class="mono">@cert.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                    <td><a class="btn btn-sm btn-secondary" href="/CrewCert/Form/@cert.CertificationId">Edit</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-header">Voyage assignments</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Voyage</th><th>Role</th><th>Assigned on</th><th>Hours</th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.Assignments)
+            {
+                <tr>
+                    <td class="mono">#@a.VoyageId</td>
+                    <td>@a.Role</td>
+                    <td class="mono">@a.AssignedOn.ToString("yyyy-MM-dd")</td>
+                    <td class="mono">@a.HoursWorked</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </div>

@@ -6,7 +6,7 @@ using ShipCompany.Infrastructure.Persistence;
 
 namespace ShipCompany.Infrastructure.Services;
 
-public class RouteService : IRouteService
+public sealed class RouteService : IRouteService
 {
     private readonly ShipCompanyDbContext _db;
 
@@ -17,14 +17,17 @@ public class RouteService : IRouteService
 
     public async Task<IReadOnlyList<RouteListRow>> ListRoutesAsync(CancellationToken cancellationToken = default)
     {
-        var query =
-            from r in _db.Routes.AsNoTracking()
-            join op in _db.Ports.AsNoTracking() on r.OriginPortId equals op.PortId
-            join dp in _db.Ports.AsNoTracking() on r.DestinationPortId equals dp.PortId
-            orderby r.Name
-            select new RouteListRow(r.RouteId, r.Name, op.Name, dp.Name, r.DistanceNauticalMiles, r.EstimatedDurationHours, r.IsActive);
-
-        return await query.ToListAsync(cancellationToken);
+        return await _db.Routes.AsNoTracking()
+            .Join(_db.Ports, r => r.OriginPortId, p => p.PortId, (r, p) => new { r, Origin = p })
+            .Join(_db.Ports, x => x.r.DestinationPortId, p => p.PortId, (x, p) => new { x.r, x.Origin, Destination = p })
+            .OrderBy(x => x.r.Name)
+            .Select(x => new RouteListRow(
+                x.r.RouteId,
+                x.r.Name,
+                x.Origin.Name,
+                x.Destination.Name,
+                x.r.DistanceNauticalMiles))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<Route?> GetRouteAsync(int routeId, CancellationToken cancellationToken = default)
@@ -34,19 +37,19 @@ public class RouteService : IRouteService
 
     public async Task SaveRouteAsync(Route route, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(route.Name))
+        {
+            throw new InvalidOperationException("The route name is required.");
+        }
+
         if (route.OriginPortId == route.DestinationPortId)
         {
-            throw new InvalidOperationException("Origin and destination ports must differ.");
+            throw new InvalidOperationException("The origin and destination ports must be different.");
         }
 
-        if (route.DistanceNauticalMiles <= 0 || route.EstimatedDurationHours <= 0)
+        if (route.DistanceNauticalMiles <= 0)
         {
-            throw new InvalidOperationException("Distance and duration must be positive.");
-        }
-
-        if (await _db.Routes.AnyAsync(r => r.Name == route.Name && r.RouteId != route.RouteId, cancellationToken))
-        {
-            throw new InvalidOperationException("A route with this name already exists.");
+            throw new InvalidOperationException("The distance must be greater than 0.");
         }
 
         if (!await _db.Ports.AnyAsync(p => p.PortId == route.OriginPortId, cancellationToken) ||
@@ -55,13 +58,29 @@ public class RouteService : IRouteService
             throw new InvalidOperationException("Port not found.");
         }
 
+        if (!await _db.Admins.AnyAsync(a => a.UserId == route.DefinedByAdminID, cancellationToken))
+        {
+            throw new InvalidOperationException("Admin not found.");
+        }
+
+        if (await _db.Routes.AnyAsync(r => r.Name == route.Name && r.RouteId != route.RouteId, cancellationToken))
+        {
+            throw new InvalidOperationException("A route with that name already exists.");
+        }
+
         if (route.RouteId == 0)
         {
             _db.Routes.Add(route);
         }
         else
         {
-            _db.Routes.Update(route);
+            var existing = await _db.Routes.FirstOrDefaultAsync(r => r.RouteId == route.RouteId, cancellationToken)
+                ?? throw new InvalidOperationException("Route not found.");
+            existing.Name = route.Name;
+            existing.DistanceNauticalMiles = route.DistanceNauticalMiles;
+            existing.OriginPortId = route.OriginPortId;
+            existing.DestinationPortId = route.DestinationPortId;
+            existing.DefinedByAdminID = route.DefinedByAdminID;
         }
 
         await _db.SaveChangesAsync(cancellationToken);
@@ -69,23 +88,16 @@ public class RouteService : IRouteService
 
     public async Task<IReadOnlyList<RouteStopRow>> ListStopsAsync(int routeId, CancellationToken cancellationToken = default)
     {
-        var query =
-            from s in _db.RouteStops.AsNoTracking()
-            join p in _db.Ports.AsNoTracking() on s.PortId equals p.PortId
-            where s.RouteId == routeId
-            orderby s.StopOrder
-            select new RouteStopRow(s.RouteStopId, s.RouteId, p.Name, s.StopOrder);
-
-        return await query.ToListAsync(cancellationToken);
+        return await _db.RouteStops.AsNoTracking()
+            .Where(s => s.RouteId == routeId)
+            .Join(_db.Ports, s => s.PortId, p => p.PortId, (s, p) => new { s, p })
+            .OrderBy(x => x.s.StopOrder)
+            .Select(x => new RouteStopRow(x.s.RouteId, x.s.PortId, x.p.Name, x.s.StopOrder))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task AddStopAsync(int routeId, int portId, int stopOrder, CancellationToken cancellationToken = default)
     {
-        if (stopOrder < 1)
-        {
-            throw new InvalidOperationException("Stop order must be at least 1.");
-        }
-
         if (!await _db.Routes.AnyAsync(r => r.RouteId == routeId, cancellationToken))
         {
             throw new InvalidOperationException("Route not found.");
@@ -96,19 +108,24 @@ public class RouteService : IRouteService
             throw new InvalidOperationException("Port not found.");
         }
 
+        if (stopOrder <= 0)
+        {
+            throw new InvalidOperationException("The stop order must be greater than 0.");
+        }
+
         if (await _db.RouteStops.AnyAsync(s => s.RouteId == routeId && s.StopOrder == stopOrder, cancellationToken))
         {
-            throw new InvalidOperationException("This route already has a stop at that position.");
+            throw new InvalidOperationException("That stop order is already used on this route.");
         }
 
         _db.RouteStops.Add(new RouteStop { RouteId = routeId, PortId = portId, StopOrder = stopOrder });
         await _db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task RemoveStopAsync(int routeStopId, CancellationToken cancellationToken = default)
+    public async Task RemoveStopAsync(int routeId, int portId, int stopOrder, CancellationToken cancellationToken = default)
     {
-        var stop = await _db.RouteStops.FirstOrDefaultAsync(s => s.RouteStopId == routeStopId, cancellationToken)
-            ?? throw new InvalidOperationException("Stop not found.");
+        var stop = await _db.RouteStops.FirstOrDefaultAsync(s => s.RouteId == routeId && s.PortId == portId && s.StopOrder == stopOrder, cancellationToken)
+            ?? throw new InvalidOperationException("Route stop not found.");
         _db.RouteStops.Remove(stop);
         await _db.SaveChangesAsync(cancellationToken);
     }

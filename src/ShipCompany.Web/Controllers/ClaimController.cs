@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using ShipCompany.Application.Abstractions;
+using ShipCompany.Application.Models;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
 using ShipCompany.Domain.Entities;
@@ -36,8 +37,7 @@ public class ClaimController : Controller
     [HttpGet]
     public async Task<IActionResult> Form()
     {
-        var model = new ClaimFormViewModel();
-        return View(await PopulateAsync(model));
+        return View(await PopulateAsync(new ClaimFormViewModel { CustomerId = await ResolveCustomerIdAsync() ?? 0 }));
     }
 
     [HttpPost]
@@ -51,11 +51,13 @@ public class ClaimController : Controller
                 await _cargo.SubmitClaimAsync(new CargoClaim
                 {
                     ShipmentId = model.ShipmentId,
-                    ClaimDate = model.ClaimDate,
-                    ClaimAmount = model.ClaimAmount,
-                    Description = model.Description
+                    CustomerId = model.CustomerId,
+                    ClaimType = model.ClaimType,
+                    ClaimDate = model.ClaimDate.Date,
+                    Description = model.Description,
+                    Status = "Open"
                 });
-                TempData["StatusMessage"] = "Claim submitted for review.";
+                TempData["StatusMessage"] = "Claim submitted.";
                 TempData["StatusTone"] = "success";
                 return RedirectToAction(nameof(Index));
             }
@@ -81,24 +83,22 @@ public class ClaimController : Controller
             return NotFound();
         }
 
-        if (!User.IsInRole(Roles.Admin) && !await IsOwnerAsync(row))
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Cargo claims", "/Claim"), new("Claim #" + row.ClaimId, null) };
+        return View(new ClaimDetailsViewModel
         {
-            return Forbid();
-        }
-
-        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Cargo claims", "/Claim"), new(row.ClaimCode, null) };
-        return View(new ClaimDetailsViewModel { Row = row, LegalDecisions = User.IsInRole(Roles.Admin) ? LegalDecisions(row.Status) : Array.Empty<string>() });
+            Row = row,
+            LegalDecisions = LegalDecisions(row.Status)
+        });
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Decide(int cargoClaimId, string decision)
+    public async Task<IActionResult> Decide(int cargoClaimId, string decision, string? resolution)
     {
         try
         {
-            await _cargo.DecideClaimAsync(cargoClaimId, decision);
-            TempData["StatusMessage"] = $"Claim updated: {decision}.";
+            await _cargo.DecideClaimAsync(cargoClaimId, decision, resolution);
+            TempData["StatusMessage"] = "Claim updated.";
             TempData["StatusTone"] = "success";
         }
         catch (InvalidOperationException ex)
@@ -113,14 +113,19 @@ public class ClaimController : Controller
     private async Task<ClaimFormViewModel> PopulateAsync(ClaimFormViewModel model)
     {
         var shipments = await _shipments.ListAsync();
+        var customers = await _customers.ListAsync();
+        var users = await _users.ListAsync();
         return new ClaimFormViewModel
         {
             ShipmentId = model.ShipmentId,
+            CustomerId = model.CustomerId,
+            ClaimType = model.ClaimType,
             ClaimDate = model.ClaimDate,
-            ClaimAmount = model.ClaimAmount,
             Description = model.Description,
             Shipments = shipments.OrderByDescending(s => s.ShipmentId)
-                .Select(s => new SelectListItem(s.ShipmentCode, s.ShipmentId.ToString(), s.ShipmentId == model.ShipmentId)).ToList()
+                .Select(s => new SelectListItem("Shipment #" + s.ShipmentId + " · " + s.CargoType, s.ShipmentId.ToString(), s.ShipmentId == model.ShipmentId)).ToList(),
+            Customers = users.Where(u => customers.Any(c => c.UserId == u.UserId))
+                .Select(u => new SelectListItem(u.FullName, u.UserId.ToString(), u.UserId == model.CustomerId)).ToList()
         };
     }
 
@@ -128,23 +133,10 @@ public class ClaimController : Controller
     {
         return status switch
         {
-            "Submitted" => new[] { "StartReview", "Reject" },
-            "UnderReview" => new[] { "Approve", "Reject" },
-            "Approved" => new[] { "Settle" },
+            "Open" => new[] { "review", "resolve", "reject" },
+            "Under Review" => new[] { "resolve", "reject" },
             _ => Array.Empty<string>()
         };
-    }
-
-    private async Task<bool> IsOwnerAsync(ShipCompany.Application.Models.ClaimListRow row)
-    {
-        var customerId = await ResolveCustomerIdAsync();
-        if (customerId is null)
-        {
-            return false;
-        }
-
-        var owned = await _cargo.ListClaimsAsync(customerId);
-        return owned.Any(c => c.CargoClaimId == row.CargoClaimId);
     }
 
     private async Task<int?> ResolveCustomerIdAsync()

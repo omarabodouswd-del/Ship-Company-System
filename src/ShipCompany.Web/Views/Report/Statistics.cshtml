@@ -2,206 +2,130 @@
 @{
     ViewData["Title"] = "Statistical reports";
 }
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Statistical reports",
+    Subtitle = "Vessel utilization, incidents, maintenance costs, crew availability, and expiring certificates"
+})" />
+<form method="get" class="inline-form-dates mt-4">
+    <div class="form-field">
+        <label class="form-label" for="fromDate">From</label>
+        <input class="form-control" type="date" id="fromDate" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="form-field">
+        <label class="form-label" for="toDate">To</label>
+        <input class="form-control" type="date" id="toDate" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="form-field">
+        <label class="form-label" for="withinDays">Certificate window (days)</label>
+        <input class="form-control" type="number" id="withinDays" name="withinDays" value="@Model.WithinDays" />
+    </div>
+    <button type="submit" class="btn btn-primary">Apply filters</button>
+</form>
 
-<div class="module-page">
-    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
-    {
-        Title = "Statistical reports",
-        Subtitle = "Fleet utilization, incident distribution, and maintenance costs from live data.",
-    })
+<div class="card mt-4">
+    <div class="card-header">Voyage utilization</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Voyage</th><th>Vessel</th><th>Route</th><th>Booked weight</th><th>Weight %</th><th>Booked volume</th><th>Volume %</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Utilization)
+            {
+                <tr>
+                    <td class="mono">#@r.VoyageId</td>
+                    <td>@r.VesselName</td>
+                    <td>@r.RouteName</td>
+                    <td class="mono">@r.BookedWeight / @r.CapacityWeight t</td>
+                    <td class="mono">@r.WeightUtilPct%</td>
+                    <td class="mono">@r.BookedVolume / @r.CapacityVolume m3</td>
+                    <td class="mono">@r.VolumeUtilPct%</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2>Voyage utilization</h2>
-                <p class="text-muted-app">Load weight against vessel capacity per voyage, busiest first.</p>
-            </div>
-        </div>
-        @if (Model.Utilization.Count == 0)
-        {
-            <p class="text-muted-app">No voyages in the selected window.</p>
-        }
-        else
-        {
-            <div class="card-body">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Voyage</th>
-                            <th scope="col">Vessel</th>
-                            <th scope="col">Route</th>
-                            <th scope="col">Departure</th>
-                            <th scope="col">Load / capacity</th>
-                            <th scope="col">Utilization</th>
-                            <th scope="col">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.Utilization)
-                        {
-                            <tr>
-                                <td class="mono">@row.VoyageCode</td>
-                                <td>@row.VesselName</td>
-                                <td>@row.RouteName</td>
-                                <td>@row.DepartureDate.ToString("yyyy-MM-dd")</td>
-                                <td>@row.LoadTons.ToString("0.##") / @row.CapacityTons.ToString("0.##") t</td>
-                                <td><span class="status-pill @(row.UtilizationPercent >= 80 ? "status-pill-success" : row.UtilizationPercent >= 40 ? "status-pill-info" : "status-pill-neutral")">@row.UtilizationPercent.ToString("0.00")%</span></td>
-                                <td>@row.Status</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+<div class="card mt-4">
+    <div class="card-header">Port incidents</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Incident</th><th>Port</th><th>Date</th><th>Type</th><th>Severity</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Incidents)
+            {
+                <tr>
+                    <td class="mono">#@r.IncidentId</td>
+                    <td>@r.PortName</td>
+                    <td class="mono">@r.IncidentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@r.IncidentType</td>
+                    <td><span class="status-pill">@r.Severity</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2>Incident summary</h2>
-                <p class="text-muted-app">Incident counts by home port, severity, and type.</p>
-            </div>
-        </div>
-        @if (Model.Incidents.Count == 0)
-        {
-            <p class="text-muted-app">No incidents recorded.</p>
-        }
-        else
-        {
-            <div class="card-body">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Home port</th>
-                            <th scope="col">Severity</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Incidents</th>
-                            <th scope="col">Resolved</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.Incidents)
-                        {
-                            <tr>
-                                <td>@row.HomePort</td>
-                                <td><span class="status-pill @(row.Severity == "Critical" || row.Severity == "High" ? "status-pill-danger" : row.Severity == "Medium" ? "status-pill-warning" : "status-pill-neutral")">@row.Severity</span></td>
-                                <td>@row.IncidentType</td>
-                                <td>@row.IncidentCount</td>
-                                <td>@row.ResolvedCount</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+<div class="card mt-4">
+    <div class="card-header">Maintenance costs</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Maintenance</th><th>Vessel</th><th>Requested</th><th>Completed</th><th>Cost</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.MaintenanceCosts)
+            {
+                <tr>
+                    <td class="mono">#@r.MaintenanceId</td>
+                    <td>@r.VesselName</td>
+                    <td class="mono">@r.RequestDate.ToString("yyyy-MM-dd")</td>
+                    <td class="mono">@(r.CompletionDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                    <td class="mono">@r.Cost.ToString("0.##")</td>
+                    <td><span class="status-pill">@r.Status</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2>Maintenance costs</h2>
-                <p class="text-muted-app">Spent and in-progress cost per vessel, highest first.</p>
-            </div>
-        </div>
-        @if (Model.MaintenanceCosts.Count == 0)
-        {
-            <p class="text-muted-app">No vessels found.</p>
-        }
-        else
-        {
-            <div class="card-body">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Vessel</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Jobs</th>
-                            <th scope="col">Total cost</th>
-                            <th scope="col">In-progress cost</th>
-                            <th scope="col">Scheduled</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.MaintenanceCosts)
-                        {
-                            <tr>
-                                <td>@row.VesselName</td>
-                                <td>@row.VesselType</td>
-                                <td>@row.MaintenanceCount</td>
-                                <td class="mono">@row.TotalCost.ToString("N2")</td>
-                                <td class="mono">@row.InProgressCost.ToString("N2")</td>
-                                <td>@row.ScheduledCount</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+<div class="card mt-4">
+    <div class="card-header">Crew availability</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Crew member</th><th>Rank</th><th>Status</th><th>Voyages in window</th><th>Total hours</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.CrewAvailability)
+            {
+                <tr>
+                    <td>@r.FullName</td>
+                    <td>@r.Position</td>
+                    <td><span class="status-pill">@r.Status</span></td>
+                    <td class="mono">@r.AssignedVoyages</td>
+                    <td class="mono">@r.TotalHours</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <section class="card">
-        <div class="card-header">Crew availability</div>
-        <div class="card-body">
-            <p class="text-muted-app">Crew members with no assignment overlapping the next three months are listed first.</p>
-            <div class="data-table-wrapper">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Crew member</th>
-                            <th scope="col">Position</th>
-                            <th scope="col">Nationality</th>
-                            <th scope="col">Assignments in period</th>
-                            <th scope="col">Availability</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.CrewAvailability)
-                        {
-                            <tr>
-                                <td>@row.FullName</td>
-                                <td>@row.Position</td>
-                                <td>@row.Nationality</td>
-                                <td>@row.AssignmentCountInPeriod</td>
-                                <td><span class="status-pill @(row.IsAvailableInPeriod ? "status-pill-success" : "status-pill-info")">@(row.IsAvailableInPeriod ? "Available" : "Assigned")</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <section class="card">
-        <div class="card-header">Expiring certificates</div>
-        <div class="card-body">
-            <p class="text-muted-app">Crew and vessel certificates expiring within @Model.WithinDays days (already-expired ones are included and sorted first).</p>
-            <div class="data-table-wrapper">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Owner</th>
-                            <th scope="col">Certificate</th>
-                            <th scope="col">Code</th>
-                            <th scope="col">Authority</th>
-                            <th scope="col">Expires</th>
-                            <th scope="col">Days to expiry</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.ExpiringCertificates)
-                        {
-                            <tr>
-                                <td>@row.OwnerKind · @row.OwnerName</td>
-                                <td>@row.CertificateName</td>
-                                <td class="mono">@row.CertificateCode</td>
-                                <td>@row.IssuingAuthority</td>
-                                <td>@row.ExpiryDate.ToString("yyyy-MM-dd")</td>
-                                <td><span class="status-pill @(row.DaysToExpiry < 0 ? "status-pill-danger" : row.DaysToExpiry <= 30 ? "status-pill-warning" : "status-pill-success")">@row.DaysToExpiry</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
+<div class="card mt-4">
+    <div class="card-header">Expiring certificates</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Owner</th><th>Certificate</th><th>Expiry</th><th>Days to expiry</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.ExpiringCertificates)
+            {
+                <tr>
+                    <td>@r.OwnerName</td>
+                    <td>@r.CertificateName</td>
+                    <td class="mono">@r.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                    <td class="mono">@(r.DaysToExpiry < 0 ? "expired" : r.DaysToExpiry.ToString())</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </div>

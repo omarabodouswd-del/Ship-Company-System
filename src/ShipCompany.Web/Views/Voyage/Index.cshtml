@@ -1,90 +1,57 @@
 @model VoyageIndexViewModel
-@functions {
-    private static string PillFor(string status) => status switch
-    {
-        "Scheduled" => "status-pill-info",
-        "Loading" => "status-pill-warning",
-        "InTransit" => "status-pill-success",
-        "Completed" => "status-pill-neutral",
-        "Delayed" => "status-pill-warning",
-        "Cancelled" => "status-pill-danger",
-        _ => "status-pill-neutral"
-    };
-}
 @{
     ViewData["Title"] = "Voyages";
-}
-@{
-    var voyageActions = new List<ActionButtonViewModel> { new() { Text = "Book a voyage", Url = "/Booking/Create", Variant = "primary" } };
-    if (User.IsInRole(Roles.Admin))
-    {
-        voyageActions.Add(new ActionButtonViewModel { Text = "Schedule a voyage", Url = "/Voyage/Form", Variant = "secondary" });
-    }
+    var qOrigin = Context.Request.Query["origin"].ToString();
+    var qDestination = Context.Request.Query["destination"].ToString();
+    var qDeparture = Context.Request.Query["departure"].ToString();
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
     Title = "Voyages",
-    Subtitle = "Scheduled sailings with live capacity from the booking log",
-    Actions = voyageActions
+    Subtitle = "Search planned and active voyages"
 })" />
-@if (TempData["StatusMessage"] is string voyageStatusMessage)
-{
-    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Voyages", Message = voyageStatusMessage })" />
-}
+<form method="get" class="inline-form-dates mt-4">
+    <div class="form-field">
+        <label class="form-label" for="origin">Origin port</label>
+        <input class="form-control" id="origin" name="origin" value="@qOrigin" />
+    </div>
+    <div class="form-field">
+        <label class="form-label" for="destination">Destination port</label>
+        <input class="form-control" id="destination" name="destination" value="@qDestination" />
+    </div>
+    <div class="form-field">
+        <label class="form-label" for="departure">Departure</label>
+        <input class="form-control" type="date" id="departure" name="departure" value="@qDeparture" />
+    </div>
+    <button type="submit" class="btn btn-primary">Search voyages</button>
+</form>
 <div class="card mt-4">
+    <div class="card-header">Voyage search</div>
     <div class="card-body">
-        @if (Model.Rows.Count == 0)
-        {
-            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No voyages scheduled", Message = "Voyages appear here once the scheduler publishes them." })" />
-        }
-        else
-        {
-            <div class="table-toolbar">
-                <div class="table-toolbar-title">Voyages · @Model.Rows.Count</div>
-                <input type="search" class="form-control table-filter-input" data-table-filter="voyages-table" placeholder="Filter voyages" aria-label="Filter voyage rows" />
-            </div>
-            <div class="data-table-wrapper">
-                <table class="data-table" data-table-paginate="10" id="voyages-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Voyage</th>
-                            <th scope="col">Vessel</th>
-                            <th scope="col">Route</th>
-                            <th scope="col">Departs</th>
-                            <th scope="col">Arrives</th>
-                            <th scope="col">Capacity free</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var voyage in Model.Rows)
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Voyage</th><th>Vessel</th><th>Route</th><th>Origin</th><th>Destination</th><th>Departure</th><th>Arrival</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td class="mono">#@row.VoyageId</td>
+                    <td>@row.VesselName</td>
+                    <td>@row.RouteName</td>
+                    <td>@row.OriginPort</td>
+                    <td>@row.DestinationPort</td>
+                    <td class="mono">@row.DepartureDate.ToString("yyyy-MM-dd")</td>
+                    <td class="mono">@row.ArrivalDate.ToString("yyyy-MM-dd")</td>
+                    <td><span class="status-pill">@row.Status</span></td>
+                    <td>
+                        <a class="btn btn-sm btn-secondary" href="/Voyage/Details/@row.VoyageId">Details</a>
+                        @if (row.IsBookable)
                         {
-                            <tr>
-                                <td class="mono">@voyage.VoyageCode</td>
-                                <td>@voyage.VesselName</td>
-                                <td>@voyage.OriginPort to @voyage.DestinationPort</td>
-                                <td>@voyage.DepartureDate.ToString("yyyy-MM-dd HH:mm")</td>
-                                <td>@voyage.ArrivalDate.ToString("yyyy-MM-dd HH:mm")</td>
-                                <td>@voyage.RemainingTons.ToString("0.##") t / @voyage.RemainingVolumeM3.ToString("0.##") m3</td>
-                                <td><span class="status-pill @PillFor(voyage.Status)">@voyage.Status</span></td>
-                                <td>
-                                    <div class="d-flex gap-2 flex-wrap">
-                                        @if (voyage.IsBookable && (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Customer)))
-                                        {
-                                            <a class="btn btn-primary" href="/Booking/Create?voyageId=@voyage.VoyageId">Book</a>
-                                        }
-                                        @if (User.IsInRole(Roles.Admin))
-                                        {
-                                            <a class="btn btn-secondary" href="/Voyage/Details/@voyage.VoyageId">Manage</a>
-                                        }
-                                    </div>
-                                </td>
-                            </tr>
+                            <a class="btn btn-sm btn-primary" href="/Booking/Create?voyageId=@row.VoyageId">Book</a>
                         }
-                    </tbody>
-                </table>
-            </div>
-        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
     </div>
 </div>

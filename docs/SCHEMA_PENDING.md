@@ -1,3 +1,8 @@
+> **RESOLVED (2026-12-19).** The system now runs on the canonical
+> `database/ShipCompany_Complete_SSMS.sql` schema: database **ShipCompanyDB** with
+> **23 tables**, 6 views, 4 triggers and full seed data. This file documents the
+> earlier 24-table draft and is kept for history only.
+
 # Schema Status
 
 Resolved. The SQL Server schema and seed data were derived from the descriptions in RULES.md, ARCHITECTURE.md, and lecture_rules.md on explicit direction to fill the database scripts. This file is the entity and relationship report for that schema.

@@ -6,7 +6,7 @@ using ShipCompany.Infrastructure.Persistence;
 
 namespace ShipCompany.Infrastructure.Services;
 
-public class BillingService : IBillingService
+public sealed class BillingService : IBillingService
 {
     private readonly ShipCompanyDbContext _db;
 
@@ -17,149 +17,103 @@ public class BillingService : IBillingService
 
     public async Task<IReadOnlyList<InvoiceListRow>> ListInvoicesAsync(int? customerId, CancellationToken cancellationToken = default)
     {
-        var query =
-            from i in _db.Invoices.AsNoTracking()
-            join b in _db.Bookings.AsNoTracking() on i.BookingId equals b.BookingId
-            join c in _db.Customers.AsNoTracking() on b.CustomerId equals c.UserId
-            join u in _db.Users.AsNoTracking() on c.UserId equals u.UserId
-            where customerId == null || b.CustomerId == customerId
-            orderby i.InvoiceId descending
-            select new InvoiceListRow(i.InvoiceId, i.InvoiceCode, b.BookingCode, u.FullName, i.IssueDate, i.DueDate, i.TotalAmount, i.PaidAmount, i.Currency, i.Status);
+        var query = _db.Invoices.AsNoTracking()
+            .Join(_db.Bookings, i => i.BookingId, b => b.BookingId, (i, b) => new { i, b })
+            .Join(_db.Customers, x => x.b.CustomerId, c => c.UserId, (x, c) => new { x.i, x.b, c })
+            .Join(_db.Users, x => x.c.UserId, u => u.UserId, (x, u) => new { x.i, x.b, x.c, u });
+        if (customerId is > 0)
+        {
+            query = query.Where(x => x.b.CustomerId == customerId);
+        }
 
-        return await query.ToListAsync(cancellationToken);
+        return await query
+            .OrderByDescending(x => x.i.IssueDate)
+            .Select(x => new InvoiceListRow(
+                x.i.InvoiceId,
+                x.i.BookingId,
+                x.u.FullName,
+                x.i.Amount,
+                x.i.IssueDate,
+                x.i.DueDate,
+                x.i.PaymentStatus,
+                x.i.PaymentMethod,
+                x.i.PaymentDate))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<InvoiceListRow?> GetInvoiceRowAsync(int invoiceId, CancellationToken cancellationToken = default)
     {
-        return (await ListInvoicesAsync(null, cancellationToken)).FirstOrDefault(i => i.InvoiceId == invoiceId);
+        return await _db.Invoices.AsNoTracking()
+            .Where(i => i.InvoiceId == invoiceId)
+            .Join(_db.Bookings, i => i.BookingId, b => b.BookingId, (i, b) => new { i, b })
+            .Join(_db.Customers, x => x.b.CustomerId, c => c.UserId, (x, c) => new { x.i, x.b, c })
+            .Join(_db.Users, x => x.c.UserId, u => u.UserId, (x, u) => new { x.i, u })
+            .Select(x => new InvoiceListRow(
+                x.i.InvoiceId,
+                x.i.BookingId,
+                x.u.FullName,
+                x.i.Amount,
+                x.i.IssueDate,
+                x.i.DueDate,
+                x.i.PaymentStatus,
+                x.i.PaymentMethod,
+                x.i.PaymentDate))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Invoice> CreateInvoiceAsync(int bookingId, DateTime issueDate, DateTime dueDate, decimal totalAmount, string currency, CancellationToken cancellationToken = default)
+    public async Task<Invoice> CreateInvoiceAsync(int bookingId, DateTime issueDate, DateTime dueDate, decimal amount, CancellationToken cancellationToken = default)
     {
-        var booking = await _db.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.BookingId == bookingId, cancellationToken)
-            ?? throw new InvalidOperationException("Booking not found.");
-
-        if (booking.Status == "Cancelled")
+        if (!await _db.Bookings.AnyAsync(b => b.BookingId == bookingId, cancellationToken))
         {
-            throw new InvalidOperationException("Invoices cannot be created for cancelled bookings.");
+            throw new InvalidOperationException("Booking not found.");
         }
 
-        if (totalAmount <= 0)
+        if (await _db.Invoices.AnyAsync(i => i.BookingId == bookingId, cancellationToken))
         {
-            throw new InvalidOperationException("Invoice total must be positive.");
+            throw new InvalidOperationException("That booking already has an invoice.");
         }
 
-        if (dueDate < issueDate)
+        if (dueDate.Date < issueDate.Date)
         {
-            throw new InvalidOperationException("Due date must not precede the issue date.");
+            throw new InvalidOperationException("The due date must be on or after the issue date.");
         }
 
-        if (currency is not ("EGP" or "USD" or "EUR"))
+        if (amount < 0)
         {
-            throw new InvalidOperationException("Unknown currency.");
+            throw new InvalidOperationException("The amount must be zero or more.");
         }
 
-        var now = DateTime.UtcNow;
-        var nextSequence = (await _db.Invoices.MaxAsync(i => (int?)i.InvoiceId, cancellationToken) ?? 0) + 1;
         var invoice = new Invoice
         {
-            InvoiceCode = $"INV-{now:yyyy}-{nextSequence:00000}",
             BookingId = bookingId,
-            IssueDate = issueDate,
-            DueDate = dueDate,
-            TotalAmount = totalAmount,
-            PaidAmount = 0m,
-            Currency = currency,
-            Status = "Unpaid"
+            Amount = amount,
+            IssueDate = issueDate.Date,
+            DueDate = dueDate.Date,
+            PaymentStatus = "Unpaid"
         };
-
         _db.Invoices.Add(invoice);
         await _db.SaveChangesAsync(cancellationToken);
         return invoice;
     }
 
-    public async Task CancelInvoiceAsync(int invoiceId, CancellationToken cancellationToken = default)
+    public async Task RecordPaymentAsync(int invoiceId, DateTime paymentDate, decimal amount, string method, CancellationToken cancellationToken = default)
     {
         var invoice = await _db.Invoices.FirstOrDefaultAsync(i => i.InvoiceId == invoiceId, cancellationToken)
             ?? throw new InvalidOperationException("Invoice not found.");
-
-        if (invoice.Status == "Cancelled")
-        {
-            throw new InvalidOperationException("Invalid invoice status transition.");
-        }
-
-        invoice.Status = "Cancelled";
-        await _db.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<PaymentListRow>> ListPaymentsAsync(int invoiceId, CancellationToken cancellationToken = default)
-    {
-        var query =
-            from p in _db.Payments.AsNoTracking()
-            join i in _db.Invoices.AsNoTracking() on p.InvoiceId equals i.InvoiceId
-            where p.InvoiceId == invoiceId
-            orderby p.PaymentDate, p.PaymentId
-            select new PaymentListRow(p.PaymentId, p.PaymentCode, i.InvoiceCode, p.PaymentDate, p.Amount, p.Method, p.Reference);
-
-        return await query.ToListAsync(cancellationToken);
-    }
-
-    public async Task<Payment> RecordPaymentAsync(int invoiceId, DateTime paymentDate, decimal amount, string method, string? reference, CancellationToken cancellationToken = default)
-    {
-        var invoice = await _db.Invoices.FirstOrDefaultAsync(i => i.InvoiceId == invoiceId, cancellationToken)
-            ?? throw new InvalidOperationException("Invoice not found.");
-
-        if (invoice.Status == "Cancelled")
-        {
-            throw new InvalidOperationException("Payments are not accepted for cancelled invoices.");
-        }
 
         if (amount <= 0)
         {
-            throw new InvalidOperationException("Payment amount must be positive.");
+            throw new InvalidOperationException("The payment amount must be greater than 0.");
         }
 
-        if (method is not ("Cash" or "BankTransfer" or "CreditCard" or "Cheque"))
+        if (string.IsNullOrWhiteSpace(method))
         {
-            throw new InvalidOperationException("Unknown payment method.");
+            throw new InvalidOperationException("The payment method is required.");
         }
 
-        var alreadyPaid = await _db.Payments.AsNoTracking()
-            .Where(p => p.InvoiceId == invoiceId)
-            .SumAsync(p => (decimal?)p.Amount, cancellationToken) ?? 0m;
-
-        if (alreadyPaid + amount > invoice.TotalAmount)
-        {
-            throw new InvalidOperationException("Payment would exceed the invoice total.");
-        }
-
-        var now = DateTime.UtcNow;
-        var nextSequence = (await _db.Payments.MaxAsync(p => (int?)p.PaymentId, cancellationToken) ?? 0) + 1;
-        var payment = new Payment
-        {
-            PaymentCode = $"PMT-{now:yyyy}-{nextSequence:00000}",
-            InvoiceId = invoiceId,
-            PaymentDate = paymentDate,
-            Amount = amount,
-            Method = method,
-            Reference = string.IsNullOrWhiteSpace(reference) ? null : reference
-        };
-
-        _db.Payments.Add(payment);
+        invoice.PaymentMethod = method;
+        invoice.PaymentDate = paymentDate.Date;
+        invoice.PaymentStatus = amount >= invoice.Amount ? "Paid" : "Partial";
         await _db.SaveChangesAsync(cancellationToken);
-
-        var total = await _db.Payments.AsNoTracking()
-            .Where(p => p.InvoiceId == invoiceId)
-            .SumAsync(p => (decimal?)p.Amount, cancellationToken) ?? 0m;
-        invoice.PaidAmount = total;
-        invoice.Status = invoice.Status == "Cancelled"
-            ? invoice.Status
-            : total >= invoice.TotalAmount
-                ? "FullyPaid"
-                : total > 0
-                    ? "PartiallyPaid"
-                    : invoice.Status == "Overdue" ? "Overdue" : "Unpaid";
-        await _db.SaveChangesAsync(cancellationToken);
-        return payment;
     }
 }

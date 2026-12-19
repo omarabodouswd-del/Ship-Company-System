@@ -1,70 +1,35 @@
 @model ContainerIndexViewModel
-@functions {
-    private static string PillFor(string status) => status switch
-    {
-        "Empty" => "status-pill-neutral",
-        "Loading" => "status-pill-warning",
-        "InTransit" => "status-pill-success",
-        "AtPort" => "status-pill-info",
-        "UnderMaintenance" => "status-pill-danger",
-        _ => "status-pill-neutral"
-    };
-}
 @{
     ViewData["Title"] = "Containers";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
     Title = "Containers",
-    Subtitle = "Container inventory and current shipment assignment",
+    Subtitle = "Container inventory and yard positions",
     Actions = new List<ActionButtonViewModel>
     {
-        new() { Text = "Register container", Url = "/Container/Form", Variant = "primary" }
+        new() { Text = "Add container", Url = "/Container/Form", Variant = "primary" }
     }
 })" />
-@if (TempData["StatusMessage"] is string statusMessage)
-{
-    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Containers", Message = statusMessage })" />
-}
 <div class="card mt-4">
+    <div class="card-header">All containers</div>
     <div class="card-body">
-        @if (Model.Rows.Count == 0)
-        {
-            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No containers yet", Message = "Register containers to assign them to shipments.", Action = new ActionButtonViewModel { Text = "Register container", Url = "/Container/Form", Variant = "primary" } })" />
-        }
-        else
-        {
-            <div class="table-toolbar">
-                <div class="table-toolbar-title">Containers · @Model.Rows.Count</div>
-                <input type="search" class="form-control table-filter-input" data-table-filter="containers-table" placeholder="Filter containers" aria-label="Filter container rows" />
-            </div>
-            <div class="data-table-wrapper">
-                <table class="data-table" data-table-paginate="10" id="containers-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Code</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Max weight</th>
-                            <th scope="col">Shipment</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var container in Model.Rows)
-                        {
-                            <tr>
-                                <td class="mono">@container.ContainerCode</td>
-                                <td>@container.ContainerType</td>
-                                <td>@container.MaxWeightTons.ToString("0.##") t</td>
-                                <td class="mono">@(container.CurrentShipmentCode ?? "—")</td>
-                                <td><span class="status-pill @PillFor(container.Status)">@container.Status</span></td>
-                                <td><a class="btn btn-secondary" href="/Container/Form/@container.ContainerId">Edit</a></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Number</th><th>Size</th><th>Type</th><th>Status</th><th>Yard</th><th>Shipment</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td class="mono">@row.ContainerNumber</td>
+                    <td>@row.Size</td>
+                    <td>@row.ContainerType</td>
+                    <td><span class="status-pill">@row.Status</span></td>
+                    <td class="mono">@(row.YardLocation ?? "—")</td>
+                    <td class="mono">@(row.ShipmentLabel ?? "—")</td>
+                    <td><a class="btn btn-sm btn-secondary" href="/Container/Form/@row.ContainerId">Edit</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
     </div>
 </div>

@@ -31,22 +31,22 @@ public class ContainerController : Controller
     [HttpGet]
     public async Task<IActionResult> Form(int id = 0)
     {
-        var container = id == 0 ? null : await _cargo.GetContainerAsync(id);
-        if (id != 0 && container is null)
+        var entity = id == 0 ? null : await _cargo.GetContainerAsync(id);
+        if (id != 0 && entity is null)
         {
             return NotFound();
         }
 
         var model = new ContainerFormViewModel
         {
-            ContainerId = container?.ContainerId ?? 0,
-            ContainerCode = container?.ContainerCode ?? string.Empty,
-            ContainerType = container?.ContainerType ?? "20ft Standard",
-            MaxWeightTons = container?.MaxWeightTons ?? 0,
-            Status = container?.Status ?? "Empty",
-            CurrentShipmentId = container?.CurrentShipmentId
+            ContainerId = id,
+            ContainerNumber = entity?.ContainerNumber ?? string.Empty,
+            Size = entity?.Size ?? "20ft",
+            ContainerType = entity?.ContainerType ?? "Dry",
+            Status = entity?.Status ?? "At Yard",
+            YardLocation = entity?.YardLocation,
+            ShipmentId = entity?.ShipmentId
         };
-
         return View(await PopulateAsync(model));
     }
 
@@ -61,11 +61,12 @@ public class ContainerController : Controller
                 await _cargo.SaveContainerAsync(new Container
                 {
                     ContainerId = model.ContainerId,
-                    ContainerCode = model.ContainerCode,
+                    ContainerNumber = model.ContainerNumber,
+                    Size = model.Size,
                     ContainerType = model.ContainerType,
-                    MaxWeightTons = model.MaxWeightTons,
                     Status = model.Status,
-                    CurrentShipmentId = model.CurrentShipmentId
+                    YardLocation = model.YardLocation,
+                    ShipmentId = model.ShipmentId
                 });
                 TempData["StatusMessage"] = "Container saved.";
                 TempData["StatusTone"] = "success";
@@ -90,17 +91,20 @@ public class ContainerController : Controller
         return new ContainerFormViewModel
         {
             ContainerId = model.ContainerId,
-            ContainerCode = model.ContainerCode,
+            ContainerNumber = model.ContainerNumber,
+            Size = model.Size,
             ContainerType = model.ContainerType,
-            MaxWeightTons = model.MaxWeightTons,
             Status = model.Status,
-            CurrentShipmentId = model.CurrentShipmentId,
-            Types = new List<string> { "20ft Standard", "40ft Standard", "40ft High Cube", "Reefer", "Open Top" }
-                .Select(t => new SelectListItem(t, t, t == model.ContainerType)).ToList(),
-            Statuses = new List<string> { "Empty", "Loading", "InTransit", "AtPort", "UnderMaintenance" }
-                .Select(status => new SelectListItem(status, status, status == model.Status)).ToList(),
+            YardLocation = model.YardLocation,
+            ShipmentId = model.ShipmentId,
+            Sizes = new List<string> { "20ft", "40ft", "40ft HC" }
+                .Select(s => new SelectListItem(s, s, s == model.Size)).ToList(),
+            Types = new List<string> { "Dry", "Reefer", "Open Top", "Flat Rack", "Tank" }
+                .Select(s => new SelectListItem(s, s, s == model.ContainerType)).ToList(),
+            Statuses = new List<string> { "At Yard", "Loaded", "In Transit", "Discharged", "Empty" }
+                .Select(s => new SelectListItem(s, s, s == model.Status)).ToList(),
             Shipments = shipments.OrderByDescending(s => s.ShipmentId)
-                .Select(s => new SelectListItem(s.ShipmentCode, s.ShipmentId.ToString(), s.ShipmentId == model.CurrentShipmentId)).ToList()
+                .Select(s => new SelectListItem("Shipment #" + s.ShipmentId + " · " + s.CargoType, s.ShipmentId.ToString(), s.ShipmentId == model.ShipmentId)).ToList()
         };
     }
 }

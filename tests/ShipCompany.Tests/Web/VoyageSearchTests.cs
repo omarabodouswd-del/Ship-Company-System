@@ -22,20 +22,27 @@ public class VoyageSearchTests : IClassFixture<AuthTests.AuthFactory>
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+        var admin = await _factory.SeedUserAsync("search-admin", "Admin");
+        if (!db.Admins.Any(a => a.UserId == admin.UserId))
+        {
+            db.Admins.Add(new Admin { UserId = admin.UserId });
+            await db.SaveChangesAsync();
+        }
+
         var type = new VesselType { Name = "SearchType" };
         db.VesselTypes.Add(type);
-        var alex = new Port { Name = "Alexandria", City = "Alexandria", Country = "EG", Code = "ALY" };
-        var pir = new Port { Name = "Piraeus", City = "Piraeus", Country = "GR", Code = "PIR" };
+        var alex = new Port { Name = "Alexandria", City = "Alexandria", Country = "EG", Latitude = 31.2m, Longitude = 29.9m };
+        var pir = new Port { Name = "Piraeus", City = "Piraeus", Country = "GR", Latitude = 37.9m, Longitude = 23.6m };
         db.Ports.AddRange(alex, pir);
         await db.SaveChangesAsync();
-        var vessel = new Vessel { Name = "SearchVessel", IMOCode = "IMOSEARCH", VesselTypeId = type.VesselTypeId, CapacityTons = 100, CapacityVolumeM3 = 200, BuildYear = 2022, Status = "Active", HomePortId = alex.PortId };
+        var vessel = new Vessel { Name = "SearchVessel", IMOCode = "IMOSEARCH", VesselTypeId = type.VesselTypeId, CapacityTons = 100, CapacityVolumeM3 = 200, BuildYear = 2022, Status = "Active", RegisteredByAdminID = admin.UserId };
         db.Vessels.Add(vessel);
-        var routeA = new Route { Name = "ALY-PIR", OriginPortId = alex.PortId, DestinationPortId = pir.PortId, DistanceNauticalMiles = 600, EstimatedDurationHours = 48, IsActive = true };
-        var routeB = new Route { Name = "PIR-ALY", OriginPortId = pir.PortId, DestinationPortId = alex.PortId, DistanceNauticalMiles = 600, EstimatedDurationHours = 48, IsActive = true };
+        var routeA = new Route { Name = "ALY-PIR", OriginPortId = alex.PortId, DestinationPortId = pir.PortId, DistanceNauticalMiles = 600, DefinedByAdminID = admin.UserId };
+        var routeB = new Route { Name = "PIR-ALY", OriginPortId = pir.PortId, DestinationPortId = alex.PortId, DistanceNauticalMiles = 600, DefinedByAdminID = admin.UserId };
         db.Routes.AddRange(routeA, routeB);
         await db.SaveChangesAsync();
-        db.Voyages.Add(new Voyage { VoyageCode = "VOY-ALY-OUT", RouteId = routeA.RouteId, VesselId = vessel.VesselId, DepartureDate = new DateTime(2027, 1, 10), ArrivalDate = new DateTime(2027, 1, 12), Status = "Scheduled" });
-        db.Voyages.Add(new Voyage { VoyageCode = "VOY-PIR-OUT", RouteId = routeB.RouteId, VesselId = vessel.VesselId, DepartureDate = new DateTime(2027, 1, 10), ArrivalDate = new DateTime(2027, 1, 12), Status = "Scheduled" });
+        db.Voyages.Add(new Voyage { RouteId = routeA.RouteId, VesselId = vessel.VesselId, ScheduledByAdminID = admin.UserId, DepartureDate = new DateTime(2027, 1, 10), ArrivalDate = new DateTime(2027, 1, 12), Status = "Scheduled" });
+        db.Voyages.Add(new Voyage { RouteId = routeB.RouteId, VesselId = vessel.VesselId, ScheduledByAdminID = admin.UserId, DepartureDate = new DateTime(2027, 1, 10), ArrivalDate = new DateTime(2027, 1, 12), Status = "Scheduled" });
         await db.SaveChangesAsync();
     }
 
@@ -48,11 +55,12 @@ public class VoyageSearchTests : IClassFixture<AuthTests.AuthFactory>
 
         var fromAlexandria = await bookings.SearchVoyagesAsync("Alexandria", null, null);
         Assert.Single(fromAlexandria);
-        Assert.Equal("VOY-ALY-OUT", fromAlexandria[0].VoyageCode);
+        Assert.Equal("Alexandria", fromAlexandria[0].OriginPort);
+        Assert.Equal("Piraeus", fromAlexandria[0].DestinationPort);
 
         var toPiraeus = await bookings.SearchVoyagesAsync(null, "piraeus", null);
         Assert.Single(toPiraeus);
-        Assert.Equal("VOY-ALY-OUT", toPiraeus[0].VoyageCode);
+        Assert.Equal("ALY-PIR", toPiraeus[0].RouteName);
 
         var onDate = await bookings.SearchVoyagesAsync(null, null, new DateTime(2027, 1, 10));
         Assert.Equal(2, onDate.Count);
@@ -68,24 +76,24 @@ public class VoyageSearchTests : IClassFixture<AuthTests.AuthFactory>
     public async Task VoyagePage_AppliesSearchFilters()
     {
         await SeedTwoVoyagesAsync();
-        await _factory.SeedUserAsync("search-admin", "Admin");
+        await _factory.SeedUserAsync("search-admin2", "Admin");
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         var tokenResponse = await client.GetStringAsync("/Account/Login");
         var token = System.Text.RegularExpressions.Regex.Match(tokenResponse, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
         var login = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["UserName"] = "search-admin",
+            ["UserName"] = "search-admin2",
             ["Password"] = TestPassword,
             ["__RequestVerificationToken"] = token,
         }));
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
 
         var filtered = await client.GetStringAsync("/Voyage?origin=Alexandria");
-        Assert.Contains("VOY-ALY-OUT", filtered);
-        Assert.DoesNotContain("VOY-PIR-OUT", filtered);
+        Assert.Contains("ALY-PIR", filtered);
+        Assert.DoesNotContain("PIR-ALY", filtered);
 
         var all = await client.GetStringAsync("/Voyage");
-        Assert.Contains("VOY-ALY-OUT", all);
-        Assert.Contains("VOY-PIR-OUT", all);
+        Assert.Contains("ALY-PIR", all);
+        Assert.Contains("PIR-ALY", all);
     }
 }

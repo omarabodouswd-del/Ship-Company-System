@@ -1,66 +1,65 @@
 @model ShipCompany.Web.ViewModels.IncidentFormViewModel
 @{
-    ViewData["Title"] = Model.IncidentId == 0 ? "Record incident" : "Edit incident";
+    ViewData["Title"] = "Incidents";
 }
-
-<div class="module-page">
-    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.IncidentId == 0 ? "Report incident" : "Edit incident",
+    Subtitle = "Port incident",
+    Actions = new List<ActionButtonViewModel>
     {
-        Title = Model.IncidentId == 0 ? "Record incident" : "Edit incident",
-        Subtitle = Model.IncidentId == 0 ? "Log a safety or operational incident." : "Incident " + Model.IncidentCode + ".",
-    })
-
-    <form class="card p-4" method="post" asp-controller="Incident" asp-action="Form">
-        @Html.AntiForgeryToken()
-        <input type="hidden" asp-for="IncidentId" />
-        <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
-
-        <div class="form-grid">
-            <div class="form-field">
-                <label asp-for="VesselId">Vessel ID</label>
-                <input asp-for="VesselId" type="number" required min="1" />
-                <span asp-validation-for="VesselId" class="form-error"></span>
+        new() { Text = "Back to incidents", Url = "/Incident", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="Incident" asp-action="Form" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <input type="hidden" asp-for="IncidentId" />
+            <div class="mb-3">
+                <label asp-for="PortId" class="form-label"></label>
+                <input asp-for="PortId" class="form-control" />
+                <span asp-validation-for="PortId" class="form-error"></span>
             </div>
-            <div class="form-field">
-                <label asp-for="VoyageId">Voyage ID (optional)</label>
-                <input asp-for="VoyageId" type="number" min="1" />
-                <span asp-validation-for="VoyageId" class="form-error"></span>
+            <div class="mb-3">
+                <label asp-for="ReportedByAgentID" class="form-label"></label>
+                <input asp-for="ReportedByAgentID" class="form-control" />
+                <span asp-validation-for="ReportedByAgentID" class="form-error"></span>
             </div>
-            <div class="form-field">
-                <label asp-for="IncidentDate">Incident date</label>
-                <input asp-for="IncidentDate" type="datetime-local" required />
+            <div class="mb-3">
+                <label asp-for="ShipmentId" class="form-label"></label>
+                <input asp-for="ShipmentId" class="form-control" />
+                <span asp-validation-for="ShipmentId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="IncidentDate" class="form-label"></label>
+                <input asp-for="IncidentDate" class="form-control" type="date" />
                 <span asp-validation-for="IncidentDate" class="form-error"></span>
             </div>
-            <div class="form-field">
-                <label asp-for="IncidentType">Type</label>
-                <select asp-for="IncidentType">
-                    @foreach (var type in Model.TypeOptions)
-                    {
-                        <option value="@type">@type</option>
-                    }
-                </select>
+            <div class="mb-3">
+                <label asp-for="IncidentType" class="form-label"></label>
+                <input asp-for="IncidentType" class="form-control" />
                 <span asp-validation-for="IncidentType" class="form-error"></span>
             </div>
-            <div class="form-field">
-                <label asp-for="Severity">Severity</label>
-                <select asp-for="Severity">
-                    @foreach (var severity in Model.SeverityOptions)
-                    {
-                        <option value="@severity">@severity</option>
-                    }
+            <div class="mb-3">
+                <label asp-for="Severity" class="form-label"></label>
+                <select asp-for="Severity" class="form-control">
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                    <option>Critical</option>
                 </select>
                 <span asp-validation-for="Severity" class="form-error"></span>
             </div>
-            <div class="form-field form-field-wide">
-                <label asp-for="Description">Description</label>
-                <textarea asp-for="Description" rows="3" required maxlength="500"></textarea>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Description" class="form-error"></span>
             </div>
-        </div>
-
-        <div class="form-actions">
-            <a class="btn" href="/Incident">Cancel</a>
-            <button class="btn btn-primary" type="submit">Save incident</button>
-        </div>
-    </form>
+            <button type="submit" class="btn btn-primary w-100">Save incident</button>
+        </form>
+    </div>
 </div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

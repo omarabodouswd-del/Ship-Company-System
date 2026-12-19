@@ -24,8 +24,8 @@ Complete this file for coursework submission. Keep student identifiers in this f
 | --- | --- | --- |
 | Architecture baseline | repository root | done |
 | Governance documentation | docs/ | done |
-| Schema (01_schema.sql) | database/ | done |
-| Seed data (02_seed.sql) | database/ | done |
+| Schema (ShipCompany_Complete_SSMS.sql) | database/ | done |
+| Seed data (in ShipCompany_Complete_SSMS.sql) | database/ | done |
 | Queries, views, procedures, triggers, indexes | database/ | done |
 | Business modules | src/ | pending |
 | Tests | tests/ | in progress |

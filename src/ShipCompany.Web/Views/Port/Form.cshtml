@@ -1,11 +1,11 @@
-@model PortFormViewModel
+@model ShipCompany.Web.ViewModels.PortFormViewModel
 @{
-    ViewData["Title"] = Model.PortId == 0 ? "Add port" : "Edit port";
+    ViewData["Title"] = "Ports";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
     Title = Model.PortId == 0 ? "Add port" : "Edit port",
-    Subtitle = "Port registry",
+    Subtitle = "Port directory",
     Actions = new List<ActionButtonViewModel>
     {
         new() { Text = "Back to ports", Url = "/Port", Variant = "secondary" }
@@ -22,11 +22,6 @@
                 <span asp-validation-for="Name" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Code" class="form-label"></label>
-                <input asp-for="Code" class="form-control" />
-                <span asp-validation-for="Code" class="form-error"></span>
-            </div>
-            <div class="mb-3">
                 <label asp-for="City" class="form-label"></label>
                 <input asp-for="City" class="form-control" />
                 <span asp-validation-for="City" class="form-error"></span>
@@ -35,6 +30,16 @@
                 <label asp-for="Country" class="form-label"></label>
                 <input asp-for="Country" class="form-control" />
                 <span asp-validation-for="Country" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Latitude" class="form-label"></label>
+                <input asp-for="Latitude" class="form-control" />
+                <span asp-validation-for="Latitude" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Longitude" class="form-label"></label>
+                <input asp-for="Longitude" class="form-control" />
+                <span asp-validation-for="Longitude" class="form-error"></span>
             </div>
             <button type="submit" class="btn btn-primary w-100">Save port</button>
         </form>

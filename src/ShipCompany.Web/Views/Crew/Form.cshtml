@@ -1,61 +1,60 @@
-@model ShipCompany.Web.ViewModels.CrewFormViewModel
+@model CrewFormViewModel
 @{
-    ViewData["Title"] = Model.CrewMemberId == 0 ? "Add crew member" : "Edit crew member";
+    ViewData["Title"] = "Crew members";
 }
-
-<div class="module-page">
-    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.CrewMemberId == 0 ? "Add crew member" : "Edit crew member",
+    Subtitle = "Crew record",
+    Actions = new List<ActionButtonViewModel>
     {
-        Title = Model.CrewMemberId == 0 ? "Add crew member" : "Edit crew member",
-        Subtitle = Model.CrewMemberId == 0 ? "Register a new crew member." : "Update the crew member profile.",
-    })
-
-    <form class="card p-4" method="post" asp-controller="Crew" asp-action="Form">
-        @Html.AntiForgeryToken()
-        <input type="hidden" asp-for="CrewMemberId" />
-        <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
-
-        <div class="form-grid">
-            <div class="form-field">
-                <label asp-for="FullName">Full name</label>
-                <input asp-for="FullName" required maxlength="120" />
+        new() { Text = "Back to crew", Url = "/Crew", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="Crew" asp-action="Form" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <input type="hidden" asp-for="CrewMemberId" />
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
                 <span asp-validation-for="FullName" class="form-error"></span>
             </div>
-            <div class="form-field">
-                <label asp-for="Nationality">Nationality</label>
-                <input asp-for="Nationality" required maxlength="60" />
-                <span asp-validation-for="Nationality" class="form-error"></span>
-            </div>
-            <div class="form-field">
-                <label asp-for="Position">Position</label>
-                <input asp-for="Position" required maxlength="60" />
+            <div class="mb-3">
+                <label asp-for="Position" class="form-label"></label>
+                <input asp-for="Position" class="form-control" />
                 <span asp-validation-for="Position" class="form-error"></span>
             </div>
-            <div class="form-field">
-                <label asp-for="HireDate">Hire date</label>
-                <input asp-for="HireDate" type="date" required />
-                <span asp-validation-for="HireDate" class="form-error"></span>
-            </div>
-            <div class="form-field">
-                <label asp-for="PhoneNumber">Phone number</label>
-                <input asp-for="PhoneNumber" maxlength="20" />
+            <div class="mb-3">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" />
                 <span asp-validation-for="PhoneNumber" class="form-error"></span>
             </div>
-            <div class="form-field">
-                <label asp-for="Status">Status</label>
-                <select asp-for="Status">
+            <div class="mb-3">
+                <label asp-for="Salary" class="form-label"></label>
+                <input asp-for="Salary" class="form-control" />
+                <span asp-validation-for="Salary" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HireDate" class="form-label"></label>
+                <input asp-for="HireDate" class="form-control" type="date" />
+                <span asp-validation-for="HireDate" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-control">
                     @foreach (var status in Model.StatusOptions)
                     {
-                        <option value="@status">@status</option>
+                        <option value="@status" selected="@(status == Model.Status)">@status</option>
                     }
                 </select>
                 <span asp-validation-for="Status" class="form-error"></span>
             </div>
-        </div>
-
-        <div class="form-actions">
-            <a class="btn" href="/Crew">Cancel</a>
-            <button class="btn btn-primary" type="submit">Save crew member</button>
-        </div>
-    </form>
+            <button type="submit" class="btn btn-primary w-100">Save crew member</button>
+        </form>
+    </div>
 </div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

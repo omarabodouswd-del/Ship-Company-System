@@ -1,11 +1,11 @@
-@model VesselFormViewModel
+@model ShipCompany.Web.ViewModels.VesselFormViewModel
 @{
-    ViewData["Title"] = Model.VesselId == 0 ? "Register vessel" : "Edit vessel";
+    ViewData["Title"] = "Vessels";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
-    Title = Model.VesselId == 0 ? "Register vessel" : "Edit vessel",
-    Subtitle = "Fleet registry",
+    Title = Model.VesselId == 0 ? "Add vessel" : "Edit vessel",
+    Subtitle = "Vessel register",
     Actions = new List<ActionButtonViewModel>
     {
         new() { Text = "Back to vessels", Url = "/Vessel", Variant = "secondary" }
@@ -29,16 +29,9 @@
             <div class="mb-3">
                 <label asp-for="VesselTypeId" class="form-label"></label>
                 <select asp-for="VesselTypeId" asp-items="Model.VesselTypes" class="form-control">
-                    <option value="">Select a type...</option>
+                    <option value="">Select the vessel type...</option>
                 </select>
                 <span asp-validation-for="VesselTypeId" class="form-error"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="HomePortId" class="form-label"></label>
-                <select asp-for="HomePortId" asp-items="Model.Ports" class="form-control">
-                    <option value="">Select a home port...</option>
-                </select>
-                <span asp-validation-for="HomePortId" class="form-error"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="CapacityTons" class="form-label"></label>

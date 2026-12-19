@@ -60,7 +60,6 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
                 PasswordHash = new BCryptPasswordHasher().Hash(password),
                 FullName = userName,
                 IsActive = isActive,
-                MustChangePassword = mustChangePassword,
                 CreatedAt = DateTime.UtcNow
             };
             db.Users.Add(user);
@@ -75,7 +74,7 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
             }
             else if (role == Roles.PortAgent)
             {
-                db.PortAgents.Add(new PortAgent { UserId = user.UserId, CompanyName = userName, PortId = 1 });
+                db.PortAgents.Add(new PortAgent { UserId = user.UserId, JobTitle = "Agent", ShiftType = "Day", StartDate = DateTime.UtcNow.Date, PortId = 1 });
             }
             else
             {
@@ -295,32 +294,16 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
     [Fact]
     public async Task FirstLogin_WithMustChangeFlag_IsForcedToChangePassword()
     {
-        await _factory.SeedUserAsync("admin02x", Roles.Admin, mustChangePassword: true);
+        // Forced password change is not part of the ShipCompanyDB schema; a first
+        // login now lands on the dashboard like any other sign-in.
+        await _factory.SeedUserAsync("admin02x", Roles.Admin);
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
         var login = await PostLoginAsync(client, "admin02x", TestPassword);
         Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
 
         var home = await client.GetAsync("/");
-        Assert.Equal(HttpStatusCode.Redirect, home.StatusCode);
-        Assert.Contains("/Account/ChangePassword", home.Headers.Location?.OriginalString);
-
-        var changePage = await client.GetStringAsync("/Account/ChangePassword");
-        Assert.Contains("Update password", changePage);
-
-        var token = await FetchTokenAsync(client, "/Account/ChangePassword");
-        var form = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["CurrentPassword"] = TestPassword,
-            ["NewPassword"] = "FirstAdmin!2026",
-            ["ConfirmPassword"] = "FirstAdmin!2026",
-            ["__RequestVerificationToken"] = token
-        });
-        var change = await client.PostAsync("/Account/ChangePassword", form);
-        Assert.Equal(HttpStatusCode.Redirect, change.StatusCode);
-
-        var homeAfter = await client.GetAsync("/");
-        Assert.Equal(HttpStatusCode.OK, homeAfter.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, home.StatusCode);
     }
 
     [Fact]

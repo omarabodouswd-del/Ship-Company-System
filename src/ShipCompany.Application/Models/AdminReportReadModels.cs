@@ -9,107 +9,74 @@ public sealed class UserAdminRow
     public string? PhoneNumber { get; set; }
     public string Role { get; set; } = string.Empty;
     public bool IsActive { get; set; }
-    public bool MustChangePassword { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 
-public sealed class VoyageUtilizationRow
-{
-    public string VoyageCode { get; set; } = string.Empty;
-    public string VesselName { get; set; } = string.Empty;
-    public string RouteName { get; set; } = string.Empty;
-    public DateTime DepartureDate { get; set; }
-    public DateTime ArrivalDate { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public decimal CapacityTons { get; set; }
-    public decimal LoadTons { get; set; }
-    public decimal UtilizationPercent { get; set; }
-}
+public sealed record VoyageUtilizationRow(
+    int VoyageId,
+    string VesselName,
+    string RouteName,
+    decimal CapacityWeight,
+    decimal CapacityVolume,
+    decimal BookedWeight,
+    decimal BookedVolume,
+    decimal WeightUtilPct,
+    decimal VolumeUtilPct);
 
-public sealed class RevenueByRouteRow
-{
-    public string RouteName { get; set; } = string.Empty;
-    public int ReportYear { get; set; }
-    public int ReportMonth { get; set; }
-    public string Currency { get; set; } = string.Empty;
-    public decimal RevenueAmount { get; set; }
-    public decimal CollectedAmount { get; set; }
-    public int InvoiceCount { get; set; }
-}
+public sealed record RevenueByRouteRow(
+    string RouteName,
+    int VoyageCount,
+    int BookingCount,
+    decimal Revenue,
+    decimal Collected);
 
-public sealed class OverdueInvoiceRow
-{
-    public string InvoiceCode { get; set; } = string.Empty;
-    public string CompanyName { get; set; } = string.Empty;
-    public string BookingCode { get; set; } = string.Empty;
-    public DateTime IssueDate { get; set; }
-    public DateTime DueDate { get; set; }
-    public string Currency { get; set; } = string.Empty;
-    public decimal TotalAmount { get; set; }
-    public decimal PaidAmount { get; set; }
-    public decimal OutstandingAmount { get; set; }
-    public string Status { get; set; } = string.Empty;
-}
+public sealed record OverdueInvoiceRow(
+    int InvoiceId,
+    int BookingId,
+    string CustomerName,
+    decimal Amount,
+    DateTime IssueDate,
+    DateTime DueDate,
+    string PaymentStatus,
+    int DaysOverdue);
 
-public sealed class MaintenanceCostRow
-{
-    public string VesselName { get; set; } = string.Empty;
-    public string VesselType { get; set; } = string.Empty;
-    public int MaintenanceCount { get; set; }
-    public decimal TotalCost { get; set; }
-    public decimal InProgressCost { get; set; }
-    public int InProgressCount { get; set; }
-    public int ScheduledCount { get; set; }
-}
+public sealed record MaintenanceCostRow(
+    int MaintenanceId,
+    string VesselName,
+    DateTime RequestDate,
+    DateTime? CompletionDate,
+    decimal Cost,
+    string Status);
 
-public sealed class IncidentSummaryRow
-{
-    public string HomePort { get; set; } = string.Empty;
-    public string Severity { get; set; } = string.Empty;
-    public string IncidentType { get; set; } = string.Empty;
-    public int IncidentCount { get; set; }
-    public int ResolvedCount { get; set; }
-}
+public sealed record IncidentSummaryRow(
+    int IncidentId,
+    string PortName,
+    DateTime IncidentDate,
+    string IncidentType,
+    string Severity);
 
-public sealed class VoyageProfitabilityRow
-{
-    public string VoyageCode { get; set; } = string.Empty;
-    public string VesselName { get; set; } = string.Empty;
-    public string RouteName { get; set; } = string.Empty;
-    public DateTime DepartureDate { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public decimal Revenue { get; set; }
-    public decimal AllocatedMaintenanceCost { get; set; }
-    public decimal Profit { get; set; }
-    public decimal? MarginPercent { get; set; }
-}
+public sealed record VoyageProfitabilityRow(
+    int VoyageId,
+    string RouteName,
+    int BookingCount,
+    decimal Revenue,
+    decimal MaintenanceCost,
+    decimal? Margin);
 
-public sealed class ClaimSummaryRow
-{
-    public string Status { get; set; } = string.Empty;
-    public int ClaimCount { get; set; }
-    public decimal TotalClaimAmount { get; set; }
-    public int ResolvedCount { get; set; }
-}
+public sealed record ClaimSummaryRow(
+    string Status,
+    int ClaimCount);
 
-public sealed class CrewAvailabilityRow
-{
-    public string FullName { get; set; } = string.Empty;
-    public string Position { get; set; } = string.Empty;
-    public string Nationality { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty;
-    public int AssignmentCountInPeriod { get; set; }
-    public bool IsAvailableInPeriod { get; set; }
-}
+public sealed record CrewAvailabilityRow(
+    int CrewMemberId,
+    string FullName,
+    string Position,
+    string Status,
+    int AssignedVoyages,
+    decimal TotalHours);
 
-public sealed class ExpiringCertificateRow
-{
-    public string OwnerKind { get; set; } = string.Empty;
-    public string OwnerName { get; set; } = string.Empty;
-    public string CertificateName { get; set; } = string.Empty;
-    public string CertificateCode { get; set; } = string.Empty;
-    public string IssuingAuthority { get; set; } = string.Empty;
-    public DateTime IssueDate { get; set; }
-    public DateTime ExpiryDate { get; set; }
-    public int DaysToExpiry { get; set; }
-}
+public sealed record ExpiringCertificateRow(
+    string OwnerName,
+    string CertificateName,
+    DateTime ExpiryDate,
+    int DaysToExpiry);

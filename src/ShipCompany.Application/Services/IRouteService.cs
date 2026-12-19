@@ -10,5 +10,5 @@ public interface IRouteService
     Task SaveRouteAsync(Route route, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<RouteStopRow>> ListStopsAsync(int routeId, CancellationToken cancellationToken = default);
     Task AddStopAsync(int routeId, int portId, int stopOrder, CancellationToken cancellationToken = default);
-    Task RemoveStopAsync(int routeStopId, CancellationToken cancellationToken = default);
+    Task RemoveStopAsync(int routeId, int portId, int stopOrder, CancellationToken cancellationToken = default);
 }

@@ -3,9 +3,11 @@ namespace ShipCompany.Domain.Entities;
 public class Container
 {
     public int ContainerId { get; set; }
-    public string ContainerCode { get; set; } = string.Empty;
-    public string ContainerType { get; set; } = string.Empty;
-    public decimal MaxWeightTons { get; set; }
-    public string Status { get; set; } = "Empty";
-    public int? CurrentShipmentId { get; set; }
+    public int? ShipmentId { get; set; }
+    public string ContainerNumber { get; set; } = string.Empty;
+    public string Size { get; set; } = "20ft";
+    public string ContainerType { get; set; } = "Dry";
+    public string Status { get; set; } = "At Yard";
+    public string? YardLocation { get; set; }
+    public DateTime? AssignedOn { get; set; }
 }

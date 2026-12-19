@@ -1,4 +1,4 @@
-using ShipCompany.Application.Abstractions;
+using Microsoft.EntityFrameworkCore;
 using ShipCompany.Application.Models;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Entities;
@@ -8,121 +8,99 @@ namespace ShipCompany.Infrastructure.Services;
 
 public sealed class IncidentService : IIncidentService
 {
-    private static readonly string[] IncidentTypes = { "Collision", "Fire", "Mechanical", "Weather", "Security", "Other" };
     private static readonly string[] Severities = { "Low", "Medium", "High", "Critical" };
     private readonly ShipCompanyDbContext _db;
-    private readonly IRepository<Incident> _incidents;
-    private readonly IRepository<Vessel> _vessels;
-    private readonly IRepository<Voyage> _voyages;
 
-    public IncidentService(IRepository<Incident> incidents, IRepository<Vessel> vessels, IRepository<Voyage> voyages, ShipCompanyDbContext db)
+    public IncidentService(ShipCompanyDbContext db)
     {
-        _incidents = incidents;
-        _vessels = vessels;
-        _voyages = voyages;
         _db = db;
     }
 
-    public async Task<List<IncidentListRow>> ListIncidentsAsync(int? vesselId, CancellationToken cancellationToken = default)
+    public async Task<List<IncidentListRow>> ListIncidentsAsync(int? portId, CancellationToken cancellationToken = default)
     {
-        var vessels = await _vessels.ListAsync(null, cancellationToken);
-        var voyages = await _voyages.ListAsync(null, cancellationToken);
-        var records = await _incidents.ListAsync(
-            vesselId is null ? null : i => i.VesselId == vesselId, cancellationToken);
-        return records
-            .Select(i => new IncidentListRow
+        var query = _db.PortIncidents.AsNoTracking()
+            .Join(_db.Ports, i => i.PortId, p => p.PortId, (i, p) => new { i, p })
+            .Join(_db.PortAgents, x => x.i.ReportedByAgentID, a => a.UserId, (x, a) => new { x.i, x.p, a })
+            .Join(_db.Users, x => x.a.UserId, u => u.UserId, (x, u) => new { x.i, x.p, u });
+        if (portId is > 0)
+        {
+            query = query.Where(x => x.i.PortId == portId);
+        }
+
+        return await query
+            .OrderByDescending(x => x.i.IncidentDate)
+            .Select(x => new IncidentListRow
             {
-                IncidentId = i.IncidentId,
-                IncidentCode = i.IncidentCode,
-                VesselId = i.VesselId,
-                VesselName = vessels.FirstOrDefault(v => v.VesselId == i.VesselId)?.Name ?? string.Empty,
-                VoyageId = i.VoyageId,
-                VoyageCode = voyages.FirstOrDefault(v => v.VoyageId == i.VoyageId)?.VoyageCode,
-                IncidentDate = i.IncidentDate,
-                IncidentType = i.IncidentType,
-                Severity = i.Severity,
-                Description = i.Description,
-                IsResolved = i.IsResolved,
+                IncidentId = x.i.IncidentId,
+                PortId = x.i.PortId,
+                PortName = x.p.Name,
+                ShipmentId = x.i.ShipmentId,
+                ShipmentLabel = null,
+                IncidentDate = x.i.IncidentDate,
+                IncidentType = x.i.IncidentType,
+                Severity = x.i.Severity,
+                Description = x.i.Description,
+                ReportedByAgentName = x.u.FullName
             })
-            .OrderByDescending(i => i.IncidentDate)
-            .ToList();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<IncidentListRow?> GetIncidentRowAsync(int incidentId, CancellationToken cancellationToken = default)
     {
-        var rows = await ListIncidentsAsync(null, cancellationToken);
-        return rows.FirstOrDefault(i => i.IncidentId == incidentId);
+        return await ListIncidentsAsync(null, cancellationToken)
+            .ContinueWith(t => t.Result.FirstOrDefault(i => i.IncidentId == incidentId), cancellationToken);
     }
 
-    public async Task<Incident> SaveIncidentAsync(Incident incident, CancellationToken cancellationToken = default)
+    public async Task<PortIncident> SaveIncidentAsync(PortIncident incident, CancellationToken cancellationToken = default)
     {
-        if (incident.VesselId == 0 || await _vessels.GetAsync(incident.VesselId, cancellationToken) is null)
+        if (!await _db.Ports.AnyAsync(p => p.PortId == incident.PortId, cancellationToken))
         {
-            throw new InvalidOperationException("Vessel not found.");
+            throw new InvalidOperationException("Port not found.");
         }
 
-        if (incident.VoyageId is not null && await _voyages.GetAsync(incident.VoyageId.Value, cancellationToken) is null)
+        if (!await _db.PortAgents.AnyAsync(a => a.UserId == incident.ReportedByAgentID, cancellationToken))
         {
-            throw new InvalidOperationException("Voyage not found.");
+            throw new InvalidOperationException("A reporting port agent is required.");
         }
 
-        if (!IncidentTypes.Contains(incident.IncidentType))
+        if (incident.ShipmentId is > 0 && !await _db.Shipments.AnyAsync(s => s.ShipmentId == incident.ShipmentId, cancellationToken))
         {
-            throw new InvalidOperationException("Unknown incident type.");
+            throw new InvalidOperationException("Shipment not found.");
+        }
+
+        if (string.IsNullOrWhiteSpace(incident.IncidentType))
+        {
+            throw new InvalidOperationException("The incident type is required.");
         }
 
         if (!Severities.Contains(incident.Severity))
         {
-            throw new InvalidOperationException("Unknown incident severity.");
+            throw new InvalidOperationException("Unknown severity.");
         }
 
-        if (string.IsNullOrWhiteSpace(incident.Description))
+        if (incident.IncidentDate == default)
         {
-            throw new InvalidOperationException("Incident description is required.");
+            throw new InvalidOperationException("The incident date is required.");
         }
 
         if (incident.IncidentId == 0)
         {
-            incident.IncidentCode = await NextCodeAsync(cancellationToken);
-            await _incidents.AddAsync(incident, cancellationToken);
-            await _db.SaveChangesAsync(cancellationToken);
-            return incident;
+            _db.PortIncidents.Add(incident);
         }
-
-        var existing = await _incidents.GetAsync(incident.IncidentId, cancellationToken);
-        if (existing is null)
+        else
         {
-            throw new InvalidOperationException("Incident not found.");
+            var existing = await _db.PortIncidents.FirstOrDefaultAsync(i => i.IncidentId == incident.IncidentId, cancellationToken)
+                ?? throw new InvalidOperationException("Incident not found.");
+            existing.PortId = incident.PortId;
+            existing.ReportedByAgentID = incident.ReportedByAgentID;
+            existing.ShipmentId = incident.ShipmentId;
+            existing.IncidentType = incident.IncidentType;
+            existing.Description = incident.Description;
+            existing.IncidentDate = incident.IncidentDate;
+            existing.Severity = incident.Severity;
         }
 
-        existing.VesselId = incident.VesselId;
-        existing.VoyageId = incident.VoyageId;
-        existing.IncidentDate = incident.IncidentDate;
-        existing.IncidentType = incident.IncidentType;
-        existing.Severity = incident.Severity;
-        existing.Description = incident.Description;
-        _incidents.Update(existing);
         await _db.SaveChangesAsync(cancellationToken);
-        return existing;
-    }
-
-    public async Task CloseIncidentAsync(int incidentId, CancellationToken cancellationToken = default)
-    {
-        var existing = await _incidents.GetAsync(incidentId, cancellationToken);
-        if (existing is null)
-        {
-            throw new InvalidOperationException("Incident not found.");
-        }
-
-        existing.IsResolved = true;
-        _incidents.Update(existing);
-        await _db.SaveChangesAsync(cancellationToken);
-    }
-
-    private async Task<string> NextCodeAsync(CancellationToken cancellationToken)
-    {
-        var all = await _incidents.ListAsync(null, cancellationToken);
-        var sequence = all.Select(i => i.IncidentId).DefaultIfEmpty(0).Max() + 1;
-        return $"INC-{DateTime.UtcNow:yyyy}-{sequence:0000}";
+        return incident;
     }
 }

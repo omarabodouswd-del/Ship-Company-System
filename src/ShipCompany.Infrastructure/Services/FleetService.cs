@@ -6,8 +6,9 @@ using ShipCompany.Infrastructure.Persistence;
 
 namespace ShipCompany.Infrastructure.Services;
 
-public class FleetService : IFleetService
+public sealed class FleetService : IFleetService
 {
+    private static readonly string[] VesselStatuses = { "Active", "In Port", "Maintenance", "Laid Up", "Retired" };
     private readonly ShipCompanyDbContext _db;
 
     public FleetService(ShipCompanyDbContext db)
@@ -15,89 +16,91 @@ public class FleetService : IFleetService
         _db = db;
     }
 
-    public async Task<List<VesselCertificateRow>> ListVesselCertificatesAsync(int? vesselId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<VesselListRow>> ListVesselsAsync(CancellationToken cancellationToken = default)
     {
-        var query =
-            from c in _db.VesselCertificates.AsNoTracking()
-            join v in _db.Vessels.AsNoTracking() on c.VesselId equals v.VesselId
-            where vesselId == null || c.VesselId == vesselId
-            orderby c.ExpiryDate
-            select new VesselCertificateRow
-            {
-                VesselCertificateId = c.VesselCertificateId,
-                VesselId = c.VesselId,
-                VesselName = v.Name,
-                CertificateName = c.CertificateName,
-                CertificateCode = c.CertificateCode,
-                IssuingAuthority = c.IssuingAuthority,
-                IssueDate = c.IssueDate,
-                ExpiryDate = c.ExpiryDate,
-            };
-
-        return await query.ToListAsync(cancellationToken);
+        return await _db.Vessels.AsNoTracking()
+            .Join(_db.VesselTypes, v => v.VesselTypeId, t => t.VesselTypeId, (v, t) => new { v, t })
+            .Join(_db.Admins, x => x.v.RegisteredByAdminID, a => a.UserId, (x, a) => new { x.v, x.t, a })
+            .Join(_db.Users, x => x.a.UserId, u => u.UserId, (x, u) => new { x.v, x.t, u })
+            .OrderBy(x => x.v.Name)
+            .Select(x => new VesselListRow(
+                x.v.VesselId,
+                x.v.Name,
+                x.v.IMOCode,
+                x.t.Name,
+                x.v.CapacityTons,
+                x.v.CapacityVolumeM3,
+                x.v.BuildYear,
+                x.v.Status,
+                x.u.FullName,
+                x.v.RegisteredOn))
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<VesselCertificateRow?> GetVesselCertificateRowAsync(int vesselCertificateId, CancellationToken cancellationToken = default)
+    public async Task<List<VesselCertificateRow>> ListVesselCertificatesAsync(int? vesselId, CancellationToken cancellationToken = default)
     {
-        return (await ListVesselCertificatesAsync(null, cancellationToken))
-            .FirstOrDefault(c => c.VesselCertificateId == vesselCertificateId);
+        var query = _db.VesselCertificates.AsNoTracking()
+            .Join(_db.Vessels, c => c.VesselId, v => v.VesselId, (c, v) => new { c, v });
+        if (vesselId is > 0)
+        {
+            query = query.Where(x => x.c.VesselId == vesselId);
+        }
+
+        return await query
+            .OrderBy(x => x.c.ExpiryDate)
+            .Select(x => new VesselCertificateRow
+            {
+                CertificateId = x.c.CertificateId,
+                VesselId = x.c.VesselId,
+                VesselName = x.v.Name,
+                CertificateType = x.c.CertificateType,
+                Insurer = x.c.Insurer,
+                IssueDate = x.c.IssueDate,
+                ExpiryDate = x.c.ExpiryDate
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<VesselCertificateRow?> GetVesselCertificateRowAsync(int certificateId, CancellationToken cancellationToken = default)
+    {
+        var rows = await ListVesselCertificatesAsync(null, cancellationToken);
+        return rows.FirstOrDefault(c => c.CertificateId == certificateId);
     }
 
     public async Task<VesselCertificate> SaveVesselCertificateAsync(VesselCertificate certificate, CancellationToken cancellationToken = default)
     {
-        if (certificate.VesselId == 0 || !await _db.Vessels.AnyAsync(v => v.VesselId == certificate.VesselId, cancellationToken))
+        if (!await _db.Vessels.AnyAsync(v => v.VesselId == certificate.VesselId, cancellationToken))
         {
             throw new InvalidOperationException("Vessel not found.");
         }
 
-        if (string.IsNullOrWhiteSpace(certificate.CertificateName))
+        if (string.IsNullOrWhiteSpace(certificate.CertificateType))
         {
-            throw new InvalidOperationException("Certificate name is required.");
+            throw new InvalidOperationException("The certificate type is required.");
         }
 
-        if (string.IsNullOrWhiteSpace(certificate.IssuingAuthority))
+        if (certificate.ExpiryDate.Date <= certificate.IssueDate.Date)
         {
-            throw new InvalidOperationException("Issuing authority is required.");
+            throw new InvalidOperationException("The expiry date must be after the issue date.");
         }
 
-        if (certificate.ExpiryDate <= certificate.IssueDate)
+        if (certificate.CertificateId == 0)
         {
-            throw new InvalidOperationException("Certificate expiry date must be later than the issue date.");
-        }
-
-        if (certificate.VesselCertificateId == 0)
-        {
-            var sequence = await _db.VesselCertificates.CountAsync(cancellationToken) + 1;
-            certificate.CertificateCode = $"VC-{DateTime.UtcNow:yyyy}-{sequence:0000}";
             _db.VesselCertificates.Add(certificate);
-            await _db.SaveChangesAsync(cancellationToken);
-            return certificate;
         }
-
-        var existing = await _db.VesselCertificates.FirstOrDefaultAsync(c => c.VesselCertificateId == certificate.VesselCertificateId, cancellationToken);
-        if (existing is null)
+        else
         {
-            throw new InvalidOperationException("Vessel certificate not found.");
+            var existing = await _db.VesselCertificates.FirstOrDefaultAsync(c => c.CertificateId == certificate.CertificateId, cancellationToken)
+                ?? throw new InvalidOperationException("Vessel certificate not found.");
+            existing.VesselId = certificate.VesselId;
+            existing.CertificateType = certificate.CertificateType;
+            existing.Insurer = certificate.Insurer;
+            existing.IssueDate = certificate.IssueDate;
+            existing.ExpiryDate = certificate.ExpiryDate;
         }
 
-        existing.CertificateName = certificate.CertificateName;
-        existing.IssuingAuthority = certificate.IssuingAuthority;
-        existing.IssueDate = certificate.IssueDate;
-        existing.ExpiryDate = certificate.ExpiryDate;
         await _db.SaveChangesAsync(cancellationToken);
-        return existing;
-    }
-
-    public async Task<IReadOnlyList<VesselListRow>> ListVesselsAsync(CancellationToken cancellationToken = default)
-    {
-        var query =
-            from v in _db.Vessels.AsNoTracking()
-            join t in _db.VesselTypes.AsNoTracking() on v.VesselTypeId equals t.VesselTypeId
-            join p in _db.Ports.AsNoTracking() on v.HomePortId equals p.PortId
-            orderby v.Name
-            select new VesselListRow(v.VesselId, v.Name, v.IMOCode, t.Name, p.Name, v.CapacityTons, v.CapacityVolumeM3, v.BuildYear, v.Status);
-
-        return await query.ToListAsync(cancellationToken);
+        return certificate;
     }
 
     public async Task<Vessel?> GetVesselAsync(int vesselId, CancellationToken cancellationToken = default)
@@ -107,29 +110,34 @@ public class FleetService : IFleetService
 
     public async Task SaveVesselAsync(Vessel vessel, CancellationToken cancellationToken = default)
     {
-        if (vessel.CapacityTons <= 0 || vessel.CapacityVolumeM3 <= 0)
+        if (string.IsNullOrWhiteSpace(vessel.Name))
         {
-            throw new InvalidOperationException("Vessel capacities must be positive.");
+            throw new InvalidOperationException("The vessel name is required.");
         }
 
-        if (vessel.BuildYear < 1990 || vessel.BuildYear > 2026)
+        if (string.IsNullOrWhiteSpace(vessel.IMOCode))
         {
-            throw new InvalidOperationException("Build year must be between 1990 and 2026.");
+            throw new InvalidOperationException("The IMO number is required.");
         }
 
-        if (vessel.Status is not ("Active" or "UnderMaintenance" or "Retired"))
+        if (vessel.CapacityTons <= 0)
         {
-            throw new InvalidOperationException("Status must be Active, UnderMaintenance, or Retired.");
+            throw new InvalidOperationException("Vessel weight capacity must be greater than 0.");
         }
 
-        if (await _db.Vessels.AnyAsync(v => v.Name == vessel.Name && v.VesselId != vessel.VesselId, cancellationToken))
+        if (vessel.CapacityVolumeM3 <= 0)
         {
-            throw new InvalidOperationException("A vessel with this name already exists.");
+            throw new InvalidOperationException("Vessel volume capacity must be greater than 0.");
         }
 
-        if (await _db.Vessels.AnyAsync(v => v.IMOCode == vessel.IMOCode && v.VesselId != vessel.VesselId, cancellationToken))
+        if (vessel.BuildYear is < 1970 or > 2030)
         {
-            throw new InvalidOperationException("A vessel with this IMO code already exists.");
+            throw new InvalidOperationException("The build year must be between 1970 and 2030.");
+        }
+
+        if (!VesselStatuses.Contains(vessel.Status))
+        {
+            throw new InvalidOperationException("Unknown vessel status.");
         }
 
         if (!await _db.VesselTypes.AnyAsync(t => t.VesselTypeId == vessel.VesselTypeId, cancellationToken))
@@ -137,18 +145,33 @@ public class FleetService : IFleetService
             throw new InvalidOperationException("Vessel type not found.");
         }
 
-        if (!await _db.Ports.AnyAsync(p => p.PortId == vessel.HomePortId, cancellationToken))
+        if (!await _db.Admins.AnyAsync(a => a.UserId == vessel.RegisteredByAdminID, cancellationToken))
         {
-            throw new InvalidOperationException("Home port not found.");
+            throw new InvalidOperationException("Admin not found.");
+        }
+
+        if (await _db.Vessels.AnyAsync(v => v.IMOCode == vessel.IMOCode && v.VesselId != vessel.VesselId, cancellationToken))
+        {
+            throw new InvalidOperationException("That IMO number is already registered.");
         }
 
         if (vessel.VesselId == 0)
         {
+            vessel.RegisteredOn = DateTime.UtcNow;
             _db.Vessels.Add(vessel);
         }
         else
         {
-            _db.Vessels.Update(vessel);
+            var existing = await _db.Vessels.FirstOrDefaultAsync(v => v.VesselId == vessel.VesselId, cancellationToken)
+                ?? throw new InvalidOperationException("Vessel not found.");
+            existing.Name = vessel.Name;
+            existing.IMOCode = vessel.IMOCode;
+            existing.CapacityTons = vessel.CapacityTons;
+            existing.CapacityVolumeM3 = vessel.CapacityVolumeM3;
+            existing.BuildYear = vessel.BuildYear;
+            existing.Status = vessel.Status;
+            existing.VesselTypeId = vessel.VesselTypeId;
+            existing.RegisteredByAdminID = vessel.RegisteredByAdminID;
         }
 
         await _db.SaveChangesAsync(cancellationToken);
@@ -166,14 +189,34 @@ public class FleetService : IFleetService
 
     public async Task SavePortAsync(Port port, CancellationToken cancellationToken = default)
     {
-        if (await _db.Ports.AnyAsync(p => p.Code == port.Code && p.PortId != port.PortId, cancellationToken))
+        if (string.IsNullOrWhiteSpace(port.Name))
         {
-            throw new InvalidOperationException("A port with this code already exists.");
+            throw new InvalidOperationException("The port name is required.");
         }
 
-        if (await _db.Ports.AnyAsync(p => p.Name == port.Name && p.City == port.City && p.PortId != port.PortId, cancellationToken))
+        if (string.IsNullOrWhiteSpace(port.City))
         {
-            throw new InvalidOperationException("A port with this name and city already exists.");
+            throw new InvalidOperationException("The city is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(port.Country))
+        {
+            throw new InvalidOperationException("The country is required.");
+        }
+
+        if (port.Latitude is < -90 or > 90)
+        {
+            throw new InvalidOperationException("The latitude must be between -90 and 90.");
+        }
+
+        if (port.Longitude is < -180 or > 180)
+        {
+            throw new InvalidOperationException("The longitude must be between -180 and 180.");
+        }
+
+        if (await _db.Ports.AnyAsync(p => p.Name == port.Name && p.PortId != port.PortId, cancellationToken))
+        {
+            throw new InvalidOperationException("A port with that name already exists.");
         }
 
         if (port.PortId == 0)
@@ -182,7 +225,13 @@ public class FleetService : IFleetService
         }
         else
         {
-            _db.Ports.Update(port);
+            var existing = await _db.Ports.FirstOrDefaultAsync(p => p.PortId == port.PortId, cancellationToken)
+                ?? throw new InvalidOperationException("Port not found.");
+            existing.Name = port.Name;
+            existing.City = port.City;
+            existing.Country = port.Country;
+            existing.Latitude = port.Latitude;
+            existing.Longitude = port.Longitude;
         }
 
         await _db.SaveChangesAsync(cancellationToken);
@@ -200,9 +249,14 @@ public class FleetService : IFleetService
 
     public async Task SaveVesselTypeAsync(VesselType vesselType, CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(vesselType.Name))
+        {
+            throw new InvalidOperationException("The vessel type name is required.");
+        }
+
         if (await _db.VesselTypes.AnyAsync(t => t.Name == vesselType.Name && t.VesselTypeId != vesselType.VesselTypeId, cancellationToken))
         {
-            throw new InvalidOperationException("A vessel type with this name already exists.");
+            throw new InvalidOperationException("A vessel type with that name already exists.");
         }
 
         if (vesselType.VesselTypeId == 0)
@@ -211,7 +265,10 @@ public class FleetService : IFleetService
         }
         else
         {
-            _db.VesselTypes.Update(vesselType);
+            var existing = await _db.VesselTypes.FirstOrDefaultAsync(t => t.VesselTypeId == vesselType.VesselTypeId, cancellationToken)
+                ?? throw new InvalidOperationException("Vessel type not found.");
+            existing.Name = vesselType.Name;
+            existing.Description = vesselType.Description;
         }
 
         await _db.SaveChangesAsync(cancellationToken);

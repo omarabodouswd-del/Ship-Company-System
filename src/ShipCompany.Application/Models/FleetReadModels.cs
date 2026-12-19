@@ -5,37 +5,35 @@ public sealed record VesselListRow(
     string Name,
     string IMOCode,
     string VesselTypeName,
-    string HomePortName,
     decimal CapacityTons,
     decimal CapacityVolumeM3,
     int BuildYear,
-    string Status);
+    string Status,
+    string RegisteredByName,
+    DateTime RegisteredOn);
 
 public sealed record RouteListRow(
     int RouteId,
     string Name,
     string OriginPort,
     string DestinationPort,
-    decimal DistanceNauticalMiles,
-    int EstimatedDurationHours,
-    bool IsActive);
+    decimal DistanceNauticalMiles);
 
-public sealed record RouteStopRow(int RouteStopId, int RouteId, string PortName, int StopOrder);
+public sealed record RouteStopRow(int RouteId, int PortId, string PortName, int StopOrder);
 
 public sealed record VoyageScheduleRow(
     int VoyageId,
-    string VoyageCode,
     string VesselName,
     string RouteName,
     DateTime DepartureDate,
     DateTime ArrivalDate,
-    string Status);
+    string Status,
+    bool DepartureApproved);
 
 public sealed record AssignmentRow(
-    int VoyageAssignmentId,
+    int CrewMemberId,
     int VoyageId,
-    string VoyageCode,
-    string CrewMemberName,
-    string AssignedRole,
-    DateTime AssignmentStart,
-    DateTime AssignmentEnd);
+    string CrewName,
+    string Role,
+    DateTime AssignedOn,
+    decimal HoursWorked);

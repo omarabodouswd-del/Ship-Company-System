@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using ShipCompany.Application.Models;
 
 namespace ShipCompany.Web.ViewModels;
@@ -13,47 +12,55 @@ public sealed class CrewFormViewModel
 {
     public int CrewMemberId { get; set; }
 
-    [Required, StringLength(120)]
+    [Required]
+    [StringLength(120)]
+    [Display(Name = "Full name")]
     public string FullName { get; set; } = string.Empty;
 
-    [Required, StringLength(60)]
-    public string Nationality { get; set; } = string.Empty;
-
-    [Required, StringLength(60)]
+    [Required]
+    [StringLength(60)]
+    [Display(Name = "Rank")]
     public string Position { get; set; } = string.Empty;
 
     [Required]
+    [Range(typeof(decimal), "0", "999999999.99")]
+    [Display(Name = "Salary")]
+    public decimal Salary { get; set; }
+
+    [Required]
+    [Display(Name = "Hire date")]
     public DateTime HireDate { get; set; } = DateTime.UtcNow.Date;
 
-    [StringLength(20)]
+    [StringLength(30)]
+    [Display(Name = "Phone")]
     public string? PhoneNumber { get; set; }
 
     [Required]
+    [Display(Name = "Status")]
     public string Status { get; set; } = "Active";
 
-    [ValidateNever]
-    public IReadOnlyList<string> StatusOptions { get; set; } = new[] { "Active", "OnLeave", "Inactive" };
+    public int RegisteredByManagerID { get; set; }
+
+    public IReadOnlyList<string> StatusOptions { get; set; } = new[] { "Active", "On Leave", "Suspended", "Retired" };
 }
 
 public sealed class CrewCertificationFormViewModel
 {
-    public int CrewCertificationId { get; set; }
+    public int CertificationId { get; set; }
     public int CrewMemberId { get; set; }
     public string CrewName { get; set; } = string.Empty;
 
-    [Required, StringLength(100)]
+    [Required]
+    [StringLength(120)]
+    [Display(Name = "Certification name")]
     public string CertificationName { get; set; } = string.Empty;
 
-    [Required, StringLength(40)]
-    public string CertificationCode { get; set; } = string.Empty;
-
-    [Required, StringLength(100)]
-    public string IssuingAuthority { get; set; } = string.Empty;
-
     [Required]
+    [Display(Name = "Issue date")]
     public DateTime IssueDate { get; set; } = DateTime.UtcNow.Date;
 
     [Required]
+    [Display(Name = "Expiry date")]
     public DateTime ExpiryDate { get; set; } = DateTime.UtcNow.Date.AddYears(1);
 }
 
@@ -66,106 +73,85 @@ public sealed class MaintenanceIndexViewModel
 public sealed class MaintenanceFormViewModel
 {
     public int MaintenanceId { get; set; }
+
+    [Required]
+    [Display(Name = "Vessel")]
     public int VesselId { get; set; }
 
-    [Required]
-    public string MaintenanceType { get; set; } = "Engine";
-
-    [Required, StringLength(500)]
-    public string Description { get; set; } = string.Empty;
+    [StringLength(500)]
+    [Display(Name = "Description")]
+    public string? Description { get; set; }
 
     [Required]
-    public DateTime StartDate { get; set; } = DateTime.UtcNow.Date;
+    [Display(Name = "Request date")]
+    public DateTime RequestDate { get; set; } = DateTime.UtcNow.Date;
 
-    public DateTime? EndDate { get; set; }
+    [Display(Name = "Scheduled date")]
+    public DateTime? ScheduledDate { get; set; }
 
-    [Range(0, 999999999999.99)]
+    [Display(Name = "Completion date")]
+    public DateTime? CompletionDate { get; set; }
+
+    [Required]
+    [Range(typeof(decimal), "0", "999999999.99")]
+    [Display(Name = "Cost")]
     public decimal Cost { get; set; }
 
     [Required]
-    public string Status { get; set; } = "Scheduled";
+    [Display(Name = "Status")]
+    public string Status { get; set; } = "Requested";
 
-    [ValidateNever]
-    public IReadOnlyList<string> TypeOptions { get; set; } = new[] { "Engine", "Hull", "Electrical", "Safety", "Docking", "Other" };
-
-    [ValidateNever]
-    public IReadOnlyList<string> StatusOptions { get; set; } = new[] { "Scheduled", "InProgress", "Completed", "Cancelled" };
-
-    [ValidateNever]
     public string VesselName { get; set; } = string.Empty;
+    public IReadOnlyList<string> StatusOptions { get; set; } = new[] { "Requested", "Scheduled", "In Progress", "Completed", "Rejected" };
 }
 
 public sealed class MaintenanceReviewViewModel
 {
     public int MaintenanceId { get; set; }
     public string Decision { get; set; } = string.Empty;
-    public DateTime? NewStartDate { get; set; }
-    public DateTime? NewEndDate { get; set; }
+
+    [Display(Name = "New scheduled date")]
+    public DateTime? NewScheduledDate { get; set; }
+
+    [Display(Name = "New completion date")]
+    public DateTime? NewCompletionDate { get; set; }
 }
 
 public sealed class IncidentIndexViewModel
 {
-    public int? VesselId { get; set; }
+    public int? PortId { get; set; }
     public IReadOnlyList<IncidentListRow> Rows { get; set; } = Array.Empty<IncidentListRow>();
 }
 
 public sealed class IncidentFormViewModel
 {
     public int IncidentId { get; set; }
-    public int VesselId { get; set; }
-    public int? VoyageId { get; set; }
 
     [Required]
-    public DateTime IncidentDate { get; set; } = DateTime.UtcNow;
+    [Display(Name = "Port")]
+    public int PortId { get; set; }
+
+    [Display(Name = "Shipment")]
+    public int? ShipmentId { get; set; }
 
     [Required]
-    public string IncidentType { get; set; } = "Mechanical";
+    [Display(Name = "Reported by agent")]
+    public int ReportedByAgentID { get; set; }
 
     [Required]
-    public string Severity { get; set; } = "Medium";
-
-    [Required, StringLength(500)]
-    public string Description { get; set; } = string.Empty;
-
-    [ValidateNever]
-    public IReadOnlyList<string> TypeOptions { get; set; } = new[] { "Collision", "Fire", "Mechanical", "Weather", "Security", "Other" };
-
-    [ValidateNever]
-    public IReadOnlyList<string> SeverityOptions { get; set; } = new[] { "Low", "Medium", "High", "Critical" };
-
-    [ValidateNever]
-    public string IncidentCode { get; set; } = string.Empty;
-
-    [ValidateNever]
-    public bool IsResolved { get; set; }
-}
-
-public sealed class VesselCertificateIndexViewModel
-{
-    public int? VesselId { get; set; }
-    public IReadOnlyList<VesselCertificateRow> Rows { get; set; } = Array.Empty<VesselCertificateRow>();
-}
-
-public sealed class VesselCertificateFormViewModel
-{
-    public int VesselCertificateId { get; set; }
-    public int VesselId { get; set; }
-
-    [Required, StringLength(100)]
-    public string CertificateName { get; set; } = string.Empty;
-
-    [Required, StringLength(100)]
-    public string IssuingAuthority { get; set; } = string.Empty;
+    [Display(Name = "Incident date")]
+    public DateTime IncidentDate { get; set; } = DateTime.UtcNow.Date;
 
     [Required]
-    public DateTime IssueDate { get; set; } = DateTime.UtcNow.Date;
+    [StringLength(80)]
+    [Display(Name = "Incident type")]
+    public string IncidentType { get; set; } = string.Empty;
 
     [Required]
-    public DateTime ExpiryDate { get; set; } = DateTime.UtcNow.Date.AddYears(1);
+    [Display(Name = "Severity")]
+    public string Severity { get; set; } = "Low";
 
-    [ValidateNever]
-    public string CertificateCode { get; set; } = string.Empty;
-
-    [ValidateNever]
-    public string VesselName { get; set; } = string.Empty;
+    [StringLength(500)]
+    [Display(Name = "Description")]
+    public string? Description { get; set; }
 }

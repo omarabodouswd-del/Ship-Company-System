@@ -7,7 +7,7 @@ public interface IFleetService
 {
     Task<IReadOnlyList<VesselListRow>> ListVesselsAsync(CancellationToken cancellationToken = default);
     Task<List<VesselCertificateRow>> ListVesselCertificatesAsync(int? vesselId, CancellationToken cancellationToken = default);
-    Task<VesselCertificateRow?> GetVesselCertificateRowAsync(int vesselCertificateId, CancellationToken cancellationToken = default);
+    Task<VesselCertificateRow?> GetVesselCertificateRowAsync(int certificateId, CancellationToken cancellationToken = default);
     Task<VesselCertificate> SaveVesselCertificateAsync(VesselCertificate certificate, CancellationToken cancellationToken = default);
     Task<Vessel?> GetVesselAsync(int vesselId, CancellationToken cancellationToken = default);
     Task SaveVesselAsync(Vessel vessel, CancellationToken cancellationToken = default);

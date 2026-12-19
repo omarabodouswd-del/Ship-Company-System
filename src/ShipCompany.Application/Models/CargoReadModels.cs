@@ -2,54 +2,52 @@ namespace ShipCompany.Application.Models;
 
 public sealed record ShipmentListRow(
     int ShipmentId,
-    string ShipmentCode,
     int BookingId,
-    string BookingCode,
-    string VoyageCode,
     string CustomerName,
-    string? Description,
-    decimal WeightTons,
-    decimal VolumeM3,
-    string Status);
+    int VoyageId,
+    string CargoType,
+    decimal Weight,
+    decimal Volume,
+    int ContainerCount,
+    string Status,
+    string CustomsStatus,
+    string? CustomsDocument,
+    string HandledByAgentName,
+    DateTime HandledOn);
 
 public sealed record ContainerListRow(
     int ContainerId,
-    string ContainerCode,
+    string ContainerNumber,
+    string Size,
     string ContainerType,
-    decimal MaxWeightTons,
     string Status,
-    string? CurrentShipmentCode);
+    string? YardLocation,
+    int? ShipmentId,
+    string? ShipmentLabel,
+    DateTime? AssignedOn);
 
 public sealed record InvoiceListRow(
     int InvoiceId,
-    string InvoiceCode,
-    string BookingCode,
+    int BookingId,
     string CustomerName,
+    decimal Amount,
     DateTime IssueDate,
     DateTime DueDate,
-    decimal TotalAmount,
-    decimal PaidAmount,
-    string Currency,
-    string Status)
+    string PaymentStatus,
+    string? PaymentMethod,
+    DateTime? PaymentDate)
 {
-    public decimal OutstandingAmount => TotalAmount - PaidAmount;
+    public bool IsOverdue => PaymentStatus != "Paid" && PaymentStatus != "Overdue" && DueDate.Date < DateTime.UtcNow.Date;
 }
 
-public sealed record PaymentListRow(
-    int PaymentId,
-    string PaymentCode,
-    string InvoiceCode,
-    DateTime PaymentDate,
-    decimal Amount,
-    string Method,
-    string? Reference);
-
 public sealed record ClaimListRow(
-    int CargoClaimId,
-    string ClaimCode,
-    string ShipmentCode,
+    int ClaimId,
+    int CustomerId,
+    string CustomerName,
+    int ShipmentId,
+    string ClaimType,
     DateTime ClaimDate,
-    decimal ClaimAmount,
-    string Description,
+    string? Description,
     string Status,
-    DateTime? ResolutionDate);
+    string? Resolution,
+    DateTime? ResolvedOn);

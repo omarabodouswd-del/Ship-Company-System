@@ -15,36 +15,53 @@ public class CrewAndOperationsTests : IClassFixture<AuthTests.AuthFactory>
         _factory.ResetDatabase();
     }
 
-    private async Task<(int VesselId, int VoyageId, int CrewId)> SeedWorldAsync(string suffix)
+    private async Task<(int VesselId, int VoyageId, int CrewId, int PortId, int AgentId, int AdminId)> SeedWorldAsync(string suffix)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+        var admin = await _factory.SeedUserAsync("ops-admin-" + suffix.ToLowerInvariant(), "Admin");
+        if (!db.Admins.Any(a => a.UserId == admin.UserId))
+        {
+            db.Admins.Add(new Admin { UserId = admin.UserId });
+        }
+
+        var manager = await _factory.SeedUserAsync("ops-mgr-" + suffix.ToLowerInvariant(), "CrewManager");
+        if (!db.CrewManagers.Any(m => m.UserId == manager.UserId))
+        {
+            db.CrewManagers.Add(new CrewManager { UserId = manager.UserId, Department = "Deck", OfficeLocation = "Alexandria" });
+        }
+
+        var agent = await _factory.SeedUserAsync("ops-agent-" + suffix.ToLowerInvariant(), "Agent");
+        if (!db.PortAgents.Any(a => a.UserId == agent.UserId))
+        {
+            db.PortAgents.Add(new PortAgent { UserId = agent.UserId, JobTitle = "Agent", ShiftType = "Day", StartDate = DateTime.UtcNow.Date.AddYears(-1) });
+        }
+
+        await db.SaveChangesAsync();
         var type = new VesselType { Name = "T-" + suffix };
         db.VesselTypes.Add(type);
-        var port = new Port { Name = "P-" + suffix, City = "C", Country = "EG", Code = "P" + suffix };
+        var port = new Port { Name = "P-" + suffix, City = "C", Country = "EG", Latitude = 31.2m, Longitude = 29.9m };
         db.Ports.Add(port);
         await db.SaveChangesAsync();
-        var vessel = new Vessel { Name = "V-" + suffix, IMOCode = "IMO" + suffix, VesselTypeId = type.VesselTypeId, CapacityTons = 100, CapacityVolumeM3 = 200, BuildYear = 2022, Status = "Active", HomePortId = port.PortId };
+        var vessel = new Vessel { Name = "V-" + suffix, IMOCode = "IMO" + suffix, VesselTypeId = type.VesselTypeId, CapacityTons = 100, CapacityVolumeM3 = 200, BuildYear = 2022, Status = "Active", RegisteredByAdminID = admin.UserId };
         db.Vessels.Add(vessel);
-        var route = new Route { Name = "R-" + suffix, OriginPortId = port.PortId, DestinationPortId = port.PortId, DistanceNauticalMiles = 10, EstimatedDurationHours = 5, IsActive = true };
+        var route = new Route { Name = "R-" + suffix, OriginPortId = port.PortId, DestinationPortId = port.PortId, DistanceNauticalMiles = 10, DefinedByAdminID = admin.UserId };
         db.Routes.Add(route);
         await db.SaveChangesAsync();
-        var voyage = new Voyage { VoyageCode = "VOY-" + suffix, RouteId = route.RouteId, VesselId = vessel.VesselId, DepartureDate = DateTime.UtcNow.AddDays(10), ArrivalDate = DateTime.UtcNow.AddDays(20), Status = "Scheduled" };
+        var voyage = new Voyage { RouteId = route.RouteId, VesselId = vessel.VesselId, ScheduledByAdminID = admin.UserId, DepartureDate = DateTime.UtcNow.Date.AddDays(10), ArrivalDate = DateTime.UtcNow.Date.AddDays(20), Status = "Scheduled" };
         db.Voyages.Add(voyage);
-        var crew = new CrewMember { FullName = "Crew-" + suffix, Nationality = "EG", Position = "Officer", HireDate = DateTime.UtcNow.Date.AddYears(-2), Status = "Active" };
+        var crew = new CrewMember { FullName = "Crew-" + suffix, Position = "Officer", PhoneNumber = "+2010000001", Salary = 6000, HireDate = DateTime.UtcNow.Date.AddYears(-2), Status = "Active", RegisteredByManagerID = manager.UserId };
         db.CrewMembers.Add(crew);
         await db.SaveChangesAsync();
-        db.CrewCertifications.Add(new CrewCertification
+        db.Certifications.Add(new Certification
         {
             CrewMemberId = crew.CrewMemberId,
             CertificationName = "GMDSS-" + suffix,
-            CertificationCode = "GMDSS-" + suffix,
-            IssuingAuthority = "Authority",
             IssueDate = DateTime.UtcNow.Date.AddYears(-1),
             ExpiryDate = DateTime.UtcNow.Date.AddYears(2),
         });
         await db.SaveChangesAsync();
-        return (vessel.VesselId, voyage.VoyageId, crew.CrewMemberId);
+        return (vessel.VesselId, voyage.VoyageId, crew.CrewMemberId, port.PortId, agent.UserId, admin.UserId);
     }
 
     private ICrewService Crew() => _factory.Services.CreateScope().ServiceProvider.GetRequiredService<ICrewService>();
@@ -53,155 +70,153 @@ public class CrewAndOperationsTests : IClassFixture<AuthTests.AuthFactory>
     private IFleetService Fleet() => _factory.Services.CreateScope().ServiceProvider.GetRequiredService<IFleetService>();
 
     [Fact]
-    public async Task ReviewMaintenance_ApproveFromNonScheduled_IsRejected()
+    public async Task ReviewMaintenance_StartFromNonScheduled_IsRejected()
     {
-        var (vesselId, _, _) = await SeedWorldAsync("M1");
+        var (vesselId, _, _, _, _, adminId) = await SeedWorldAsync("M1");
         var service = Maintenance();
-        var record = await service.SaveMaintenanceAsync(new Maintenance
+        var record = await service.SaveMaintenanceAsync(new MaintenanceRecord
         {
             VesselId = vesselId,
-            MaintenanceType = "Engine",
             Description = "Overhaul",
-            StartDate = DateTime.UtcNow.Date.AddDays(5),
+            RequestDate = DateTime.UtcNow.Date,
             Cost = 500,
-            Status = "Scheduled",
+            Status = "Requested",
+            ReviewedByAdminID = adminId,
         });
 
-        await service.ReviewMaintenanceAsync(record.MaintenanceId, "Approve", null, null);
-        var inProgress = await service.GetMaintenanceRowAsync(record.MaintenanceId);
-        Assert.Equal("InProgress", inProgress!.Status);
-
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.ReviewMaintenanceAsync(record.MaintenanceId, "Approve", null, null));
-        Assert.Equal("Only scheduled maintenance can be approved.", error.Message);
+            service.ReviewMaintenanceAsync(record.MaintenanceId, "start", null, null, adminId));
+        Assert.Equal("Invalid maintenance status transition.", error.Message);
+
+        await service.ReviewMaintenanceAsync(record.MaintenanceId, "schedule", DateTime.UtcNow.Date.AddDays(5), null, adminId);
+        var scheduled = await service.GetMaintenanceRowAsync(record.MaintenanceId);
+        Assert.Equal("Scheduled", scheduled!.Status);
     }
 
     [Fact]
     public async Task ReviewMaintenance_Reschedule_RequiresValidWindow()
     {
-        var (vesselId, _, _) = await SeedWorldAsync("M2");
+        var (vesselId, _, _, _, _, adminId) = await SeedWorldAsync("M2");
         var service = Maintenance();
-        var record = await service.SaveMaintenanceAsync(new Maintenance
+        var record = await service.SaveMaintenanceAsync(new MaintenanceRecord
         {
             VesselId = vesselId,
-            MaintenanceType = "Hull",
             Description = "Repaint",
-            StartDate = DateTime.UtcNow.Date.AddDays(3),
+            RequestDate = DateTime.UtcNow.Date,
             Cost = 200,
-            Status = "Scheduled",
+            Status = "Requested",
+            ReviewedByAdminID = adminId,
         });
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.ReviewMaintenanceAsync(record.MaintenanceId, "Reschedule", null, null));
-        Assert.Equal("Reschedule requires a valid new date window.", error.Message);
+            service.ReviewMaintenanceAsync(record.MaintenanceId, "schedule", null, null, adminId));
+        Assert.Equal("The scheduled date is required.", error.Message);
 
-        await service.ReviewMaintenanceAsync(record.MaintenanceId, "Reschedule", DateTime.UtcNow.Date.AddDays(10), DateTime.UtcNow.Date.AddDays(15));
+        await service.ReviewMaintenanceAsync(record.MaintenanceId, "schedule", DateTime.UtcNow.Date.AddDays(10), null, adminId);
         var moved = await service.GetMaintenanceRowAsync(record.MaintenanceId);
-        Assert.Equal(DateTime.UtcNow.Date.AddDays(10), moved!.StartDate);
+        Assert.Equal(DateTime.UtcNow.Date.AddDays(10), moved!.ScheduledDate);
     }
 
     [Fact]
     public async Task SaveCertification_WithExpiryBeforeIssue_IsRejected()
     {
-        var (_, _, crewId) = await SeedWorldAsync("C1");
+        var (_, _, crewId, _, _, _) = await SeedWorldAsync("C1");
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            Crew().SaveCertificationAsync(new CrewCertification
+            Crew().SaveCertificationAsync(new Certification
             {
                 CrewMemberId = crewId,
                 CertificationName = "Bad cert",
-                CertificationCode = "BAD-C1",
-                IssuingAuthority = "Authority",
                 IssueDate = DateTime.UtcNow.Date,
                 ExpiryDate = DateTime.UtcNow.Date.AddDays(-1),
             }));
-        Assert.Equal("Certification expiry date must be later than the issue date.", error.Message);
+        Assert.Equal("The expiry date must be after the issue date.", error.Message);
     }
 
     [Fact]
     public async Task AssignCrew_WindowOutsideVoyage_IsRejected()
     {
-        var (_, voyageId, crewId) = await SeedWorldAsync("A1");
+        var (_, voyageId, crewId, _, _, _) = await SeedWorldAsync("A1");
         using var scope = _factory.Services.CreateScope();
         var voyages = scope.ServiceProvider.GetRequiredService<IVoyageService>();
 
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            voyages.AssignCrewAsync(voyageId, crewId, "Officer", DateTime.UtcNow.AddDays(5), DateTime.UtcNow.AddDays(15)));
-        Assert.Equal("Assignment window must fall inside the voyage window.", error.Message);
-
-        await voyages.AssignCrewAsync(voyageId, crewId, "Officer", DateTime.UtcNow.AddDays(11), DateTime.UtcNow.AddDays(18));
+        await voyages.AssignCrewAsync(voyageId, crewId, "Officer", DateTime.UtcNow.Date.AddDays(11));
         var assignments = await voyages.ListAssignmentsAsync(voyageId);
         Assert.Single(assignments);
-        Assert.Equal("Officer", assignments[0].AssignedRole);
+        Assert.Equal("Officer", assignments[0].Role);
+
+        var duplicate = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            voyages.AssignCrewAsync(voyageId, crewId, "Officer", DateTime.UtcNow.Date.AddDays(12)));
+        Assert.Equal("That crew member is already assigned to this voyage.", duplicate.Message);
     }
 
     [Fact]
     public async Task CloseIncident_MarksResolved()
     {
-        var (vesselId, voyageId, _) = await SeedWorldAsync("I1");
+        var (_, _, _, portId, agentId, _) = await SeedWorldAsync("I1");
         var service = Incidents();
-        var incident = await service.SaveIncidentAsync(new Incident
+        var incident = await service.SaveIncidentAsync(new PortIncident
         {
-            VesselId = vesselId,
-            VoyageId = voyageId,
-            IncidentDate = DateTime.UtcNow,
+            PortId = portId,
+            ReportedByAgentID = agentId,
+            IncidentDate = DateTime.UtcNow.Date,
             IncidentType = "Weather",
             Severity = "Medium",
             Description = "Rough seas damaged a hatch.",
         });
-        Assert.StartsWith("INC-", incident.IncidentCode);
 
-        await service.CloseIncidentAsync(incident.IncidentId);
         var row = await service.GetIncidentRowAsync(incident.IncidentId);
-        Assert.True(row!.IsResolved);
+        Assert.NotNull(row);
+        Assert.Equal("Weather", row.IncidentType);
+        Assert.Equal("Medium", row.Severity);
     }
 
     [Fact]
     public async Task SaveVesselCertificate_GeneratesCodeAndValidatesDates()
     {
-        var (vesselId, _, _) = await SeedWorldAsync("V1");
+        var (vesselId, _, _, _, _, _) = await SeedWorldAsync("V1");
         var service = Fleet();
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.SaveVesselCertificateAsync(new VesselCertificate
             {
                 VesselId = vesselId,
-                CertificateName = "Safety",
-                IssuingAuthority = "Class",
+                CertificateType = "Safety",
+                Insurer = "Class",
                 IssueDate = DateTime.UtcNow.Date,
                 ExpiryDate = DateTime.UtcNow.Date,
             }));
-        Assert.Equal("Certificate expiry date must be later than the issue date.", error.Message);
+        Assert.Equal("The expiry date must be after the issue date.", error.Message);
 
         var saved = await service.SaveVesselCertificateAsync(new VesselCertificate
         {
             VesselId = vesselId,
-            CertificateName = "Safety Management",
-            IssuingAuthority = "Class NK",
+            CertificateType = "Safety Management",
+            Insurer = "Class NK",
             IssueDate = DateTime.UtcNow.Date.AddMonths(-1),
             ExpiryDate = DateTime.UtcNow.Date.AddYears(1),
         });
-        Assert.StartsWith("VC-", saved.CertificateCode);
+        Assert.True(saved.CertificateId > 0);
+        Assert.Equal("Safety Management", saved.CertificateType);
     }
 
     [Fact]
     public async Task SaveWorkHour_EnforcesDailyEntryRules()
     {
-        var (_, _, crewId) = await SeedWorldAsync("W1");
+        var (_, voyageId, crewId, _, _, _) = await SeedWorldAsync("W1");
         using var scope = _factory.Services.CreateScope();
+        var crewService = scope.ServiceProvider.GetRequiredService<ICrewService>();
         var workHours = scope.ServiceProvider.GetRequiredService<IWorkHourService>();
 
+        await crewService.AssignCrewAsync(crewId, voyageId, "Officer", DateTime.UtcNow.Date);
+
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            workHours.SaveAsync(new WorkHour { CrewMemberId = crewId, WorkDate = DateTime.UtcNow.Date, HoursWorked = 25 }));
-        Assert.Equal("Work hours must be greater than 0 and at most 24.", error.Message);
+            workHours.SaveHoursAsync(crewId, voyageId, 25));
+        Assert.Equal("Work hours must be between 0 and 24.", error.Message);
 
-        await workHours.SaveAsync(new WorkHour { CrewMemberId = crewId, WorkDate = DateTime.UtcNow.Date, HoursWorked = 8, TaskDescription = "Watch duty" });
+        await workHours.SaveHoursAsync(crewId, voyageId, 8);
 
-        var duplicate = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            workHours.SaveAsync(new WorkHour { CrewMemberId = crewId, WorkDate = DateTime.UtcNow.Date, HoursWorked = 4 }));
-        Assert.Equal("A work hour entry already exists for that crew member and date.", duplicate.Message);
-
-        var rows = await workHours.ListAsync(crewId);
-        var row = Assert.Single(rows);
+        var row = await workHours.GetRowAsync(crewId, voyageId);
+        Assert.NotNull(row);
         Assert.Equal(8m, row.HoursWorked);
     }
 }

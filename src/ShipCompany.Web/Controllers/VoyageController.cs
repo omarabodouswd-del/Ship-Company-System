@@ -19,8 +19,9 @@ public class VoyageController : Controller
     private readonly IFleetService _fleet;
     private readonly IRepository<CrewMember> _crew;
     private readonly ShipCompany.Application.Services.ICrewService _crewService;
+    private readonly IRepository<User> _users;
 
-    public VoyageController(IBookingService bookings, IVoyageService voyages, IRouteService routes, IFleetService fleet, IRepository<CrewMember> crew, ShipCompany.Application.Services.ICrewService crewService)
+    public VoyageController(IBookingService bookings, IVoyageService voyages, IRouteService routes, IFleetService fleet, IRepository<CrewMember> crew, ShipCompany.Application.Services.ICrewService crewService, IRepository<User> users)
     {
         _bookings = bookings;
         _voyages = voyages;
@@ -28,6 +29,7 @@ public class VoyageController : Controller
         _fleet = fleet;
         _crew = crew;
         _crewService = crewService;
+        _users = users;
     }
 
     [HttpGet]
@@ -51,7 +53,6 @@ public class VoyageController : Controller
         var model = new VoyageFormViewModel
         {
             VoyageId = voyage?.VoyageId ?? 0,
-            VoyageCode = voyage?.VoyageCode ?? string.Empty,
             RouteId = voyage?.RouteId ?? 0,
             VesselId = voyage?.VesselId ?? 0,
             DepartureDate = voyage?.DepartureDate ?? DateTime.UtcNow.AddDays(1),
@@ -72,11 +73,11 @@ public class VoyageController : Controller
             {
                 if (model.VoyageId == 0)
                 {
-                    await _voyages.ScheduleAsync(model.VoyageCode, model.RouteId, model.VesselId, model.DepartureDate, model.ArrivalDate);
+                    await _voyages.ScheduleAsync(model.RouteId, model.VesselId, await CurrentUserIdAsync(), model.DepartureDate, model.ArrivalDate);
                 }
                 else
                 {
-                    await _voyages.UpdateScheduleAsync(model.VoyageId, model.VoyageCode, model.RouteId, model.VesselId, model.DepartureDate, model.ArrivalDate);
+                    await _voyages.UpdateScheduleAsync(model.VoyageId, model.RouteId, model.VesselId, model.DepartureDate, model.ArrivalDate);
                 }
 
                 TempData["StatusMessage"] = "Voyage saved.";
@@ -110,7 +111,7 @@ public class VoyageController : Controller
         var row = scheduleRows.First(r => r.VoyageId == id);
         var legal = LegalTransitions(voyage.Status);
         var crew = await _crew.ListAsync();
-        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Voyages", "/Voyage"), new(voyage.VoyageCode, null) };
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Voyages", "/Voyage"), new("Voyage #" + voyage.VoyageId, null) };
         return View(new VoyageDetailsViewModel
         {
             Voyage = row,
@@ -136,24 +137,19 @@ public class VoyageController : Controller
             TempData["StatusMessage"] = ex.Message;
             TempData["StatusTone"] = "danger";
         }
-        catch (System.Data.Common.DbException)
-        {
-            TempData["StatusMessage"] = "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage();
-            TempData["StatusTone"] = "danger";
-        }
 
         return RedirectToAction(nameof(Details), new { id = voyageId });
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.Admin + "," + Roles.PortAgent)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ApproveDeparture(int voyageId)
     {
         try
         {
-            await _voyages.ApproveDepartureAsync(voyageId);
-            TempData["StatusMessage"] = "Departure approved. The voyage is now in transit.";
+            await _voyages.ApproveDepartureAsync(voyageId, await CurrentUserIdAsync());
+            TempData["StatusMessage"] = "Departure approved.";
             TempData["StatusTone"] = "success";
         }
         catch (InvalidOperationException ex)
@@ -161,11 +157,6 @@ public class VoyageController : Controller
             TempData["StatusMessage"] = ex.Message;
             TempData["StatusTone"] = "danger";
         }
-        catch (System.Data.Common.DbException)
-        {
-            TempData["StatusMessage"] = "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage();
-            TempData["StatusTone"] = "danger";
-        }
 
         return RedirectToAction(nameof(Details), new { id = voyageId });
     }
@@ -173,11 +164,11 @@ public class VoyageController : Controller
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Release(int id, int assignmentId)
+    public async Task<IActionResult> Release(int id, int crewMemberId)
     {
         try
         {
-            await _crewService.ReleaseAssignmentAsync(assignmentId);
+            await _voyages.RemoveAssignmentAsync(id, crewMemberId);
             TempData["StatusMessage"] = "Crew assignment released.";
             TempData["StatusTone"] = "success";
         }
@@ -197,18 +188,13 @@ public class VoyageController : Controller
     {
         try
         {
-            await _voyages.AssignCrewAsync(model.VoyageId, model.CrewMemberId, model.AssignedRole, model.AssignmentStart, model.AssignmentEnd);
+            await _voyages.AssignCrewAsync(model.VoyageId, model.CrewMemberId, model.AssignedRole, model.AssignedOn);
             TempData["StatusMessage"] = "Crew member assigned.";
             TempData["StatusTone"] = "success";
         }
         catch (InvalidOperationException ex)
         {
             TempData["StatusMessage"] = ex.Message;
-            TempData["StatusTone"] = "danger";
-        }
-        catch (System.Data.Common.DbException)
-        {
-            TempData["StatusMessage"] = "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage();
             TempData["StatusTone"] = "danger";
         }
 
@@ -218,21 +204,9 @@ public class VoyageController : Controller
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RemoveAssignment(int voyageAssignmentId, int voyageId)
+    public async Task<IActionResult> RemoveAssignment(int voyageId, int crewMemberId)
     {
-        try
-        {
-            await _voyages.RemoveAssignmentAsync(voyageAssignmentId);
-            TempData["StatusMessage"] = "Assignment removed.";
-            TempData["StatusTone"] = "success";
-        }
-        catch (InvalidOperationException ex)
-        {
-            TempData["StatusMessage"] = ex.Message;
-            TempData["StatusTone"] = "danger";
-        }
-
-        return RedirectToAction(nameof(Details), new { id = voyageId });
+        return await Release(voyageId, crewMemberId);
     }
 
     private async Task<VoyageFormViewModel> PopulateAsync(VoyageFormViewModel model)
@@ -242,12 +216,11 @@ public class VoyageController : Controller
         return new VoyageFormViewModel
         {
             VoyageId = model.VoyageId,
-            VoyageCode = model.VoyageCode,
             RouteId = model.RouteId,
             VesselId = model.VesselId,
             DepartureDate = model.DepartureDate,
             ArrivalDate = model.ArrivalDate,
-            Routes = routes.Where(r => r.IsActive).Select(r => new SelectListItem($"{r.Name} ({r.OriginPort} to {r.DestinationPort})", r.RouteId.ToString(), r.RouteId == model.RouteId)).ToList(),
+            Routes = routes.Select(r => new SelectListItem($"{r.Name} ({r.OriginPort} to {r.DestinationPort})", r.RouteId.ToString(), r.RouteId == model.RouteId)).ToList(),
             Vessels = vessels.Select(v => new SelectListItem($"{v.Name} ({v.IMOCode})", v.VesselId.ToString(), v.VesselId == model.VesselId)).ToList()
         };
     }
@@ -256,11 +229,17 @@ public class VoyageController : Controller
     {
         return status switch
         {
-            "Scheduled" => new[] { "Loading", "InTransit", "Delayed", "Cancelled" },
-            "Loading" => new[] { "InTransit", "Delayed", "Cancelled" },
-            "InTransit" => new[] { "Completed", "Delayed" },
-            "Delayed" => new[] { "InTransit", "Completed", "Cancelled" },
+            "Scheduled" => new[] { "In Transit", "Cancelled", "Delayed" },
+            "Delayed" => new[] { "In Transit", "Cancelled", "Completed" },
+            "In Transit" => new[] { "Completed", "Cancelled", "Delayed" },
             _ => Array.Empty<string>()
         };
+    }
+
+    private async Task<int> CurrentUserIdAsync()
+    {
+        var userName = User.Identity?.Name ?? string.Empty;
+        var matches = await _users.ListAsync(u => u.UserName == userName);
+        return matches.SingleOrDefault()?.UserId ?? 0;
     }
 }

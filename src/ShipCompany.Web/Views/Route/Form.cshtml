@@ -1,11 +1,11 @@
-@model RouteFormViewModel
+@model ShipCompany.Web.ViewModels.RouteFormViewModel
 @{
-    ViewData["Title"] = Model.RouteId == 0 ? "Add route" : "Edit route";
+    ViewData["Title"] = "Routes";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
     Title = Model.RouteId == 0 ? "Add route" : "Edit route",
-    Subtitle = "Trade lane registry",
+    Subtitle = "Route definition",
     Actions = new List<ActionButtonViewModel>
     {
         new() { Text = "Back to routes", Url = "/Route", Variant = "secondary" }
@@ -24,14 +24,14 @@
             <div class="mb-3">
                 <label asp-for="OriginPortId" class="form-label"></label>
                 <select asp-for="OriginPortId" asp-items="Model.Ports" class="form-control">
-                    <option value="">Select the origin...</option>
+                    <option value="">Select the origin port...</option>
                 </select>
                 <span asp-validation-for="OriginPortId" class="form-error"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="DestinationPortId" class="form-label"></label>
                 <select asp-for="DestinationPortId" asp-items="Model.Ports" class="form-control">
-                    <option value="">Select the destination...</option>
+                    <option value="">Select the destination port...</option>
                 </select>
                 <span asp-validation-for="DestinationPortId" class="form-error"></span>
             </div>
@@ -40,20 +40,29 @@
                 <input asp-for="DistanceNauticalMiles" class="form-control" />
                 <span asp-validation-for="DistanceNauticalMiles" class="form-error"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="EstimatedDurationHours" class="form-label"></label>
-                <input asp-for="EstimatedDurationHours" class="form-control" />
-                <span asp-validation-for="EstimatedDurationHours" class="form-error"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="IsActive" class="form-label"></label>
-                <input asp-for="IsActive" class="form-control" />
-                <span asp-validation-for="IsActive" class="form-error"></span>
-            </div>
             <button type="submit" class="btn btn-primary w-100">Save route</button>
         </form>
     </div>
 </div>
+@if (Model.RouteId != 0)
+{
+    <div class="card mt-4">
+        <div class="card-header">Port stops</div>
+        <div class="card-body">
+            <form asp-controller="Route" asp-action="AddStop" asp-route-routeId="@Model.RouteId" method="post" class="inline-form-dates">
+                <div class="form-field">
+                    <label class="form-label" for="portId">Port</label>
+                    <select class="form-control" id="portId" name="portId" asp-items="Model.Ports"></select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="stopOrder">Stop order</label>
+                    <input class="form-control" id="stopOrder" name="stopOrder" />
+                </div>
+                <button type="submit" class="btn btn-primary">Add stop</button>
+            </form>
+        </div>
+    </div>
+}
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

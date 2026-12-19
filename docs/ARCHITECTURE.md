@@ -53,8 +53,12 @@ ShipCompany.Infrastructure owns all technology concerns:
 
 The database/ folder holds the numbered SQL Server script set, executed in order against the target database:
 
-1. database/01_schema.sql — schema objects: super–sub structure and constraints (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK).
-2. database/02_seed.sql — reference and bootstrap data.
+1. database/ShipCompany_Complete_SSMS.sql — the canonical setup script for the
+   ShipCompanyDB database (23 tables, 6 views, 4 triggers, full seed data). The
+   application runs this script automatically the first time it finds no
+   ShipCompanyDB; an existing database is never overwritten.
+   (database/01_schema.sql … 06_*.sql are the legacy scripts and are unused.)
+2. The same script carries the seed data, so there is no separate seed step.
 3. database/03_queries.sql — queries for reports and complex operations.
 4. database/04_views.sql — views for read models and reporting.
 5. database/05_procedures.sql — stored procedures for complex operations.

@@ -22,18 +22,12 @@ public class BookingCreateViewModel
     public int VoyageId { get; init; }
 
     [Required]
-    [Range(typeof(decimal), "0.01", "999999999.99")]
-    [Display(Name = "Total weight (tons)")]
-    public decimal TotalWeightTons { get; init; }
+    [Display(Name = "Booking date")]
+    public DateTime BookingDate { get; init; } = DateTime.UtcNow.Date;
 
     [Required]
-    [Range(typeof(decimal), "0.01", "999999999.99")]
-    [Display(Name = "Total volume (m3)")]
-    public decimal TotalVolumeM3 { get; init; }
-
-    [StringLength(500)]
-    [Display(Name = "Notes")]
-    public string? Notes { get; init; }
+    [Display(Name = "Cutoff date")]
+    public DateTime CutoffDate { get; init; } = DateTime.UtcNow.Date.AddDays(7);
 
     [Display(Name = "Customer")]
     public int? CustomerId { get; init; }

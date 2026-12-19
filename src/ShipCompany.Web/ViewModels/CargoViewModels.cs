@@ -14,34 +14,49 @@ public class ShipmentFormViewModel
     public int ShipmentId { get; init; }
 
     [Required]
-    [StringLength(30)]
-    [Display(Name = "Shipment code")]
-    public string ShipmentCode { get; init; } = string.Empty;
-
-    [Required]
     [Display(Name = "Booking")]
     public int BookingId { get; init; }
 
-    [StringLength(300)]
-    [Display(Name = "Description")]
-    public string? Description { get; init; }
+    [Required]
+    [Display(Name = "Handled by agent")]
+    public int HandledByAgentID { get; init; }
+
+    [Required]
+    [StringLength(80)]
+    [Display(Name = "Cargo type")]
+    public string CargoType { get; init; } = string.Empty;
 
     [Required]
     [Range(typeof(decimal), "0.01", "999999999.99")]
     [Display(Name = "Weight (tons)")]
-    public decimal WeightTons { get; init; }
+    public decimal Weight { get; init; }
 
     [Required]
     [Range(typeof(decimal), "0.01", "999999999.99")]
     [Display(Name = "Volume (m3)")]
-    public decimal VolumeM3 { get; init; }
+    public decimal Volume { get; init; }
+
+    [Required]
+    [Range(1, 500)]
+    [Display(Name = "Container count")]
+    public int ContainerCount { get; init; } = 1;
 
     [Required]
     [Display(Name = "Status")]
-    public string Status { get; init; } = "Pending";
+    public string Status { get; init; } = "Received";
+
+    [Required]
+    [Display(Name = "Customs status")]
+    public string CustomsStatus { get; init; } = "Pending";
+
+    [StringLength(80)]
+    [Display(Name = "Customs document")]
+    public string? CustomsDocument { get; init; }
 
     public List<SelectListItem> Bookings { get; init; } = new();
+    public List<SelectListItem> Agents { get; init; } = new();
     public List<SelectListItem> Statuses { get; init; } = new();
+    public List<SelectListItem> CustomsStatuses { get; init; } = new();
 }
 
 public class ShipmentDetailsViewModel
@@ -60,26 +75,30 @@ public class ContainerFormViewModel
     public int ContainerId { get; init; }
 
     [Required]
-    [StringLength(20)]
-    [Display(Name = "Container code")]
-    public string ContainerCode { get; init; } = string.Empty;
+    [StringLength(30)]
+    [Display(Name = "Container number")]
+    public string ContainerNumber { get; init; } = string.Empty;
+
+    [Required]
+    [Display(Name = "Size")]
+    public string Size { get; init; } = "20ft";
 
     [Required]
     [Display(Name = "Container type")]
-    public string ContainerType { get; init; } = "20ft Standard";
-
-    [Required]
-    [Range(typeof(decimal), "0.01", "99999999.99")]
-    [Display(Name = "Max weight (tons)")]
-    public decimal MaxWeightTons { get; init; }
+    public string ContainerType { get; init; } = "Dry";
 
     [Required]
     [Display(Name = "Status")]
-    public string Status { get; init; } = "Empty";
+    public string Status { get; init; } = "At Yard";
 
-    [Display(Name = "Current shipment")]
-    public int? CurrentShipmentId { get; init; }
+    [StringLength(40)]
+    [Display(Name = "Yard location")]
+    public string? YardLocation { get; init; }
 
+    [Display(Name = "Shipment")]
+    public int? ShipmentId { get; init; }
+
+    public List<SelectListItem> Sizes { get; init; } = new();
     public List<SelectListItem> Types { get; init; } = new();
     public List<SelectListItem> Statuses { get; init; } = new();
     public List<SelectListItem> Shipments { get; init; } = new();
@@ -105,22 +124,16 @@ public class InvoiceFormViewModel
     public DateTime DueDate { get; init; } = DateTime.UtcNow.Date.AddDays(14);
 
     [Required]
-    [Range(typeof(decimal), "0.01", "999999999999.99")]
-    [Display(Name = "Total amount")]
-    public decimal TotalAmount { get; init; }
-
-    [Required]
-    [Display(Name = "Currency")]
-    public string Currency { get; init; } = "USD";
+    [Range(typeof(decimal), "0", "999999999999.99")]
+    [Display(Name = "Amount")]
+    public decimal Amount { get; init; }
 
     public List<SelectListItem> Bookings { get; init; } = new();
-    public List<SelectListItem> Currencies { get; init; } = new();
 }
 
 public class InvoiceDetailsViewModel
 {
     public InvoiceListRow Row { get; init; } = null!;
-    public IReadOnlyList<PaymentListRow> Payments { get; init; } = Array.Empty<PaymentListRow>();
 }
 
 public class PaymentFormViewModel
@@ -139,11 +152,7 @@ public class PaymentFormViewModel
 
     [Required]
     [Display(Name = "Method")]
-    public string Method { get; init; } = "BankTransfer";
-
-    [StringLength(60)]
-    [Display(Name = "Reference")]
-    public string? Reference { get; init; }
+    public string Method { get; init; } = "Bank Transfer";
 
     public List<SelectListItem> Methods { get; init; } = new();
 }
@@ -160,24 +169,32 @@ public class ClaimFormViewModel
     public int ShipmentId { get; init; }
 
     [Required]
+    [Display(Name = "Customer")]
+    public int CustomerId { get; init; }
+
+    [Required]
+    [StringLength(50)]
+    [Display(Name = "Claim type")]
+    public string ClaimType { get; init; } = string.Empty;
+
+    [Required]
     [Display(Name = "Claim date")]
     public DateTime ClaimDate { get; init; } = DateTime.UtcNow.Date;
 
-    [Required]
-    [Range(typeof(decimal), "0.01", "999999999999.99")]
-    [Display(Name = "Claim amount")]
-    public decimal ClaimAmount { get; init; }
-
-    [Required]
     [StringLength(500)]
     [Display(Name = "Description")]
-    public string Description { get; init; } = string.Empty;
+    public string? Description { get; init; }
 
     public List<SelectListItem> Shipments { get; init; } = new();
+    public List<SelectListItem> Customers { get; init; } = new();
 }
 
 public class ClaimDetailsViewModel
 {
     public ClaimListRow Row { get; init; } = null!;
     public IReadOnlyList<string> LegalDecisions { get; init; } = Array.Empty<string>();
+
+    [StringLength(500)]
+    [Display(Name = "Resolution note")]
+    public string? Resolution { get; init; }
 }

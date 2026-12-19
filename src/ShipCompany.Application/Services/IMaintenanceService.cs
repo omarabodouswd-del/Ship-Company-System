@@ -7,6 +7,6 @@ public interface IMaintenanceService
 {
     Task<List<MaintenanceListRow>> ListMaintenanceAsync(int? vesselId, CancellationToken cancellationToken = default);
     Task<MaintenanceListRow?> GetMaintenanceRowAsync(int maintenanceId, CancellationToken cancellationToken = default);
-    Task<Maintenance> SaveMaintenanceAsync(Maintenance maintenance, CancellationToken cancellationToken = default);
-    Task ReviewMaintenanceAsync(int maintenanceId, string decision, DateTime? newStartDate, DateTime? newEndDate, CancellationToken cancellationToken = default);
+    Task<MaintenanceRecord> SaveMaintenanceAsync(MaintenanceRecord maintenance, CancellationToken cancellationToken = default);
+    Task ReviewMaintenanceAsync(int maintenanceId, string decision, DateTime? newScheduledDate, DateTime? newCompletionDate, int reviewedByAdminId, CancellationToken cancellationToken = default);
 }

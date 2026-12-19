@@ -10,7 +10,7 @@ public class PortFormViewModel
     public int PortId { get; init; }
 
     [Required]
-    [StringLength(100)]
+    [StringLength(120)]
     [Display(Name = "Port name")]
     public string Name { get; init; } = string.Empty;
 
@@ -25,11 +25,16 @@ public class PortFormViewModel
     public string Country { get; init; } = string.Empty;
 
     [Required]
-    [StringLength(10)]
-    [Display(Name = "Code")]
-    public string Code { get; init; } = string.Empty;
+    [Range(typeof(decimal), "-90", "90")]
+    [Display(Name = "Latitude")]
+    public decimal Latitude { get; init; }
 
-    public Port ToEntity() => new() { PortId = PortId, Name = Name, City = City, Country = Country, Code = Code };
+    [Required]
+    [Range(typeof(decimal), "-180", "180")]
+    [Display(Name = "Longitude")]
+    public decimal Longitude { get; init; }
+
+    public Port ToEntity() => new() { PortId = PortId, Name = Name, City = City, Country = Country, Latitude = Latitude, Longitude = Longitude };
 }
 
 public class VesselTypeFormViewModel
@@ -37,11 +42,15 @@ public class VesselTypeFormViewModel
     public int VesselTypeId { get; init; }
 
     [Required]
-    [StringLength(60)]
+    [StringLength(80)]
     [Display(Name = "Type name")]
     public string Name { get; init; } = string.Empty;
 
-    public VesselType ToEntity() => new() { VesselTypeId = VesselTypeId, Name = Name };
+    [StringLength(300)]
+    [Display(Name = "Description")]
+    public string? Description { get; init; }
+
+    public VesselType ToEntity() => new() { VesselTypeId = VesselTypeId, Name = Name, Description = Description };
 }
 
 public class VesselFormViewModel
@@ -49,13 +58,13 @@ public class VesselFormViewModel
     public int VesselId { get; init; }
 
     [Required]
-    [StringLength(100)]
+    [StringLength(120)]
     [Display(Name = "Vessel name")]
     public string Name { get; init; } = string.Empty;
 
     [Required]
     [StringLength(20)]
-    [Display(Name = "IMO code")]
+    [Display(Name = "IMO number")]
     public string IMOCode { get; init; } = string.Empty;
 
     [Required]
@@ -73,20 +82,17 @@ public class VesselFormViewModel
     public decimal CapacityVolumeM3 { get; init; }
 
     [Required]
-    [Range(1990, 2026)]
-    [Display(Name = "Build year")]
+    [Range(1970, 2030)]
+    [Display(Name = "Year built")]
     public int BuildYear { get; init; }
 
     [Required]
     [Display(Name = "Status")]
     public string Status { get; init; } = "Active";
 
-    [Required]
-    [Display(Name = "Home port")]
-    public int HomePortId { get; init; }
+    public int RegisteredByAdminID { get; init; }
 
     public List<SelectListItem> VesselTypes { get; init; } = new();
-    public List<SelectListItem> Ports { get; init; } = new();
     public List<SelectListItem> Statuses { get; init; } = new();
 
     public Vessel ToEntity() => new()
@@ -99,7 +105,7 @@ public class VesselFormViewModel
         CapacityVolumeM3 = CapacityVolumeM3,
         BuildYear = BuildYear,
         Status = Status,
-        HomePortId = HomePortId
+        RegisteredByAdminID = RegisteredByAdminID
     };
 }
 
@@ -108,7 +114,7 @@ public class RouteFormViewModel
     public int RouteId { get; init; }
 
     [Required]
-    [StringLength(120)]
+    [StringLength(200)]
     [Display(Name = "Route name")]
     public string Name { get; init; } = string.Empty;
 
@@ -125,13 +131,7 @@ public class RouteFormViewModel
     [Display(Name = "Distance (nautical miles)")]
     public decimal DistanceNauticalMiles { get; init; }
 
-    [Required]
-    [Range(1, 100000)]
-    [Display(Name = "Estimated duration (hours)")]
-    public int EstimatedDurationHours { get; init; }
-
-    [Display(Name = "Active")]
-    public bool IsActive { get; init; } = true;
+    public int DefinedByAdminID { get; init; }
 
     public List<SelectListItem> Ports { get; init; } = new();
 
@@ -142,8 +142,7 @@ public class RouteFormViewModel
         OriginPortId = OriginPortId,
         DestinationPortId = DestinationPortId,
         DistanceNauticalMiles = DistanceNauticalMiles,
-        EstimatedDurationHours = EstimatedDurationHours,
-        IsActive = IsActive
+        DefinedByAdminID = DefinedByAdminID
     };
 }
 
@@ -172,11 +171,6 @@ public class RouteStopFormViewModel
 public class VoyageFormViewModel
 {
     public int VoyageId { get; init; }
-
-    [Required]
-    [StringLength(30)]
-    [Display(Name = "Voyage code")]
-    public string VoyageCode { get; init; } = string.Empty;
 
     [Required]
     [Display(Name = "Route")]
@@ -221,10 +215,40 @@ public class AssignCrewFormViewModel
     public string AssignedRole { get; init; } = string.Empty;
 
     [Required]
-    [Display(Name = "From")]
-    public DateTime AssignmentStart { get; init; } = DateTime.UtcNow.Date;
+    [Display(Name = "Assigned on")]
+    public DateTime AssignedOn { get; init; } = DateTime.UtcNow.Date;
+}
+
+public class VesselCertificateFormViewModel
+{
+    public int CertificateId { get; init; }
 
     [Required]
-    [Display(Name = "To")]
-    public DateTime AssignmentEnd { get; init; } = DateTime.UtcNow.Date.AddDays(7);
+    [Display(Name = "Vessel")]
+    public int VesselId { get; init; }
+
+    public string VesselName { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(80)]
+    [Display(Name = "Certificate type")]
+    public string CertificateType { get; init; } = string.Empty;
+
+    [StringLength(120)]
+    [Display(Name = "Insurer")]
+    public string? Insurer { get; init; }
+
+    [Required]
+    [Display(Name = "Issue date")]
+    public DateTime IssueDate { get; init; } = DateTime.UtcNow.Date;
+
+    [Required]
+    [Display(Name = "Expiry date")]
+    public DateTime ExpiryDate { get; init; } = DateTime.UtcNow.Date.AddYears(1);
+}
+
+public class VesselCertificateIndexViewModel
+{
+    public int? VesselId { get; init; }
+    public IReadOnlyList<VesselCertificateRow> Rows { get; init; } = Array.Empty<VesselCertificateRow>();
 }

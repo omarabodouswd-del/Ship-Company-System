@@ -1,60 +1,42 @@
 @model ClaimDetailsViewModel
-@functions {
-    private static string PillFor(string status) => status switch
-    {
-        "Submitted" => "status-pill-info",
-        "UnderReview" => "status-pill-warning",
-        "Approved" => "status-pill-success",
-        "Rejected" => "status-pill-danger",
-        "Settled" => "status-pill-neutral",
-        _ => "status-pill-neutral"
-    };
-}
 @{
-    ViewData["Title"] = Model.Row.ClaimCode;
+    ViewData["Title"] = "Claim";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
-    Title = Model.Row.ClaimCode,
-    Subtitle = "Shipment " + Model.Row.ShipmentCode,
+    Title = "Claim #" + Model.Row.ClaimId,
+    Subtitle = Model.Row.ClaimType + " · shipment #" + Model.Row.ShipmentId,
     Actions = new List<ActionButtonViewModel>
     {
         new() { Text = "Back to claims", Url = "/Claim", Variant = "secondary" }
     }
 })" />
-@if (TempData["StatusMessage"] is string statusMessage)
-{
-    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Claim", Message = statusMessage })" />
-}
 <div class="card mt-4">
+    <div class="card-header">Claim details</div>
     <div class="card-body">
-        <div class="table-toolbar">
-            <div class="table-toolbar-title">Claim summary</div>
-            <span class="status-pill @PillFor(Model.Row.Status)">@Model.Row.Status</span>
-        </div>
-        <div class="data-table-wrapper">
-            <table class="data-table" data-table-paginate="10">
-                <tbody>
-                    <tr><th scope="row">Shipment</th><td class="mono">@Model.Row.ShipmentCode</td></tr>
-                    <tr><th scope="row">Filed</th><td>@Model.Row.ClaimDate.ToString("yyyy-MM-dd")</td></tr>
-                    <tr><th scope="row">Claim amount</th><td>@Model.Row.ClaimAmount.ToString("N2")</td></tr>
-                    <tr><th scope="row">Description</th><td>@Model.Row.Description</td></tr>
-                    <tr><th scope="row">Resolved</th><td>@(Model.Row.ResolutionDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
-                </tbody>
-            </table>
-        </div>
+        <dl class="form-grid">
+            <div class="form-field"><dt class="form-label">Customer</dt><dd>@Model.Row.CustomerName</dd></div>
+            <div class="form-field"><dt class="form-label">Shipment</dt><dd class="mono">#@Model.Row.ShipmentId</dd></div>
+            <div class="form-field"><dt class="form-label">Claim date</dt><dd class="mono">@Model.Row.ClaimDate.ToString("yyyy-MM-dd")</dd></div>
+            <div class="form-field"><dt class="form-label">Status</dt><dd><span class="status-pill">@Model.Row.Status</span></dd></div>
+            <div class="form-field form-field-wide"><dt class="form-label">Description</dt><dd>@(Model.Row.Description ?? "—")</dd></div>
+            <div class="form-field form-field-wide"><dt class="form-label">Resolution</dt><dd>@(Model.Row.Resolution ?? "—")</dd></div>
+        </dl>
         @if (Model.LegalDecisions.Count > 0)
         {
-            <div class="d-flex gap-2 flex-wrap mt-4">
-                @foreach (var decision in Model.LegalDecisions)
-                {
-                    <form asp-controller="Claim" asp-action="Decide" method="post">
-                        <input type="hidden" name="cargoClaimId" value="@Model.Row.CargoClaimId" />
-                        <input type="hidden" name="decision" value="@decision" />
-                        <button type="submit" class="btn btn-secondary">@decision</button>
-                    </form>
-                }
-            </div>
+            <form asp-controller="Claim" asp-action="Decide" method="post" class="mt-4">
+                <input type="hidden" name="cargoClaimId" value="@Model.Row.ClaimId" />
+                <div class="mb-3">
+                    <label class="form-label" for="resolution">Resolution note</label>
+                    <textarea class="form-control" id="resolution" name="resolution" rows="2"></textarea>
+                </div>
+                <div class="row-actions">
+                    @foreach (var decision in Model.LegalDecisions)
+                    {
+                        <button type="submit" name="decision" value="@decision" class="btn @(decision == "reject" ? "btn-danger" : "btn-primary")">@decision</button>
+                    }
+                </div>
+            </form>
         }
     </div>
 </div>
