@@ -155,12 +155,13 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
 
         await PostLoginAsync(client, "agent01x", TestPassword);
         var asAgent = await client.GetStringAsync("/");
-        Assert.DoesNotContain("Administration", asAgent);
-        Assert.Contains("Fleet Operations", asAgent);
+        Assert.Contains("Overview", asAgent);
+        Assert.DoesNotContain("soon-tag", asAgent);
 
         await PostLoginAsync(client, "admin01x", TestPassword);
         var asAdmin = await client.GetStringAsync("/");
-        Assert.Contains("Administration", asAdmin);
+        Assert.Contains("Overview", asAdmin);
+        Assert.DoesNotContain("soon-tag", asAdmin);
     }
 
     [Fact]
@@ -211,6 +212,33 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
 
         var home = await client.GetStringAsync("/");
         Assert.Contains("Current password is incorrect.", home);
+    }
+
+    [Fact]
+    public async Task ChangePassword_RejectsReuseOfCurrentPassword()
+    {
+        await _factory.SeedUserAsync("sailor06", Roles.Customer);
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await PostLoginAsync(client, "sailor06", TestPassword);
+
+        var token = await FetchTokenAsync(client, "/Account/Login");
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["CurrentPassword"] = TestPassword,
+            ["NewPassword"] = TestPassword,
+            ["ConfirmPassword"] = TestPassword,
+            ["__RequestVerificationToken"] = token
+        });
+        var change = await client.PostAsync("/Account/ChangePassword", form);
+        Assert.Equal(HttpStatusCode.Redirect, change.StatusCode);
+
+        var home = await client.GetStringAsync("/");
+        Assert.Contains("The new password must be different from the current one.", home);
+        Assert.Contains("alert-danger", home);
+
+        var client2 = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var stillWorks = await PostLoginAsync(client2, "sailor06", TestPassword);
+        Assert.Equal(HttpStatusCode.Redirect, stillWorks.StatusCode);
     }
 
     [Fact]

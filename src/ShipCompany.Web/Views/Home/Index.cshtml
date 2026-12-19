@@ -3,7 +3,7 @@
 }
 @if (TempData["StatusMessage"] is string statusMessage)
 {
-    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = "info", Title = "Account", Message = statusMessage })" />
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Account", Message = statusMessage })" />
 }
 <div class="hero-panel">
     <div class="hero-head">

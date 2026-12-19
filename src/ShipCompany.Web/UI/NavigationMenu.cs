@@ -98,6 +98,11 @@ public static class NavigationMenu
 
             foreach (var item in group.Items)
             {
+                if (!item.Enabled)
+                {
+                    continue;
+                }
+
                 if (item.Roles.Length > 0 && !item.Roles.Any(role => user.IsInRole(role)))
                 {
                     continue;
