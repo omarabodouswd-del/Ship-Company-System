@@ -163,6 +163,16 @@ public class VoyageService : IVoyageService
             throw new InvalidOperationException("This crew member is already assigned to this voyage.");
         }
 
+        var voyageWindow = await _db.Voyages.AsNoTracking()
+            .Where(v => v.VoyageId == voyageId)
+            .Select(v => new { v.DepartureDate, v.ArrivalDate })
+            .FirstAsync(cancellationToken);
+
+        if (assignmentStart < voyageWindow.DepartureDate.Date || assignmentEnd > voyageWindow.ArrivalDate.Date)
+        {
+            throw new InvalidOperationException("Assignment window must fall inside the voyage window.");
+        }
+
         var overlapping = await (
             from a in _db.VoyageAssignments.AsNoTracking()
             join v in _db.Voyages.AsNoTracking() on a.VoyageId equals v.VoyageId

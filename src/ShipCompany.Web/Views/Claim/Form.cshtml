@@ -1,0 +1,47 @@
+@model ClaimFormViewModel
+@{
+    ViewData["Title"] = "Submit a claim";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Submit a claim",
+    Subtitle = "File a cargo claim against a shipment",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to claims", Url = "/Claim", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="Claim" asp-action="Form" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="ShipmentId" class="form-label"></label>
+                <select asp-for="ShipmentId" asp-items="Model.Shipments" class="form-control">
+                    <option value="">Select a shipment...</option>
+                </select>
+                <span asp-validation-for="ShipmentId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ClaimDate" class="form-label"></label>
+                <input asp-for="ClaimDate" class="form-control" />
+                <span asp-validation-for="ClaimDate" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ClaimAmount" class="form-label"></label>
+                <input asp-for="ClaimAmount" class="form-control" />
+                <span asp-validation-for="ClaimAmount" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="form-error"></span>
+            </div>
+            <div class="text-muted-app small mb-3">The claim date cannot be in the future. A claim code is generated automatically.</div>
+            <button type="submit" class="btn btn-primary w-100">Submit claim</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

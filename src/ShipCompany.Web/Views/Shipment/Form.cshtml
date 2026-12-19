@@ -1,0 +1,58 @@
+@model ShipmentFormViewModel
+@{
+    ViewData["Title"] = Model.ShipmentId == 0 ? "Register shipment" : "Edit shipment";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.ShipmentId == 0 ? "Register shipment" : "Edit shipment",
+    Subtitle = "Cargo travels under a booking on its voyage",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to shipments", Url = "/Shipment", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="Shipment" asp-action="Form" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            <input type="hidden" asp-for="ShipmentId" />
+            <div class="mb-3">
+                <label asp-for="ShipmentCode" class="form-label"></label>
+                <input asp-for="ShipmentCode" class="form-control" />
+                <span asp-validation-for="ShipmentCode" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="BookingId" class="form-label"></label>
+                <select asp-for="BookingId" asp-items="Model.Bookings" class="form-control">
+                    <option value="">Select a booking...</option>
+                </select>
+                <span asp-validation-for="BookingId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="WeightTons" class="form-label"></label>
+                <input asp-for="WeightTons" class="form-control" />
+                <span asp-validation-for="WeightTons" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="VolumeM3" class="form-label"></label>
+                <input asp-for="VolumeM3" class="form-control" />
+                <span asp-validation-for="VolumeM3" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Model.Statuses" class="form-control"></select>
+                <span asp-validation-for="Status" class="form-error"></span>
+            </div>
+            <div class="text-muted-app small mb-3">The voyage comes from the booking. Total cargo on a voyage must stay below the vessel capacity.</div>
+            <button type="submit" class="btn btn-primary w-100">Save shipment</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,62 @@
+@model ShipmentDetailsViewModel
+@functions {
+    private static string PillFor(string status) => status switch
+    {
+        "Pending" => "status-pill-warning",
+        "InTransit" => "status-pill-success",
+        "Delivered" => "status-pill-neutral",
+        "Delayed" => "status-pill-warning",
+        "Lost" => "status-pill-danger",
+        "Cancelled" => "status-pill-danger",
+        _ => "status-pill-neutral"
+    };
+}
+@{
+    ViewData["Title"] = Model.Row.ShipmentCode;
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.Row.ShipmentCode,
+    Subtitle = "Booking " + Model.Row.BookingCode + " · voyage " + Model.Row.VoyageCode,
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to shipments", Url = "/Shipment", Variant = "secondary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Shipment", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Shipment summary</div>
+            <span class="status-pill @PillFor(Model.Row.Status)">@Model.Row.Status</span>
+        </div>
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <tbody>
+                    <tr><th scope="row">Customer</th><td>@Model.Row.CustomerName</td></tr>
+                    <tr><th scope="row">Booking</th><td class="mono">@Model.Row.BookingCode</td></tr>
+                    <tr><th scope="row">Voyage</th><td class="mono">@Model.Row.VoyageCode</td></tr>
+                    <tr><th scope="row">Weight</th><td>@Model.Row.WeightTons.ToString("0.##") tons</td></tr>
+                    <tr><th scope="row">Volume</th><td>@Model.Row.VolumeM3.ToString("0.##") m3</td></tr>
+                    <tr><th scope="row">Description</th><td>@(string.IsNullOrWhiteSpace(Model.Row.Description) ? "—" : Model.Row.Description)</td></tr>
+                </tbody>
+            </table>
+        </div>
+        @if (Model.LegalTransitions.Count > 0)
+        {
+            <div class="d-flex gap-2 flex-wrap mt-4">
+                @foreach (var next in Model.LegalTransitions)
+                {
+                    <form asp-controller="Shipment" asp-action="Transition" method="post">
+                        <input type="hidden" name="shipmentId" value="@Model.Row.ShipmentId" />
+                        <input type="hidden" name="toStatus" value="@next" />
+                        <button type="submit" class="btn btn-secondary">Move to @next</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</div>

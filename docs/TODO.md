@@ -30,11 +30,11 @@ Stack truth: ASP.NET Core 8 MVC + Razor + EF Core + SQL Server (no separate fron
 
 ## Phase 3 — Cargo and billing
 
-- [ ] Shipments management (create/edit/status transitions, vessel capacity via `trg_Shipment_VesselCapacity`)
-- [ ] Containers management (assign to shipment, status transitions)
-- [ ] Invoices: create per booking (`sp_CreateInvoice` rules), list, cancel
-- [ ] Payments: record payment (`sp_RecordPayment` rules: limit to invoice, invoice status sync via triggers)
-- [ ] Cargo claims: submit/review/approve/reject/settle with resolution-date rules
+- [x] Shipments management (create/edit/status transitions, vessel capacity via `trg_Shipment_VesselCapacity`)
+- [x] Containers management (assign to shipment, status transitions)
+- [x] Invoices: create per booking (`sp_CreateInvoice` rules), list, cancel
+- [x] Payments: record payment (`sp_RecordPayment` rules: limit to invoice, invoice status sync via triggers)
+- [x] Cargo claims: submit/review/approve/reject/settle with resolution-date rules
 
 ## Phase 4 — Crew and technical
 

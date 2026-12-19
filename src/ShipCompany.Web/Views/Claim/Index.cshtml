@@ -1,0 +1,70 @@
+@model ClaimIndexViewModel
+@functions {
+    private static string PillFor(string status) => status switch
+    {
+        "Submitted" => "status-pill-info",
+        "UnderReview" => "status-pill-warning",
+        "Approved" => "status-pill-success",
+        "Rejected" => "status-pill-danger",
+        "Settled" => "status-pill-neutral",
+        _ => "status-pill-neutral"
+    };
+}
+@{
+    ViewData["Title"] = "Cargo claims";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Cargo claims",
+    Subtitle = "Claims filed against shipments",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Submit a claim", Url = "/Claim/Form", Variant = "primary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Claims", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No claims yet", Message = "Claims submitted against shipments appear here.", Action = new ActionButtonViewModel { Text = "Submit a claim", Url = "/Claim/Form", Variant = "primary" } })" />
+        }
+        else
+        {
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">Claims · @Model.Rows.Count</div>
+                <input type="search" class="form-control table-filter-input" data-table-filter="claims-table" placeholder="Filter claims" aria-label="Filter claim rows" />
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table" id="claims-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Claim</th>
+                            <th scope="col">Shipment</th>
+                            <th scope="col">Filed</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Resolved</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var claim in Model.Rows)
+                        {
+                            <tr>
+                                <td><a class="mono" href="/Claim/Details/@claim.CargoClaimId">@claim.ClaimCode</a></td>
+                                <td class="mono">@claim.ShipmentCode</td>
+                                <td>@claim.ClaimDate.ToString("yyyy-MM-dd")</td>
+                                <td>@claim.ClaimAmount.ToString("N2")</td>
+                                <td><span class="status-pill @PillFor(claim.Status)">@claim.Status</span></td>
+                                <td>@(claim.ResolutionDate?.ToString("yyyy-MM-dd") ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

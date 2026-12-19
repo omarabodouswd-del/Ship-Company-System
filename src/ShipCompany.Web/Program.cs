@@ -58,6 +58,8 @@ builder.Services.AddScoped<ShipCompany.Application.Services.IBookingService, Shi
 builder.Services.AddScoped<ShipCompany.Application.Services.IFleetService, ShipCompany.Infrastructure.Services.FleetService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IRouteService, ShipCompany.Infrastructure.Services.RouteService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IVoyageService, ShipCompany.Infrastructure.Services.VoyageService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.ICargoService, ShipCompany.Infrastructure.Services.CargoService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IBillingService, ShipCompany.Infrastructure.Services.BillingService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

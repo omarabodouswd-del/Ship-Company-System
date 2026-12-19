@@ -50,9 +50,9 @@ public static class NavigationMenu
                 {
                     new { Text = "Book a voyage", Url = "/Booking/Create", Enabled = true, Roles = new[] { Roles.Admin, Roles.Customer } },
                     new { Text = "Bookings", Url = "/Booking", Enabled = true, Roles = new[] { Roles.Admin, Roles.Customer } },
-                    new { Text = "Shipments", Url = "/Shipment", Enabled = false, Roles = new[] { Roles.Admin, Roles.Customer, Roles.PortAgent } },
-                    new { Text = "Containers", Url = "/Container", Enabled = false, Roles = new[] { Roles.Admin, Roles.PortAgent } },
-                    new { Text = "Cargo Claims", Url = "/CargoClaim", Enabled = false, Roles = new[] { Roles.Admin, Roles.Customer, Roles.PortAgent } }
+                    new { Text = "Shipments", Url = "/Shipment", Enabled = true, Roles = new[] { Roles.Admin } },
+                    new { Text = "Containers", Url = "/Container", Enabled = true, Roles = new[] { Roles.Admin } },
+                    new { Text = "Cargo Claims", Url = "/Claim", Enabled = true, Roles = new[] { Roles.Admin, Roles.Customer } }
                 }
             },
             new
@@ -60,8 +60,7 @@ public static class NavigationMenu
                 Title = "Billing and Payments",
                 Items = new[]
                 {
-                    new { Text = "Invoices", Url = "/Invoice", Enabled = false, Roles = new[] { Roles.Admin, Roles.Customer } },
-                    new { Text = "Payments", Url = "/Payment", Enabled = false, Roles = new[] { Roles.Admin, Roles.Customer } }
+                    new { Text = "Invoices", Url = "/Invoice", Enabled = true, Roles = new[] { Roles.Admin, Roles.Customer } }
                 }
             },
             new
