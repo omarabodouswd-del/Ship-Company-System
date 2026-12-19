@@ -70,3 +70,46 @@ public sealed class IncidentSummaryRow
     public int IncidentCount { get; set; }
     public int ResolvedCount { get; set; }
 }
+
+public sealed class VoyageProfitabilityRow
+{
+    public string VoyageCode { get; set; } = string.Empty;
+    public string VesselName { get; set; } = string.Empty;
+    public string RouteName { get; set; } = string.Empty;
+    public DateTime DepartureDate { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public decimal Revenue { get; set; }
+    public decimal AllocatedMaintenanceCost { get; set; }
+    public decimal Profit { get; set; }
+    public decimal? MarginPercent { get; set; }
+}
+
+public sealed class ClaimSummaryRow
+{
+    public string Status { get; set; } = string.Empty;
+    public int ClaimCount { get; set; }
+    public decimal TotalClaimAmount { get; set; }
+    public int ResolvedCount { get; set; }
+}
+
+public sealed class CrewAvailabilityRow
+{
+    public string FullName { get; set; } = string.Empty;
+    public string Position { get; set; } = string.Empty;
+    public string Nationality { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public int AssignmentCountInPeriod { get; set; }
+    public bool IsAvailableInPeriod { get; set; }
+}
+
+public sealed class ExpiringCertificateRow
+{
+    public string OwnerKind { get; set; } = string.Empty;
+    public string OwnerName { get; set; } = string.Empty;
+    public string CertificateName { get; set; } = string.Empty;
+    public string CertificateCode { get; set; } = string.Empty;
+    public string IssuingAuthority { get; set; } = string.Empty;
+    public DateTime IssueDate { get; set; }
+    public DateTime ExpiryDate { get; set; }
+    public int DaysToExpiry { get; set; }
+}

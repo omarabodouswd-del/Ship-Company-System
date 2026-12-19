@@ -95,4 +95,72 @@
             </div>
         }
     </section>
+
+    <section class="card">
+        <div class="card-header">Voyage profitability</div>
+        <div class="card-body">
+            <p class="text-muted-app">Revenue from non-cancelled invoices minus maintenance cost allocated evenly across the vessel's active voyages. Most profitable first.</p>
+            <div class="data-table-wrapper">
+                <table class="data-table" data-table-paginate="10">
+                    <thead>
+                        <tr>
+                            <th scope="col">Voyage</th>
+                            <th scope="col">Vessel</th>
+                            <th scope="col">Route</th>
+                            <th scope="col">Departure</th>
+                            <th scope="col">Revenue</th>
+                            <th scope="col">Allocated cost</th>
+                            <th scope="col">Profit</th>
+                            <th scope="col">Margin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Profitability)
+                        {
+                            <tr>
+                                <td class="mono">@row.VoyageCode</td>
+                                <td>@row.VesselName</td>
+                                <td>@row.RouteName</td>
+                                <td>@row.DepartureDate.ToString("yyyy-MM-dd")</td>
+                                <td class="mono">@row.Revenue.ToString("N2")</td>
+                                <td class="mono">@row.AllocatedMaintenanceCost.ToString("N2")</td>
+                                <td class="mono">@row.Profit.ToString("N2")</td>
+                                <td>@(row.MarginPercent?.ToString("0.00") + "%" ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">Claim summary</div>
+        <div class="card-body">
+            <p class="text-muted-app">Cargo claims grouped by decision status.</p>
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Status</th>
+                            <th scope="col">Claims</th>
+                            <th scope="col">Total claim amount</th>
+                            <th scope="col">Resolved</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.ClaimSummary)
+                        {
+                            <tr>
+                                <td><span class="status-pill @(row.Status == "Settled" ? "status-pill-success" : row.Status == "Rejected" ? "status-pill-danger" : "status-pill-info")">@row.Status</span></td>
+                                <td>@row.ClaimCount</td>
+                                <td class="mono">@row.TotalClaimAmount.ToString("N2")</td>
+                                <td>@row.ResolvedCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </div>

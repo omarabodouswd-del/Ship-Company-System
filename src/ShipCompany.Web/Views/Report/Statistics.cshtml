@@ -138,4 +138,70 @@
             </div>
         }
     </section>
+
+    <section class="card">
+        <div class="card-header">Crew availability</div>
+        <div class="card-body">
+            <p class="text-muted-app">Crew members with no assignment overlapping the next three months are listed first.</p>
+            <div class="data-table-wrapper">
+                <table class="data-table" data-table-paginate="10">
+                    <thead>
+                        <tr>
+                            <th scope="col">Crew member</th>
+                            <th scope="col">Position</th>
+                            <th scope="col">Nationality</th>
+                            <th scope="col">Assignments in period</th>
+                            <th scope="col">Availability</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.CrewAvailability)
+                        {
+                            <tr>
+                                <td>@row.FullName</td>
+                                <td>@row.Position</td>
+                                <td>@row.Nationality</td>
+                                <td>@row.AssignmentCountInPeriod</td>
+                                <td><span class="status-pill @(row.IsAvailableInPeriod ? "status-pill-success" : "status-pill-info")">@(row.IsAvailableInPeriod ? "Available" : "Assigned")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">Expiring certificates</div>
+        <div class="card-body">
+            <p class="text-muted-app">Crew and vessel certificates expiring within @Model.WithinDays days (already-expired ones are included and sorted first).</p>
+            <div class="data-table-wrapper">
+                <table class="data-table" data-table-paginate="10">
+                    <thead>
+                        <tr>
+                            <th scope="col">Owner</th>
+                            <th scope="col">Certificate</th>
+                            <th scope="col">Code</th>
+                            <th scope="col">Authority</th>
+                            <th scope="col">Expires</th>
+                            <th scope="col">Days to expiry</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.ExpiringCertificates)
+                        {
+                            <tr>
+                                <td>@row.OwnerKind · @row.OwnerName</td>
+                                <td>@row.CertificateName</td>
+                                <td class="mono">@row.CertificateCode</td>
+                                <td>@row.IssuingAuthority</td>
+                                <td>@row.ExpiryDate.ToString("yyyy-MM-dd")</td>
+                                <td><span class="status-pill @(row.DaysToExpiry < 0 ? "status-pill-danger" : row.DaysToExpiry <= 30 ? "status-pill-warning" : "status-pill-success")">@row.DaysToExpiry</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </div>

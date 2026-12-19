@@ -47,9 +47,13 @@ public sealed class UserResetPasswordViewModel
 public sealed class ReportStatisticsViewModel
 {
     public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+    public int WithinDays { get; set; } = 30;
     public IReadOnlyList<VoyageUtilizationRow> Utilization { get; set; } = Array.Empty<VoyageUtilizationRow>();
     public IReadOnlyList<IncidentSummaryRow> Incidents { get; set; } = Array.Empty<IncidentSummaryRow>();
     public IReadOnlyList<MaintenanceCostRow> MaintenanceCosts { get; set; } = Array.Empty<MaintenanceCostRow>();
+    public IReadOnlyList<CrewAvailabilityRow> CrewAvailability { get; set; } = Array.Empty<CrewAvailabilityRow>();
+    public IReadOnlyList<ExpiringCertificateRow> ExpiringCertificates { get; set; } = Array.Empty<ExpiringCertificateRow>();
 }
 
 public sealed class ReportManagerialViewModel
@@ -59,4 +63,6 @@ public sealed class ReportManagerialViewModel
     public DateTime? AsOfDate { get; set; }
     public IReadOnlyList<RevenueByRouteRow> RevenueByRoute { get; set; } = Array.Empty<RevenueByRouteRow>();
     public IReadOnlyList<OverdueInvoiceRow> OverdueInvoices { get; set; } = Array.Empty<OverdueInvoiceRow>();
+    public IReadOnlyList<VoyageProfitabilityRow> Profitability { get; set; } = Array.Empty<VoyageProfitabilityRow>();
+    public IReadOnlyList<ClaimSummaryRow> ClaimSummary { get; set; } = Array.Empty<ClaimSummaryRow>();
 }

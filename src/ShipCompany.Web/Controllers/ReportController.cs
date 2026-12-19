@@ -16,14 +16,20 @@ public sealed class ReportController : Controller
         _reports = reports;
     }
 
-    public async Task<IActionResult> Statistics(DateTime? fromDate)
+    public async Task<IActionResult> Statistics(DateTime? fromDate, DateTime? toDate, int withinDays = 30)
     {
         return View(new ReportStatisticsViewModel
         {
             FromDate = fromDate,
+            ToDate = toDate,
+            WithinDays = withinDays,
             Utilization = await _reports.VoyageUtilizationAsync(fromDate),
             Incidents = await _reports.IncidentSummaryAsync(fromDate),
             MaintenanceCosts = await _reports.MaintenanceCostsAsync(),
+            CrewAvailability = await _reports.CrewAvailabilityAsync(
+                (fromDate ?? DateTime.UtcNow.Date).Date,
+                (toDate ?? DateTime.UtcNow.Date.AddMonths(3)).Date),
+            ExpiringCertificates = await _reports.ExpiringCertificatesAsync(withinDays),
         });
     }
 
@@ -37,6 +43,8 @@ public sealed class ReportController : Controller
             AsOfDate = asOfDate,
             RevenueByRoute = await _reports.RevenueByRouteAsync(fromDate, toDate),
             OverdueInvoices = await _reports.OverdueInvoicesAsync(asOfDate),
+            Profitability = await _reports.VoyageProfitabilityAsync(fromDate, toDate),
+            ClaimSummary = await _reports.ClaimSummaryAsync(),
         });
     }
 }
