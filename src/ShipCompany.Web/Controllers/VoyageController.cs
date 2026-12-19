@@ -31,9 +31,9 @@ public class VoyageController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? origin, string? destination, DateTime? departure)
     {
-        var rows = await _bookings.ListVoyagesAsync();
+        var rows = await _bookings.SearchVoyagesAsync(origin, destination, departure);
         ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Voyages", null) };
         return View(new VoyageIndexViewModel { Rows = rows });
     }

@@ -79,7 +79,6 @@ public static class NavigationMenu
                 Title = "Reports",
                 Items = new[]
                 {
-                    new { Text = "Result Page Demo", Url = "/Result", Enabled = true, Roles = Array.Empty<string>() },
                     new { Text = "Statistical Reports", Url = "/Report/Statistics", Enabled = true, Roles = new[] { Roles.Admin, Roles.CrewManager, Roles.PortAgent, Roles.Customer } },
                     new { Text = "Managerial Reports", Url = "/Report/Managerial", Enabled = true, Roles = new[] { Roles.Admin } }
                 }
