@@ -329,4 +329,106 @@ public class AuthTests : IClassFixture<AuthTests.AuthFactory>
             Assert.Equal(3, agent.PortId);
         }
     }
+
+    [Fact]
+    public void SignUp_AdminAccessCode_MatchesConfiguredValue()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var configuration = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();
+
+        Assert.Equal("202510845", configuration["Signup:AdminAccessCode"]);
+    }
+
+    [Fact]
+    public async Task SignUp_Page_ShowsCustomerAndAdminOptions()
+    {
+        var client = _factory.CreateClient();
+
+        var html = await client.GetStringAsync("/Account/SignUp");
+
+        Assert.Contains("Customer account", html);
+        Assert.Contains("Admin account", html);
+        Assert.Contains("AdminAccessCode", html);
+        Assert.Contains("__RequestVerificationToken", html);
+    }
+
+    [Fact]
+    public async Task SignUp_Customer_CreatesAccountAndCanSignIn()
+    {
+        _factory.ResetDatabase();
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var response = await PostSignUpAsync(client, "client02", "client02@example.com", "ClientPass!2026", "customer", null);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+            Assert.Contains(db.Users, u => u.UserName == "client02");
+            Assert.Contains(db.Customers, c => c.UserId == db.Users.Single(u => u.UserName == "client02").UserId);
+        }
+
+        var login = await PostLoginAsync(client, "client02", "ClientPass!2026");
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+    }
+
+    [Fact]
+    public async Task SignUp_Admin_WithWrongAccessCode_IsRejected()
+    {
+        _factory.ResetDatabase();
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var response = await PostSignUpAsync(client, "adminx01", "adminx01@example.com", "AdminPass!2026", "admin", "000000000");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("access code", html, StringComparison.OrdinalIgnoreCase);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+            Assert.DoesNotContain(db.Users, u => u.UserName == "adminx01");
+        }
+    }
+
+    [Fact]
+    public async Task SignUp_Admin_WithCorrectAccessCode_CreatesAdminAndCanSignIn()
+    {
+        _factory.ResetDatabase();
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var response = await PostSignUpAsync(client, "adminx02", "adminx02@example.com", "AdminPass!2026", "admin", "202510845");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+            var user = db.Users.Single(u => u.UserName == "adminx02");
+            Assert.Contains(db.Admins, a => a.UserId == user.UserId);
+        }
+
+        var login = await PostLoginAsync(client, "adminx02", "AdminPass!2026");
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+    }
+
+    private static async Task<HttpResponseMessage> PostSignUpAsync(HttpClient client, string userName, string email, string password, string accountType, string? adminCode)
+    {
+        var page = await client.GetStringAsync("/Account/SignUp");
+        var match = Regex.Match(page, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"");
+        Assert.True(match.Success);
+        var fields = new Dictionary<string, string>
+        {
+            ["UserName"] = userName,
+            ["Email"] = email,
+            ["Password"] = password,
+            ["ConfirmPassword"] = password,
+            ["AccountType"] = accountType,
+            ["__RequestVerificationToken"] = match.Groups[1].Value
+        };
+        if (adminCode is not null)
+        {
+            fields["AdminAccessCode"] = adminCode;
+        }
+
+        return await client.PostAsync("/Account/SignUp", new FormUrlEncodedContent(fields));
+    }
 }

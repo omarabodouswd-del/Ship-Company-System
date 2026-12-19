@@ -22,6 +22,15 @@ Extract the zip and double-click `run.bat` — it configures the connection, off
 | `database` | Numbered SQL Server scripts: schema, seed, queries, views, procedures, triggers, indexes |
 | `docs` | Governance: project rules, architecture, schema status, lecture notes, submission cover |
 
+## Create an account
+
+The sign-in page offers **Create an account** with two options:
+
+- **Customer account** — user name, email, and a password of at least 10 characters.
+- **Admin account** — the same fields plus the **admin access code**. Admin sign-up is only accepted with the code configured in `appsettings.json` under `Signup:AdminAccessCode` (override with the `Signup__AdminAccessCode` environment variable).
+
+New accounts are stored immediately in SQL Server (`[dbo].[User]` plus the matching `[dbo].[Admin]` or `[dbo].[Customer]` row) and signed in automatically.
+
 ## Prerequisites
 
 - .NET 8 SDK (pinned by `global.json`; any 8.0 feature band works)

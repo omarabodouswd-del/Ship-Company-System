@@ -46,6 +46,12 @@ public class AuthenticationService : IAuthenticationService
         await CreateAccountCoreAsync(userName, email, password, Roles.Customer, cancellationToken);
     }
 
+    public async Task SignUpAdminAsync(string userName, string email, string password, CancellationToken cancellationToken = default)
+    {
+        EnsurePasswordPolicy(password);
+        await CreateAccountCoreAsync(userName, email, password, Roles.Admin, cancellationToken);
+    }
+
     public async Task SignInAsync(string userName, string password, CancellationToken cancellationToken = default)
     {
         var matches = await _users.ListAsync(u => u.UserName == userName, cancellationToken);
