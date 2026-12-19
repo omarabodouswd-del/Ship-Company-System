@@ -167,7 +167,7 @@ public static class DatabaseBootstrapper
         if (!Directory.Exists(scriptsPath))
         {
             State = DatabaseState.SchemaIncomplete;
-            LastError = "database scripts folder was not found next to the application";
+            LastError = "database scripts folder was not found next to the application (checked " + contentRootPath + " and " + AppContext.BaseDirectory + ")";
             logger.LogWarning("Database schema is missing and no database scripts folder was found next to the application.");
             return;
         }
@@ -189,7 +189,7 @@ public static class DatabaseBootstrapper
             catch (Exception ex)
             {
                 State = DatabaseState.SchemaIncomplete;
-                LastError = Path.GetFileName(script) + " failed: " + FirstLine(ex.Message);
+                LastError = script + " failed: " + FirstLine(ex.Message);
                 logger.LogError(ex, "Database script {Script} failed.", Path.GetFileName(script));
                 return;
             }
