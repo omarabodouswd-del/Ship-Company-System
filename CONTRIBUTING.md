@@ -19,7 +19,7 @@ The project is maintained by a four-person team. Update the roster in [docs/SUBM
 
 | Area | Owner |
 | --- | --- |
-| Backend / application layer | Omar Abdou & Cyrillus Alexander |
+| Backend / application layer | Omar Abdou & Cyrillus Alexander & Youssef Haitham & Mohammed Khaled |
 | Database / SQL Server | Omar Abdou & All team(Youssef Haitham & Mohammed Khaled & Cyrillus Alexander) |
 | Frontend / Razor views | Omar Abdou-Arena ai |
 | QA / tests / documentation | Omar Abdou |
