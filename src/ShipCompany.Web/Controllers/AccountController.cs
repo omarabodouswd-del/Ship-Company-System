@@ -57,7 +57,7 @@ public class AccountController : Controller
         }
         catch (System.Data.Common.DbException)
         {
-            ModelState.AddModelError(string.Empty, "Sign-in is temporarily unavailable.");
+            ModelState.AddModelError(string.Empty, "Sign-in is unavailable because the SQL database cannot be reached. Start SQL Server and run database\\run_all.sql, then try again.");
             return View(model);
         }
 
@@ -129,7 +129,7 @@ public class AccountController : Controller
         }
         catch (System.Data.Common.DbException)
         {
-            ModelState.AddModelError(string.Empty, "Account creation is temporarily unavailable.");
+            ModelState.AddModelError(string.Empty, "Account creation is unavailable because the SQL database cannot be reached. Start SQL Server and run database\\run_all.sql, then try again.");
             return View(model);
         }
 
@@ -188,7 +188,7 @@ public class AccountController : Controller
             }
             catch (System.Data.Common.DbException)
             {
-                TempData["StatusMessage"] = "Password change is temporarily unavailable.";
+                TempData["StatusMessage"] = "Password change is unavailable because the SQL database cannot be reached. Start SQL Server and run database\\run_all.sql, then try again.";
             }
 
             return RedirectToAction("Index", "Home");

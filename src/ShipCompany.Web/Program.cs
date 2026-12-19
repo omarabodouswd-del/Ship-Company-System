@@ -60,6 +60,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
+ShipCompany.Web.Infrastructure.DatabaseBootstrapper.ResolveAndProvision(app.Configuration, app.Environment, app.Logger);
+
 using (var scope = app.Services.CreateScope())
 {
     try
