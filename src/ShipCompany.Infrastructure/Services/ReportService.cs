@@ -45,44 +45,63 @@ public sealed class ReportService : IReportService
 
     public async Task<List<RevenueByRouteRow>> RevenueByRouteAsync(DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default)
     {
-        var voyages = _db.Voyages.AsNoTracking()
-            .Where(v => (fromDate == null || v.DepartureDate >= fromDate) && (toDate == null || v.DepartureDate <= toDate));
-        return await voyages
-            .Join(_db.Routes, v => v.RouteId, r => r.RouteId, (v, r) => new { v, r })
-            .GroupBy(x => x.r.Name)
-            .Select(g => new RevenueByRouteRow(
-                g.Key,
-                g.Select(x => x.v.VoyageId).Distinct().Count(),
-                _db.Bookings.Count(b => g.Select(x => x.v.VoyageId).Contains(b.VoyageId)),
-                _db.Invoices
-                    .Where(i => _db.Bookings.Any(b => b.BookingId == i.BookingId && g.Select(x => x.v.VoyageId).Contains(b.VoyageId)))
-                    .Sum(i => (decimal?)i.Amount) ?? 0,
-                _db.Invoices
-                    .Where(i => i.PaymentStatus == "Paid" && _db.Bookings.Any(b => b.BookingId == i.BookingId && g.Select(x => x.v.VoyageId).Contains(b.VoyageId)))
-                    .Sum(i => (decimal?)i.Amount) ?? 0))
-            .OrderBy(x => x.RouteName)
+        var voyageRoutes = await _db.Voyages.AsNoTracking()
+            .Where(v => (fromDate == null || v.DepartureDate >= fromDate) && (toDate == null || v.DepartureDate <= toDate))
+            .Join(_db.Routes.AsNoTracking(), v => v.RouteId, r => r.RouteId, (v, r) => new { v.VoyageId, RouteName = r.Name })
             .ToListAsync(cancellationToken);
+        var routeByVoyage = voyageRoutes.ToDictionary(x => x.VoyageId, x => x.RouteName);
+        var voyageIds = routeByVoyage.Keys.ToList();
+        var bookingRows = await _db.Bookings.AsNoTracking()
+            .Where(b => voyageIds.Contains(b.VoyageId))
+            .Select(b => new { b.BookingId, b.VoyageId })
+            .ToListAsync(cancellationToken);
+        var routeByBooking = bookingRows.ToDictionary(b => b.BookingId, b => routeByVoyage[b.VoyageId]);
+        var bookingIds = routeByBooking.Keys.ToList();
+        var invoiceRows = await _db.Invoices.AsNoTracking()
+            .Where(i => bookingIds.Contains(i.BookingId))
+            .Select(i => new { i.BookingId, i.Amount, i.PaymentStatus })
+            .ToListAsync(cancellationToken);
+
+        return routeByVoyage.Values.Distinct()
+            .Select(routeName => new RevenueByRouteRow(
+                routeName,
+                voyageRoutes.Count(x => x.RouteName == routeName),
+                bookingRows.Count(b => routeByVoyage[b.VoyageId] == routeName),
+                invoiceRows.Where(i => routeByBooking[i.BookingId] == routeName).Sum(i => (decimal?)i.Amount) ?? 0,
+                invoiceRows.Where(i => i.PaymentStatus == "Paid" && routeByBooking[i.BookingId] == routeName).Sum(i => (decimal?)i.Amount) ?? 0))
+            .OrderBy(x => x.RouteName)
+            .ToList();
     }
 
     public async Task<List<OverdueInvoiceRow>> OverdueInvoicesAsync(DateTime? asOfDate, CancellationToken cancellationToken = default)
     {
         var asOf = (asOfDate ?? DateTime.UtcNow).Date;
-        return await _db.Invoices.AsNoTracking()
+        var raw = await _db.Invoices.AsNoTracking()
             .Where(i => i.PaymentStatus != "Paid" && i.DueDate < asOf)
             .Join(_db.Bookings, i => i.BookingId, b => b.BookingId, (i, b) => new { i, b })
             .Join(_db.Customers, x => x.b.CustomerId, c => c.UserId, (x, c) => new { x.i, x.b, c })
             .Join(_db.Users, x => x.c.UserId, u => u.UserId, (x, u) => new { x.i, x.b, u })
             .OrderBy(x => x.i.DueDate)
-            .Select(x => new OverdueInvoiceRow(
+            .Select(x => new
+            {
                 x.i.InvoiceId,
                 x.i.BookingId,
-                x.u.FullName,
+                CustomerName = x.u.FullName,
                 x.i.Amount,
                 x.i.IssueDate,
                 x.i.DueDate,
-                x.i.PaymentStatus,
-                EF.Functions.DateDiffDay(x.i.DueDate, asOf)))
+                x.i.PaymentStatus
+            })
             .ToListAsync(cancellationToken);
+        return raw.Select(x => new OverdueInvoiceRow(
+            x.InvoiceId,
+            x.BookingId,
+            x.CustomerName,
+            x.Amount,
+            x.IssueDate,
+            x.DueDate,
+            x.PaymentStatus,
+            (asOf - x.DueDate).Days)).ToList();
     }
 
     public async Task<List<MaintenanceCostRow>> MaintenanceCostsAsync(CancellationToken cancellationToken = default)
@@ -151,11 +170,14 @@ public sealed class ReportService : IReportService
 
     public async Task<List<ClaimSummaryRow>> ClaimSummaryAsync(CancellationToken cancellationToken = default)
     {
-        return await _db.CargoClaims.AsNoTracking()
+        var claimCounts = await _db.CargoClaims.AsNoTracking()
             .GroupBy(c => c.Status)
-            .Select(g => new ClaimSummaryRow(g.Key, g.Count()))
-            .OrderBy(x => x.Status)
+            .Select(g => new { g.Key, Count = g.Count() })
             .ToListAsync(cancellationToken);
+        return claimCounts
+            .Select(g => new ClaimSummaryRow(g.Key, g.Count))
+            .OrderBy(e => e.Status)
+            .ToList();
     }
 
     public async Task<List<CrewAvailabilityRow>> CrewAvailabilityAsync(DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
@@ -178,27 +200,39 @@ public sealed class ReportService : IReportService
         var today = DateTime.UtcNow.Date;
         var cutoff = today.AddDays(withinDays);
 
-        var vesselCerts = await _db.VesselCertificates.AsNoTracking()
+        var vesselRaw = await _db.VesselCertificates.AsNoTracking()
             .Join(_db.Vessels, c => c.VesselId, v => v.VesselId, (c, v) => new { c, v })
             .Where(x => x.c.ExpiryDate <= cutoff)
-            .Select(x => new ExpiringCertificateRow(
-                x.v.Name,
-                x.c.CertificateType,
-                x.c.ExpiryDate,
-                EF.Functions.DateDiffDay(today, x.c.ExpiryDate)))
+            .Select(x => new
+            {
+                OwnerName = x.v.Name,
+                CertificateName = x.c.CertificateType,
+                x.c.ExpiryDate
+            })
             .ToListAsync(cancellationToken);
+        var vesselRows = vesselRaw.Select(x => new ExpiringCertificateRow(
+            x.OwnerName,
+            x.CertificateName,
+            x.ExpiryDate,
+            (x.ExpiryDate - today).Days)).ToList();
 
-        var crewCerts = await _db.Certifications.AsNoTracking()
+        var crewRaw = await _db.Certifications.AsNoTracking()
             .Join(_db.CrewMembers, c => c.CrewMemberId, m => m.CrewMemberId, (c, m) => new { c, m })
             .Where(x => x.c.ExpiryDate <= cutoff)
-            .Select(x => new ExpiringCertificateRow(
-                x.m.FullName,
-                x.c.CertificationName,
-                x.c.ExpiryDate,
-                EF.Functions.DateDiffDay(today, x.c.ExpiryDate)))
+            .Select(x => new
+            {
+                OwnerName = x.m.FullName,
+                CertificateName = x.c.CertificationName,
+                x.c.ExpiryDate
+            })
             .ToListAsync(cancellationToken);
+        var crewRows = crewRaw.Select(x => new ExpiringCertificateRow(
+            x.OwnerName,
+            x.CertificateName,
+            x.ExpiryDate,
+            (x.ExpiryDate - today).Days)).ToList();
 
-        return vesselCerts.Concat(crewCerts)
+        return vesselRows.Concat(crewRows)
             .OrderBy(c => c.ExpiryDate)
             .ToList();
     }

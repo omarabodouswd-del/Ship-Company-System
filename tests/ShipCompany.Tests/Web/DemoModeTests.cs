@@ -32,9 +32,9 @@ public class DemoModeTests
         Assert.True(bookable >= 2, "Demo data must offer bookable voyages.");
         Assert.True(db.Invoices.Count() >= 2);
         Assert.True(db.CrewMembers.Count() >= 3);
-        Assert.True(db.Maintenances.Count() >= 2);
-        Assert.True(db.Incidents.Count() >= 1);
-        Assert.True(db.WorkHours.Count() >= 2);
+        Assert.True(db.MaintenanceRecords.Count() >= 2);
+        Assert.True(db.PortIncidents.Count() >= 1);
+        Assert.True(db.CrewAssignments.Count() >= 2);
     }
 
     [Fact]
@@ -46,12 +46,12 @@ public class DemoModeTests
         var voyage = db.Voyages.First(v => v.Status == "Scheduled");
         var customer = db.Customers.First();
 
-        var booking = await service.RegisterBookingAsync(customer.UserId, voyage.VoyageId, 100, 150, "demo test booking");
+        var booking = await service.RegisterBookingAsync(customer.UserId, voyage.VoyageId, DateTime.UtcNow.Date, DateTime.UtcNow.Date.AddDays(5));
 
         Assert.NotNull(booking);
         Assert.Equal(voyage.VoyageId, booking.VoyageId);
         var list = await service.ListBookingsAsync(customer.UserId);
-        Assert.Contains(list, b => b.VoyageCode == voyage.VoyageCode && b.TotalWeightTons == 100);
+        Assert.Contains(list, b => b.VoyageId == voyage.VoyageId);
     }
 
     [Fact]

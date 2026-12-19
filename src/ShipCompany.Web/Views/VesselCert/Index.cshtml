@@ -1,4 +1,4 @@
-@model ShipCompany.Web.ViewModels.VesselCertificateIndexViewModel
+@model List<ShipCompany.Application.Models.VesselCertificateRow>
 @{
     ViewData["Title"] = "Vessel certificates";
 }
@@ -17,7 +17,7 @@
         <table class="data-table" data-table-paginate="10">
             <thead><tr><th>Certificate</th><th>Vessel</th><th>Type</th><th>Insurer</th><th>Issued</th><th>Expiry</th><th>Days</th><th></th></tr></thead>
             <tbody>
-            @foreach (var row in Model.Rows)
+            @foreach (var row in Model)
             {
                 <tr>
                     <td class="mono">#@row.CertificateId</td>

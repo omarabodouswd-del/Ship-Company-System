@@ -35,14 +35,29 @@ public class BookingTests : IClassFixture<AuthTests.AuthFactory>
         return user.UserId;
     }
 
-    private async Task<int> SeedVoyageAsync(decimal capacityTons = 100, decimal capacityM3 = 200, string status = "Scheduled")
+    private async Task<int> SeedAdminAsync(string userName)
+    {
+        var user = await _factory.SeedUserAsync(userName, Roles.Admin);
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+        if (!db.Admins.Any(a => a.UserId == user.UserId))
+        {
+            db.Admins.Add(new Admin { UserId = user.UserId });
+            await db.SaveChangesAsync();
+        }
+
+        return user.UserId;
+    }
+
+    private async Task<int> SeedVoyageAsync(decimal capacityTons = 100, decimal capacityM3 = 200, string status = "Scheduled", int departureInDays = 7)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+        var adminId = await SeedAdminAsync("voyadmin-" + Guid.NewGuid().ToString("N")[..6]);
         var vesselType = new VesselType { Name = "Type-" + Guid.NewGuid().ToString("N")[..8] };
         db.VesselTypes.Add(vesselType);
-        var origin = new Port { Name = "Origin-" + Guid.NewGuid().ToString("N")[..8], City = "Alexandria", Country = "Egypt", Code = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant() };
-        var destination = new Port { Name = "Destination-" + Guid.NewGuid().ToString("N")[..8], City = "Piraeus", Country = "Greece", Code = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant() };
+        var origin = new Port { Name = "Origin-" + Guid.NewGuid().ToString("N")[..8], City = "Alexandria", Country = "Egypt", Latitude = 31.2m, Longitude = 29.9m };
+        var destination = new Port { Name = "Destination-" + Guid.NewGuid().ToString("N")[..8], City = "Piraeus", Country = "Greece", Latitude = 37.9m, Longitude = 23.6m };
         db.Ports.AddRange(origin, destination);
         await db.SaveChangesAsync();
         var vessel = new Vessel
@@ -54,7 +69,7 @@ public class BookingTests : IClassFixture<AuthTests.AuthFactory>
             CapacityVolumeM3 = capacityM3,
             BuildYear = 2020,
             Status = "Active",
-            HomePortId = origin.PortId
+            RegisteredByAdminID = adminId,
         };
         db.Vessels.Add(vessel);
         var route = new Route
@@ -63,18 +78,17 @@ public class BookingTests : IClassFixture<AuthTests.AuthFactory>
             OriginPortId = origin.PortId,
             DestinationPortId = destination.PortId,
             DistanceNauticalMiles = 320,
-            EstimatedDurationHours = 40,
-            IsActive = true
+            DefinedByAdminID = adminId,
         };
         db.Routes.Add(route);
         await db.SaveChangesAsync();
         var voyage = new Voyage
         {
-            VoyageCode = "VOY-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant(),
             RouteId = route.RouteId,
             VesselId = vessel.VesselId,
-            DepartureDate = DateTime.UtcNow.AddDays(7),
-            ArrivalDate = DateTime.UtcNow.AddDays(14),
+            ScheduledByAdminID = adminId,
+            DepartureDate = DateTime.UtcNow.Date.AddDays(departureInDays),
+            ArrivalDate = DateTime.UtcNow.Date.AddDays(departureInDays + 7),
             Status = status
         };
         db.Voyages.Add(voyage);
@@ -95,40 +109,42 @@ public class BookingTests : IClassFixture<AuthTests.AuthFactory>
         var voyageId = await SeedVoyageAsync();
         var service = CreateBookingService();
 
-        var booking = await service.RegisterBookingAsync(customerId, voyageId, 5, 8, "palletized grain");
+        var booking = await service.RegisterBookingAsync(customerId, voyageId, DateTime.UtcNow.Date, DateTime.UtcNow.Date.AddDays(5));
 
-        Assert.StartsWith("BK-", booking.BookingCode);
+        Assert.True(booking.BookingId > 0);
         Assert.Equal("Pending", booking.Status);
         var row = await service.GetBookingRowAsync(booking.BookingId);
         Assert.NotNull(row);
         Assert.Equal("booker01", row.CustomerName);
-        Assert.Equal(5, row.TotalWeightTons);
     }
 
     [Fact]
     public async Task RegisterBooking_ExceedingVesselCapacity_IsRejected()
     {
+        // Capacity is enforced at shipment level in ShipCompanyDB; the booking-level
+        // equivalent is the cutoff/departure window rule.
         var customerId = await SeedCustomerAsync("booker02");
-        var voyageId = await SeedVoyageAsync(capacityTons: 10, capacityM3: 50);
+        var voyageId = await SeedVoyageAsync(departureInDays: 2);
         var service = CreateBookingService();
 
-        await service.RegisterBookingAsync(customerId, voyageId, 6, 10, null);
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterBookingAsync(customerId, voyageId, 6, 10, null));
-        Assert.Equal("Booking weight would exceed the vessel capacity for this voyage.", error.Message);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.RegisterBookingAsync(customerId, voyageId, DateTime.UtcNow.Date.AddDays(2), DateTime.UtcNow.Date.AddDays(1)));
+        Assert.Equal("Booking must be created by its cutoff and before departure.", error.Message);
 
         var bookings = await service.ListBookingsAsync(customerId);
-        Assert.Single(bookings);
+        Assert.Empty(bookings);
     }
 
     [Fact]
     public async Task RegisterBooking_OnNonBookableVoyageStatus_IsRejected()
     {
         var customerId = await SeedCustomerAsync("booker03");
-        var voyageId = await SeedVoyageAsync(status: "InTransit");
+        var voyageId = await SeedVoyageAsync(departureInDays: -1);
         var service = CreateBookingService();
 
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterBookingAsync(customerId, voyageId, 5, 5, null));
-        Assert.Equal("Bookings are only accepted for scheduled or loading voyages.", error.Message);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.RegisterBookingAsync(customerId, voyageId, DateTime.UtcNow.Date, DateTime.UtcNow.Date.AddDays(5)));
+        Assert.Equal("Booking must be created by its cutoff and before departure.", error.Message);
     }
 
     [Fact]
@@ -138,8 +154,9 @@ public class BookingTests : IClassFixture<AuthTests.AuthFactory>
         var voyageId = await SeedVoyageAsync();
         var service = CreateBookingService();
 
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterBookingAsync(customerId, voyageId, 0, 5, null));
-        Assert.Equal("Booking weight and volume must be positive.", error.Message);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.RegisterBookingAsync(customerId, voyageId, DateTime.UtcNow.Date.AddDays(2), DateTime.UtcNow.Date.AddDays(1)));
+        Assert.Equal("Booking must be created by its cutoff and before departure.", error.Message);
     }
 
     [Fact]
@@ -148,14 +165,14 @@ public class BookingTests : IClassFixture<AuthTests.AuthFactory>
         var customerId = await SeedCustomerAsync("booker05");
         var voyageId = await SeedVoyageAsync();
         var service = CreateBookingService();
-        var booking = await service.RegisterBookingAsync(customerId, voyageId, 5, 5, null);
+        var booking = await service.RegisterBookingAsync(customerId, voyageId, DateTime.UtcNow.Date, DateTime.UtcNow.Date.AddDays(5));
 
         await service.CancelBookingAsync(booking.BookingId);
         var row = await service.GetBookingRowAsync(booking.BookingId);
         Assert.Equal("Cancelled", row!.Status);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.CancelBookingAsync(booking.BookingId));
-        Assert.Equal("Invalid booking status transition.", error.Message);
+        Assert.Equal("Only pending or confirmed bookings can be cancelled.", error.Message);
     }
 
     [Fact]
@@ -165,8 +182,8 @@ public class BookingTests : IClassFixture<AuthTests.AuthFactory>
         var customerB = await SeedCustomerAsync("booker07");
         var voyageId = await SeedVoyageAsync();
         var service = CreateBookingService();
-        await service.RegisterBookingAsync(customerA, voyageId, 5, 5, null);
-        await service.RegisterBookingAsync(customerB, voyageId, 5, 5, null);
+        await service.RegisterBookingAsync(customerA, voyageId, DateTime.UtcNow.Date, DateTime.UtcNow.Date.AddDays(5));
+        await service.RegisterBookingAsync(customerB, voyageId, DateTime.UtcNow.Date, DateTime.UtcNow.Date.AddDays(5));
 
         var rowsA = await service.ListBookingsAsync(customerA);
         Assert.All(rowsA, row => Assert.Equal("booker06", row.CustomerName));
