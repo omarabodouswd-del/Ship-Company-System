@@ -13,12 +13,14 @@ public class NavigationMenuTests
     }
 
     [Fact]
-    public void Admin_SeesAdministrationGroup()
+    public void Admin_SeesOnlyWorkingItems()
     {
         var groups = NavigationMenu.ForUser(PrincipalWithRoles("Admin"), "/Home/Index");
 
-        Assert.Contains(groups, group => group.Title == "Administration");
-        Assert.Contains(groups, group => group.Title == "Crew and Certifications");
+        var items = groups.SelectMany(group => group.Items).ToList();
+        Assert.All(items, item => Assert.True(item.IsEnabled));
+        Assert.Contains(items, item => item.Text == "Overview");
+        Assert.DoesNotContain(groups, group => group.Title == "Administration");
     }
 
     [Fact]

@@ -56,7 +56,7 @@ public class AuthenticationService : IAuthenticationService
     {
         var matches = await _users.ListAsync(u => u.UserName == userName, cancellationToken);
         var user = matches.SingleOrDefault();
-        if (user is null || !_passwordHasher.Verify(password, user.PasswordHash))
+        if (user is null || !VerifyPassword(password, user.PasswordHash))
         {
             throw new InvalidOperationException("Invalid user name or password.");
         }
@@ -96,9 +96,14 @@ public class AuthenticationService : IAuthenticationService
         EnsurePasswordPolicy(newPassword);
         var matches = await _users.ListAsync(u => u.UserName == userName, cancellationToken);
         var user = matches.SingleOrDefault() ?? throw new InvalidOperationException("Account not found.");
-        if (!_passwordHasher.Verify(currentPassword, user.PasswordHash))
+        if (!VerifyPassword(currentPassword, user.PasswordHash))
         {
             throw new InvalidOperationException("Current password is incorrect.");
+        }
+
+        if (VerifyPassword(newPassword, user.PasswordHash))
+        {
+            throw new InvalidOperationException("The new password must be different from the current one.");
         }
 
         user.PasswordHash = _passwordHasher.Hash(newPassword);
@@ -166,6 +171,18 @@ public class AuthenticationService : IAuthenticationService
         }
 
         return Roles.CrewManager;
+    }
+
+    private bool VerifyPassword(string password, string passwordHash)
+    {
+        try
+        {
+            return _passwordHasher.Verify(password, passwordHash);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     private static void EnsurePasswordPolicy(string password)

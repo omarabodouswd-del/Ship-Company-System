@@ -17,10 +17,6 @@
                             {
                                 <a class="sidebar-link @(item.IsActive ? "active" : null)" href="@item.Url" aria-current="@(item.IsActive ? "page" : null)">@item.Text</a>
                             }
-                            else
-                            {
-                                <span class="sidebar-link-soon" aria-disabled="true">@item.Text<span class="soon-tag">Soon</span></span>
-                            }
                         </li>
                     }
                 </ul>

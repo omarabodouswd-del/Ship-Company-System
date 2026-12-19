@@ -181,20 +181,24 @@ public class AccountController : Controller
                 await _authenticationService.ChangePasswordAsync(userName, model.CurrentPassword, model.NewPassword);
                 await _authenticationService.SignInAsync(userName, model.NewPassword);
                 TempData["StatusMessage"] = "Your password has been updated.";
+                TempData["StatusTone"] = "success";
             }
             catch (InvalidOperationException ex)
             {
                 TempData["StatusMessage"] = ex.Message;
+                TempData["StatusTone"] = "danger";
             }
             catch (System.Data.Common.DbException)
             {
                 TempData["StatusMessage"] = "Password change is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage() + "";
+                TempData["StatusTone"] = "danger";
             }
 
             return RedirectToAction("Index", "Home");
         }
 
         TempData["StatusMessage"] = "Password change could not be validated. Check the dialog fields and try again.";
+        TempData["StatusTone"] = "danger";
         return RedirectToAction("Index", "Home");
     }
 }
