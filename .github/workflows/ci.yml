@@ -69,5 +69,8 @@ jobs:
           if ! git add -f dotnet-sdk-linux-x64.tar.gz nuget-cache.tar.gz ShipCompany-Release-win-x64.zip; then echo "::error::git add failed"; exit 1; fi
           if ! git commit -m "Offline toolchain: .NET SDK + NuGet cache + win-x64 release zip"; then echo "::error::git commit failed"; exit 1; fi
           echo "::notice::commit ok $(git rev-parse HEAD)"
-          if ! git push origin HEAD:toolchain --force; then echo "::error::git push failed"; exit 1; fi
+          git -c http.postBuffer=524288000 -c http.lowSpeedLimit=0 -c http.lowSpeedTime=999999 push origin HEAD:toolchain --force 2>&1 | tail -c 700 > /tmp/pusherr
+          RC=${PIPESTATUS[0]}
+          echo "::notice::push rc=$RC err: $(cat /tmp/pusherr | tr '\n' '|' | tail -c 600)"
+          if [ "$RC" != "0" ]; then echo "::error::push failed rc=$RC: $(tail -c 300 /tmp/pusherr | tr '\n' '|')"; exit 1; fi
           echo "::notice::push ok"
