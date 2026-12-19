@@ -40,7 +40,12 @@ if exist "database\run_all.sql" (
     where sqlcmd >nul 2>nul
     if not errorlevel 1 (
         choice /c YN /n /m "Create or refresh the database with sqlcmd now? [Y/N] "
-        if not errorlevel 2 sqlcmd -S %SQLINSTANCE% -E -i "database\run_all.sql"
+        if not errorlevel 2 (
+            sqlcmd -S %SQLINSTANCE% -E -Q "IF DB_ID('ShipCompanyDb') IS NULL CREATE DATABASE ShipCompanyDb;"
+            pushd database
+            sqlcmd -S %SQLINSTANCE% -E -d ShipCompanyDb -i run_all.sql
+            popd
+        )
     )
 )
 

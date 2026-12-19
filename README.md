@@ -140,10 +140,12 @@ The scripts under `database/` are executed in order against the target SQL Serve
 6. `06_triggers.sql`
 7. `07_indexes.sql`
 
-`database/run_all.sql` runs the full set in order with SQLCMD:
+`database/run_all.sql` runs the full set in order with SQLCMD. Create the database first, then run it from inside the `database` folder so the script includes resolve:
 
 ```bash
-sqlcmd -S localhost\SQLEXPRESS -d ShipCompanyDb -i database/run_all.sql
+sqlcmd -S localhost\SQLEXPRESS -Q "CREATE DATABASE ShipCompanyDb;"
+cd database
+sqlcmd -S localhost\SQLEXPRESS -d ShipCompanyDb -i run_all.sql
 ```
 
 Every script is re-runnable: `database/01_schema.sql` drops and recreates the 24 tables, `database/02_seed.sql` deletes previously seeded rows before reinserting inside a transaction, and `database/07_indexes.sql` guards each index with IF NOT EXISTS, so the database can be rebuilt from scratch in one step. The schema covers the full documented design (super-sub user hierarchy, fleet, routes, voyages, crew, bookings, shipments, billing, maintenance, certifications, claims, incidents, work hours) with constraints and triggers enforcing the integrity rules; the design report lives in `docs/SCHEMA_PENDING.md`.
