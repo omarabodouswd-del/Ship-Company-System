@@ -25,6 +25,8 @@ jobs:
   package:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -47,31 +49,22 @@ jobs:
           cp docs/*.md out/ShipCompany-win-x64/docs/
           cd out && zip -qr ../ShipCompany-Release-win-x64.zip ShipCompany-win-x64
 
-      - name: Publish linux-x64 self-contained (live checks)
-        run: dotnet publish src/ShipCompany.Web -c Release -r linux-x64 --self-contained true -o out-linux
-
-      - name: Pack SDK and NuGet cache (offline toolchain)
+      - name: Pack offline toolchain (SDK + NuGet cache)
         run: |
           DOTNET_DIR=$(dirname "$(readlink -f "$(command -v dotnet)")")
-          tar -czf dotnet-sdk-linux-x64.tar.gz -C "$DOTNET_DIR" .
+          echo "DOTNET_DIR=$DOTNET_DIR"; ls "$DOTNET_DIR"; du -sh "$DOTNET_DIR"
+          VER=$(ls "$DOTNET_DIR/sdk" | head -1)
+          tar -czf dotnet-sdk-linux-x64.tar.gz -C "$DOTNET_DIR" dotnet sdk/"$VER" shared host metadata 2>/dev/null \
+            || tar -czf dotnet-sdk-linux-x64.tar.gz -C "$DOTNET_DIR" dotnet sdk/"$VER" shared host
           tar -czf nuget-cache.tar.gz -C "$HOME" .nuget/packages
+          du -sh dotnet-sdk-linux-x64.tar.gz nuget-cache.tar.gz
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-win-x64
-          path: ShipCompany-Release-win-x64.zip
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-run
-          path: out-linux
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dotnet-sdk-linux-x64
-          path: dotnet-sdk-linux-x64.tar.gz
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nuget-cache
-          path: nuget-cache.tar.gz
+      - name: Push toolchain to orphan branch (git transport)
+        run: |
+          git config user.name "ci-toolchain"
+          git config user.email "ci-toolchain@users.noreply.github.com"
+          git checkout --orphan toolchain
+          git rm -rq --cached . >/dev/null 2>&1 || true
+          git add -f dotnet-sdk-linux-x64.tar.gz nuget-cache.tar.gz ShipCompany-Release-win-x64.zip
+          git commit -m "Offline toolchain: .NET SDK + NuGet cache + win-x64 release zip"
+          git push origin HEAD:toolchain --force
