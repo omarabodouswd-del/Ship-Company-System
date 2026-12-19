@@ -13,6 +13,12 @@
         <div class="app-body">
             <partial name="_Topbar" />
             <main class="app-content">
+                @if (ShipCompany.Web.Infrastructure.DatabaseBootstrapper.DemoMode)
+                {
+                    <div class="alert-banner">
+                        <strong>Demo mode.</strong> SQL Server is not reachable on this PC, so the app is running with sample data so every screen keeps working. Changes are kept in memory only. Start "SQL Server (MSSQLSERVER)" and run run.bat again to switch to the real database.
+                    </div>
+                }
                 @RenderBody()
             </main>
             <footer class="app-footer">

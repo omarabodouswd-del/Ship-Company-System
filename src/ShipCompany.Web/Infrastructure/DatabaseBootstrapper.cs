@@ -1,4 +1,8 @@
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using ShipCompany.Infrastructure.Persistence;
 
 namespace ShipCompany.Web.Infrastructure;
 
@@ -18,6 +22,84 @@ public static class DatabaseBootstrapper
     public static DatabaseState State { get; private set; } = DatabaseState.Unknown;
 
     public static string? LastError { get; private set; }
+
+    public static bool DemoMode { get; private set; }
+
+    private static bool _probed;
+    private static string? _reachable;
+
+    /// <summary>
+    /// Runs before the app is built: when no SQL Server instance answers on this PC the
+    /// DbContext is swapped to an in-memory store seeded with demo data, so every screen
+    /// keeps working (clearly labelled as demo). Returns true when demo mode is active.
+    /// The reachability probe runs once per process; the DbContext swap runs per host.
+    /// </summary>
+    public static bool TryEnableDemoFallback(IServiceCollection services, IConfiguration configuration, ILogger? logger = null)
+    {
+        logger ??= NullLogger.Instance;
+        var demo = false;
+        lock (Gate)
+        {
+            if (!_probed)
+            {
+                _probed = true;
+                _reachable = FindReachable(configuration, logger);
+            }
+
+            demo = _reachable is null;
+            if (demo)
+            {
+                DemoMode = true;
+            }
+        }
+
+        if (!demo)
+        {
+            return false;
+        }
+
+        State = DatabaseState.NoServer;
+        var stale = services
+            .Where(d => d.ServiceType == typeof(DbContextOptions<ShipCompanyDbContext>) || d.ServiceType == typeof(ShipCompanyDbContext))
+            .ToList();
+        foreach (var descriptor in stale)
+        {
+            services.Remove(descriptor);
+        }
+
+        services.AddDbContext<ShipCompanyDbContext>(options => options.UseInMemoryDatabase("ShipCompanyDemo"));
+        logger.LogWarning("No SQL Server instance answered on this PC. Starting in DEMO MODE with sample data.");
+        return true;
+    }
+
+    private static string? FindReachable(IConfiguration configuration, ILogger logger)
+    {
+        var configured = configuration.GetConnectionString("DefaultConnection");
+        var candidates = new List<string>();
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            candidates.Add(configured);
+        }
+
+        candidates.Add("Server=localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=.\\SQLEXPRESS;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=(localdb)\\MSSQLLocalDB;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=np:\\\\localhost\\pipe\\sql\\query;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=np:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=lpc:localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+        candidates.Add("Server=lpc:(local);Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True");
+
+        foreach (var candidate in candidates.Distinct())
+        {
+            if (ServerIsReachable(candidate, logger))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
 
     public static string UnreachableMessage()
     {
@@ -45,6 +127,11 @@ public static class DatabaseBootstrapper
 
         try
         {
+            if (DemoMode)
+            {
+                return;
+            }
+
             var configured = configuration.GetConnectionString("DefaultConnection");
             var candidates = new List<string>();
             if (!string.IsNullOrWhiteSpace(configured))
