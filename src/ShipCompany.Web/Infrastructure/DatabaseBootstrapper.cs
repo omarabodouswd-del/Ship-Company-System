@@ -17,14 +17,17 @@ public static class DatabaseBootstrapper
 
     public static DatabaseState State { get; private set; } = DatabaseState.Unknown;
 
+    public static string? LastError { get; private set; }
+
     public static string UnreachableMessage()
     {
+        var detail = string.IsNullOrWhiteSpace(LastError) ? string.Empty : " [" + LastError + "]";
         return State switch
         {
             DatabaseState.NoServer => "SQL Server was not found on this PC. Press Win+R, type services.msc, start 'SQL Server (MSSQLSERVER)', then run run.bat again.",
-            DatabaseState.SchemaIncomplete => "The SQL database was found, but its tables are not ready. Close every black window, run run.bat again, and send me the red line in the SERVER window.",
-            DatabaseState.Ready => "The database is connected but the save failed. Send me the red error line in the SERVER window.",
-            _ => "The app could not verify the database. Close every black window and run run.bat again."
+            DatabaseState.SchemaIncomplete => "The SQL database was found, but its tables are not ready" + detail + ". Close every black window, run run.bat again, and send me this whole message.",
+            DatabaseState.Ready => "The database is connected but the save failed" + detail + ". Send me this whole message.",
+            _ => "The app could not verify the database" + detail + ". Close every black window and run run.bat again."
         };
     }
 
@@ -87,6 +90,7 @@ public static class DatabaseBootstrapper
         }
         catch (Exception ex)
         {
+            LastError = FirstLine(ex.Message);
             logger.LogError(ex, "Automatic database setup did not complete.");
         }
     }
@@ -152,12 +156,18 @@ public static class DatabaseBootstrapper
         var scriptsPath = Path.Combine(contentRootPath, "database");
         if (!Directory.Exists(scriptsPath))
         {
+            scriptsPath = Path.Combine(AppContext.BaseDirectory, "database");
+        }
+
+        if (!Directory.Exists(scriptsPath))
+        {
             scriptsPath = Path.GetFullPath(Path.Combine(contentRootPath, "..", "..", "database"));
         }
 
         if (!Directory.Exists(scriptsPath))
         {
             State = DatabaseState.SchemaIncomplete;
+            LastError = "database scripts folder was not found next to the application";
             logger.LogWarning("Database schema is missing and no database scripts folder was found next to the application.");
             return;
         }
@@ -179,6 +189,7 @@ public static class DatabaseBootstrapper
             catch (Exception ex)
             {
                 State = DatabaseState.SchemaIncomplete;
+                LastError = Path.GetFileName(script) + " failed: " + FirstLine(ex.Message);
                 logger.LogError(ex, "Database script {Script} failed.", Path.GetFileName(script));
                 return;
             }
@@ -211,6 +222,12 @@ public static class DatabaseBootstrapper
         {
             yield return current.ToString();
         }
+    }
+
+    private static string FirstLine(string message)
+    {
+        var line = message.Split('\n')[0].Split('\r')[0];
+        return line.Length <= 160 ? line : line.Substring(0, 160);
     }
 
     private static string Redact(string connection)
