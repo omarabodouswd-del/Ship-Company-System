@@ -1,0 +1,69 @@
+@model ShipCompany.Web.ViewModels.UserAdminFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit user" : "Add user";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = Model.IsEdit ? "Edit user" : "Add user",
+        Subtitle = Model.IsEdit ? "Update the account profile. Role and user name are fixed." : "Create an account with a role. The password must be at least 10 characters.",
+    })
+
+    <form class="form-card" method="post" asp-controller="User" asp-action="Form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UserId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="UserName">User name</label>
+                <input asp-for="UserName" required maxlength="60" disabled="@Model.IsEdit" />
+                <span asp-validation-for="UserName" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="FullName">Full name</label>
+                <input asp-for="FullName" required maxlength="120" />
+                <span asp-validation-for="FullName" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" type="email" required maxlength="120" />
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="PhoneNumber">Phone number</label>
+                <input asp-for="PhoneNumber" maxlength="20" />
+                <span asp-validation-for="PhoneNumber" class="field-validation-error"></span>
+            </div>
+            @if (!Model.IsEdit)
+            {
+                <div class="form-field">
+                    <label asp-for="Role">Role</label>
+                    <select asp-for="Role">
+                        <option value="Customer">Customer</option>
+                        <option value="PortAgent">Port agent</option>
+                        <option value="CrewManager">Crew manager</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                    <span asp-validation-for="Role" class="field-validation-error"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="PortId">Port ID (port agents only)</label>
+                    <input asp-for="PortId" type="number" min="1" />
+                    <span asp-validation-for="PortId" class="field-validation-error"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="Password">Initial password</label>
+                    <input asp-for="Password" type="password" minlength="10" />
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+            }
+        </div>
+
+        <div class="form-actions">
+            <a class="button button-ghost" href="/User">Cancel</a>
+            <button class="button button-primary" type="submit">@(Model.IsEdit ? "Save user" : "Create user")</button>
+        </div>
+    </form>
+</div>

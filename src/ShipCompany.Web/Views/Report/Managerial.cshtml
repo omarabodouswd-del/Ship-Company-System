@@ -1,0 +1,98 @@
+@model ShipCompany.Web.ViewModels.ReportManagerialViewModel
+@{
+    ViewData["Title"] = "Managerial reports";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = "Managerial reports",
+        Subtitle = "Revenue by route and overdue receivables from live data.",
+    })
+
+    <section class="table-card">
+        <div class="section-heading">
+            <div>
+                <h2>Revenue by route</h2>
+                <p class="section-subtitle">Invoiced and collected amounts per route, month, and currency.</p>
+            </div>
+        </div>
+        @if (Model.RevenueByRoute.Count == 0)
+        {
+            <p class="empty-note">No invoices in the selected window.</p>
+        }
+        else
+        {
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Route</th>
+                            <th scope="col">Period</th>
+                            <th scope="col">Currency</th>
+                            <th scope="col">Revenue</th>
+                            <th scope="col">Collected</th>
+                            <th scope="col">Invoices</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.RevenueByRoute)
+                        {
+                            <tr>
+                                <td>@row.RouteName</td>
+                                <td class="mono">@row.ReportYear-@row.ReportMonth.ToString("00")</td>
+                                <td>@row.Currency</td>
+                                <td class="mono">@row.RevenueAmount.ToString("N2")</td>
+                                <td class="mono">@row.CollectedAmount.ToString("N2")</td>
+                                <td>@row.InvoiceCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="table-card">
+        <div class="section-heading">
+            <div>
+                <h2>Overdue invoices</h2>
+                <p class="section-subtitle">Invoices past their due date with outstanding balance.</p>
+            </div>
+        </div>
+        @if (Model.OverdueInvoices.Count == 0)
+        {
+            <p class="empty-note">No overdue invoices. Everything is current.</p>
+        }
+        else
+        {
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Invoice</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Booking</th>
+                            <th scope="col">Due date</th>
+                            <th scope="col">Outstanding</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.OverdueInvoices)
+                        {
+                            <tr>
+                                <td class="mono">@row.InvoiceCode</td>
+                                <td>@row.CompanyName</td>
+                                <td class="mono">@row.BookingCode</td>
+                                <td>@row.DueDate.ToString("yyyy-MM-dd")</td>
+                                <td class="mono">@row.OutstandingAmount.ToString("N2") @row.Currency</td>
+                                <td><span class="status-pill status-pill-danger">@row.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

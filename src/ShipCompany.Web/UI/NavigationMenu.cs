@@ -80,8 +80,8 @@ public static class NavigationMenu
                 Items = new[]
                 {
                     new { Text = "Result Page Demo", Url = "/Result", Enabled = true, Roles = Array.Empty<string>() },
-                    new { Text = "Statistical Reports", Url = "/Report/Statistics", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager, Roles.PortAgent, Roles.Customer } },
-                    new { Text = "Managerial Reports", Url = "/Report/Managerial", Enabled = false, Roles = new[] { Roles.Admin } }
+                    new { Text = "Statistical Reports", Url = "/Report/Statistics", Enabled = true, Roles = new[] { Roles.Admin, Roles.CrewManager, Roles.PortAgent, Roles.Customer } },
+                    new { Text = "Managerial Reports", Url = "/Report/Managerial", Enabled = true, Roles = new[] { Roles.Admin } }
                 }
             },
             new
@@ -89,7 +89,7 @@ public static class NavigationMenu
                 Title = "Administration",
                 Items = new[]
                 {
-                    new { Text = "User Management", Url = "/User", Enabled = false, Roles = new[] { Roles.Admin } },
+                    new { Text = "User Management", Url = "/User", Enabled = true, Roles = new[] { Roles.Admin } },
                     new { Text = "Settings", Url = "/Settings", Enabled = false, Roles = new[] { Roles.Admin } }
                 }
             }

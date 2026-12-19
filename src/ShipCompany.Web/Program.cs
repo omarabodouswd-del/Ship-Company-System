@@ -63,6 +63,8 @@ builder.Services.AddScoped<ShipCompany.Application.Services.IBillingService, Shi
 builder.Services.AddScoped<ShipCompany.Application.Services.ICrewService, ShipCompany.Infrastructure.Services.CrewService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IMaintenanceService, ShipCompany.Infrastructure.Services.MaintenanceService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IIncidentService, ShipCompany.Infrastructure.Services.IncidentService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IReportService, ShipCompany.Infrastructure.Services.ReportService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IUserAdminService, ShipCompany.Infrastructure.Security.UserAdminService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
