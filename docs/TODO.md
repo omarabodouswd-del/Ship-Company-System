@@ -23,10 +23,10 @@ Stack truth: ASP.NET Core 8 MVC + Razor + EF Core + SQL Server (no separate fron
 
 ## Phase 2 — Fleet and schedules
 
-- [ ] Vessels management (Admin): create/edit/retire, vessel type and home port pickers
-- [ ] Routes + stops management (Admin)
-- [ ] Voyage scheduling (Admin): create/update/cancel voyage, approve departure (`sp_ApproveDeparture` rules), overlap guarded by `trg_Voyage_NonOverlapping`
-- [ ] Voyage assignment (crew to voyage) with `trg_VoyageAssignment_*` rules
+- [x] Vessels management (Admin): create/edit/retire, vessel type and home port pickers
+- [x] Routes + stops management (Admin)
+- [x] Voyage scheduling (Admin): create/update/cancel voyage, approve departure (`sp_ApproveDeparture` rules), overlap guarded by `trg_Voyage_NonOverlapping`
+- [x] Voyage assignment (crew to voyage) with `trg_VoyageAssignment_*` rules
 
 ## Phase 3 — Cargo and billing
 
