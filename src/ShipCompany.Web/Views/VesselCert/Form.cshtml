@@ -1,0 +1,51 @@
+@model ShipCompany.Web.ViewModels.VesselCertificateFormViewModel
+@{
+    ViewData["Title"] = Model.VesselCertificateId == 0 ? "Add vessel certificate" : "Edit vessel certificate";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = Model.VesselCertificateId == 0 ? "Add vessel certificate" : "Edit vessel certificate",
+        Subtitle = Model.VesselName.Length > 0 ? "Vessel: " + Model.VesselName : "The expiry date must be later than the issue date. The code is generated automatically.",
+    })
+
+    <form class="form-card" method="post" asp-controller="VesselCert" asp-action="Form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="VesselCertificateId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="VesselId">Vessel ID</label>
+                <input asp-for="VesselId" type="number" required min="1" />
+                <span asp-validation-for="VesselId" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="CertificateName">Certificate name</label>
+                <input asp-for="CertificateName" required maxlength="100" />
+                <span asp-validation-for="CertificateName" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="IssuingAuthority">Issuing authority</label>
+                <input asp-for="IssuingAuthority" required maxlength="100" />
+                <span asp-validation-for="IssuingAuthority" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="IssueDate">Issue date</label>
+                <input asp-for="IssueDate" type="date" required />
+                <span asp-validation-for="IssueDate" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="ExpiryDate">Expiry date</label>
+                <input asp-for="ExpiryDate" type="date" required />
+                <span asp-validation-for="ExpiryDate" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="button button-ghost" href="/VesselCert">Cancel</a>
+            <button class="button button-primary" type="submit">Save certificate</button>
+        </div>
+    </form>
+</div>

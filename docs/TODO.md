@@ -42,7 +42,7 @@ Stack truth: ASP.NET Core 8 MVC + Razor + EF Core + SQL Server (no separate fron
 - [ ] Work hours logging (unique crew/day, 0-24h rule)
 - [ ] Maintenance orders per vessel (type/status rules)
 - [ ] Incidents log (severity/type rules, resolve flag)
-- [ ] Vessel certificates (expiry aware)
+- [x] Vessel certificates (expiry aware)
 
 ## Phase 5 — Administration and reporting
 

@@ -27,8 +27,9 @@ public static class NavigationMenu
                     new { Text = "Vessels", Url = "/Vessel", Enabled = true, Roles = new[] { Roles.Admin } },
                     new { Text = "Ports", Url = "/Port", Enabled = true, Roles = new[] { Roles.Admin } },
                     new { Text = "Vessel types", Url = "/VesselType", Enabled = true, Roles = new[] { Roles.Admin } },
-                    new { Text = "Maintenance", Url = "/Maintenance", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } },
-                    new { Text = "Vessel Certificates", Url = "/VesselCertificate", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager, Roles.PortAgent } }
+                    new { Text = "Maintenance", Url = "/Maintenance", Enabled = true, Roles = new[] { Roles.Admin } },
+                    new { Text = "Vessel Certificates", Url = "/VesselCert", Enabled = true, Roles = new[] { Roles.Admin } },
+                    new { Text = "Incidents", Url = "/Incident", Enabled = true, Roles = new[] { Roles.Admin } }
                 }
             },
             new
@@ -68,7 +69,7 @@ public static class NavigationMenu
                 Title = "Crew and Certifications",
                 Items = new[]
                 {
-                    new { Text = "Crew Members", Url = "/CrewMember", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } },
+                    new { Text = "Crew Members", Url = "/Crew", Enabled = true, Roles = new[] { Roles.Admin } },
                     new { Text = "Crew Certifications", Url = "/CrewCertification", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } },
                     new { Text = "Work Hours", Url = "/WorkHour", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } }
                 }

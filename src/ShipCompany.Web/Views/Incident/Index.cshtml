@@ -1,0 +1,73 @@
+@model ShipCompany.Web.ViewModels.IncidentIndexViewModel
+@{
+    ViewData["Title"] = "Incidents";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = "Incidents",
+        Subtitle = "Record safety and operational incidents, then close them when resolved.",
+        Actions = new List<ShipCompany.Web.ViewModels.ActionButtonViewModel>
+        {
+            new ShipCompany.Web.ViewModels.ActionButtonViewModel { Text = "Record incident", Url = "/Incident/Form", Variant = "primary" },
+        },
+    })
+
+    @if (Model.Rows.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new ShipCompany.Web.ViewModels.EmptyStateViewModel
+        {
+            Title = "No incidents recorded",
+            Message = "Record an incident when one occurs on a vessel or voyage.",
+            Action = new ShipCompany.Web.ViewModels.ActionButtonViewModel { Text = "Record incident", Url = "/Incident/Form", Variant = "primary" },
+        })
+    }
+    else
+    {
+        <div class="data-table">
+            <div class="data-table-toolbar">
+                <input class="table-filter-input" type="search" placeholder="Filter incidents" data-table-filter />
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Code</th>
+                        <th scope="col">Vessel</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Severity</th>
+                        <th scope="col">Resolution</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td class="mono">@row.IncidentCode</td>
+                            <td>@row.VesselName</td>
+                            <td>@row.IncidentDate.ToString("yyyy-MM-dd")</td>
+                            <td>@row.IncidentType</td>
+                            <td><span class="status-pill @(row.Severity == "Critical" || row.Severity == "High" ? "status-pill-danger" : row.Severity == "Medium" ? "status-pill-warning" : "status-pill-neutral")">@row.Severity</span></td>
+                            <td><span class="status-pill @(row.IsResolved ? "status-pill-success" : "status-pill-warning")">@(row.IsResolved ? "Resolved" : "Open")</span></td>
+                            <td>
+                                <div class="row-actions">
+                                    <a class="button button-ghost button-small" href="/Incident/Form?id=@row.IncidentId">Edit</a>
+                                    @if (!row.IsResolved)
+                                    {
+                                        <form method="post" asp-controller="Incident" asp-action="Close" class="inline-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row.IncidentId" />
+                                            <button class="button button-secondary button-small" type="submit">Close</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

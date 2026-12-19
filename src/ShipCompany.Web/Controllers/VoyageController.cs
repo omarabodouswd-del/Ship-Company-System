@@ -18,14 +18,16 @@ public class VoyageController : Controller
     private readonly IRouteService _routes;
     private readonly IFleetService _fleet;
     private readonly IRepository<CrewMember> _crew;
+    private readonly ShipCompany.Application.Services.ICrewService _crewService;
 
-    public VoyageController(IBookingService bookings, IVoyageService voyages, IRouteService routes, IFleetService fleet, IRepository<CrewMember> crew)
+    public VoyageController(IBookingService bookings, IVoyageService voyages, IRouteService routes, IFleetService fleet, IRepository<CrewMember> crew, ShipCompany.Application.Services.ICrewService crewService)
     {
         _bookings = bookings;
         _voyages = voyages;
         _routes = routes;
         _fleet = fleet;
         _crew = crew;
+        _crewService = crewService;
     }
 
     [HttpGet]
@@ -166,6 +168,26 @@ public class VoyageController : Controller
         }
 
         return RedirectToAction(nameof(Details), new { id = voyageId });
+    }
+
+    [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Release(int id, int assignmentId)
+    {
+        try
+        {
+            await _crewService.ReleaseAssignmentAsync(assignmentId);
+            TempData["StatusMessage"] = "Crew assignment released.";
+            TempData["StatusTone"] = "success";
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["StatusMessage"] = ex.Message;
+            TempData["StatusTone"] = "danger";
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     [HttpPost]
