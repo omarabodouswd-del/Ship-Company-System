@@ -18,40 +18,20 @@ if not exist "ShipCompany.Web.exe" (
     exit /b 1
 )
 
+taskkill /IM ShipCompany.Web.exe /F >nul 2>nul
+
+cls
 echo ==============================================
 echo   Ship Company System - quick start
 echo ==============================================
 echo.
-
-if not defined ConnectionStrings__DefaultConnection goto :ask_connection
-goto :connection_ready
-
-:ask_connection
-set /p "SQLINSTANCE=SQL Server instance [ENTER = auto-detect, or type localhost or localhost\SQLEXPRESS]: "
-if defined SQLINSTANCE (
-    set "ConnectionStrings__DefaultConnection=Server=%SQLINSTANCE%;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
-    echo Using connection: %SQLINSTANCE% -^> database ShipCompanyDb.
-) else (
-    echo Auto-detecting SQL Server - the app will find it by itself.
-)
+echo The app finds SQL Server and creates the database by itself.
 echo.
-
-:connection_ready
-if not defined SQLINSTANCE set "SQLINSTANCE=localhost"
-
-if exist "database\run_all.sql" (
-    where sqlcmd >nul 2>nul
-    if not errorlevel 1 (
-        choice /c YN /n /m "Create or refresh the database with sqlcmd now? [Y/N] "
-        if not errorlevel 2 (
-            sqlcmd -S %SQLINSTANCE% -E -Q "IF DB_ID('ShipCompanyDb') IS NULL CREATE DATABASE ShipCompanyDb;"
-            pushd database
-            sqlcmd -S %SQLINSTANCE% -E -d ShipCompanyDb -i run_all.sql
-            popd
-        )
-    )
-)
-
+echo Optional - to force a specific SQL Server instance, close this
+echo window, open PowerShell in this folder and run:
+echo   $env:ConnectionStrings__DefaultConnection="Server=YOUR_SERVER;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
+echo   .\run.bat
+echo.
 echo First-run admin setup. Press Enter on all three to skip.
 if not defined INITIAL_ADMIN_USERNAME set /p "INITIAL_ADMIN_USERNAME=Admin username: "
 if not defined INITIAL_ADMIN_PASSWORD set /p "INITIAL_ADMIN_PASSWORD=Admin password: "
@@ -64,10 +44,12 @@ if defined INITIAL_ADMIN_PASSWORD if not defined INITIAL_ADMIN_EMAIL goto :parti
 if defined INITIAL_ADMIN_EMAIL if not defined INITIAL_ADMIN_USERNAME goto :partial
 if defined INITIAL_ADMIN_EMAIL if not defined INITIAL_ADMIN_PASSWORD goto :partial
 
+if not defined ConnectionStrings__DefaultConnection set "ConnectionStrings__DefaultConnection=Server=localhost;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
+
 set "ASPNETCORE_URLS=http://localhost:5080"
 echo.
 echo Starting the server in its own window...
-start "Ship Company System - server (close this window to stop)" cmd /k ShipCompany.Web.exe
+start "Ship Company System - SERVER (keep this open)" cmd /k ShipCompany.Web.exe
 
 echo Waiting for the server to answer on http://localhost:5080 ...
 powershell -NoProfile -Command "for($i=0;$i -lt 90;$i++){ try { $r = Invoke-WebRequest -UseBasicParsing -Uri http://localhost:5080 -TimeoutSec 2; if ($r.StatusCode -eq 200) { exit 0 } } catch {}; Start-Sleep -Milliseconds 500 }; exit 1"
@@ -75,8 +57,9 @@ if errorlevel 1 goto :server_not_up
 
 start "" http://localhost:5080
 echo.
-echo Server is running and the browser is open.
-echo Close the "Ship Company System - server" window to stop the server.
+echo The site is running in your browser.
+echo KEEP the "Ship Company System - SERVER" window open while you use the site.
+echo Its lines show exactly what the app did with the database.
 timeout /t 5 >nul
 exit /b 0
 
@@ -90,7 +73,7 @@ exit /b 1
 :server_not_up
 echo.
 echo The server did not respond in time.
-echo Look at the "Ship Company System - server" window for the error:
+echo Look at the "Ship Company System - SERVER" window for the error:
 echo   - "You must install .NET" means install the ASP.NET Core Runtime 8.x
 echo     (Windows x64) from https://dotnet.microsoft.com/download/dotnet/8.0
 echo   - any red error text - share that text for help.

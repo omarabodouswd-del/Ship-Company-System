@@ -21,9 +21,10 @@ public static class DatabaseBootstrapper
     {
         return State switch
         {
-            DatabaseState.NoServer => "SQL Server was not found on this PC. Press Win+R, type services.msc, start 'SQL Server (MSSQLSERVER)', then restart this app.",
-            DatabaseState.SchemaIncomplete => "The SQL database was found, but its tables are not ready. Restart this app to retry the automatic setup and watch the app window for the failing step.",
-            _ => "Make sure the SQL Server service is running, then restart the app and try again."
+            DatabaseState.NoServer => "SQL Server was not found on this PC. Press Win+R, type services.msc, start 'SQL Server (MSSQLSERVER)', then run run.bat again.",
+            DatabaseState.SchemaIncomplete => "The SQL database was found, but its tables are not ready. Close every black window, run run.bat again, and send me the red line in the SERVER window.",
+            DatabaseState.Ready => "The database is connected but the save failed. Send me the red error line in the SERVER window.",
+            _ => "The app could not verify the database. Close every black window and run run.bat again."
         };
     }
 
@@ -105,7 +106,7 @@ public static class DatabaseBootstrapper
             logger.LogInformation("SQL Server answered on {Server}.", probe.DataSource);
             return true;
         }
-        catch (SqlException ex) when (ex.Number is 4060 or 18456 or 233)
+        catch (SqlException ex) when (ex.Number == 4060)
         {
             logger.LogInformation("SQL Server answered on {Server} (error {Number}).", probe.DataSource, ex.Number);
             return true;
