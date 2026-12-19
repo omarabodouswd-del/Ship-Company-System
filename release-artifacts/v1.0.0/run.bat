@@ -2,6 +2,22 @@
 setlocal
 cd /d "%~dp0"
 
+if not exist "ShipCompany.Web.exe" (
+    echo ==============================================
+    echo   Wrong folder - the app files are not here
+    echo ==============================================
+    echo.
+    echo This launcher must run from inside the extracted release package.
+    echo.
+    echo 1. Download ShipCompany-Release-win-x64.zip from the release page
+    echo 2. Extract that zip
+    echo 3. Open the extracted ShipCompany-win-x64 folder
+    echo 4. Double-click run.bat there
+    echo.
+    pause
+    exit /b 1
+)
+
 echo ==============================================
 echo   Ship Company System - quick start
 echo ==============================================
