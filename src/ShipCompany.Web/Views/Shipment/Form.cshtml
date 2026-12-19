@@ -1,11 +1,11 @@
 @model ShipmentFormViewModel
 @{
-    ViewData["Title"] = Model.ShipmentId == 0 ? "Register shipment" : "Edit shipment";
+    ViewData["Title"] = "Shipments";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
-    Title = Model.ShipmentId == 0 ? "Register shipment" : "Edit shipment",
-    Subtitle = "Cargo travels under a booking on its voyage",
+    Title = Model.ShipmentId == 0 ? "Add shipment" : "Edit shipment",
+    Subtitle = "Register cargo for a booking",
     Actions = new List<ActionButtonViewModel>
     {
         new() { Text = "Back to shipments", Url = "/Shipment", Variant = "secondary" }
@@ -17,38 +17,55 @@
             <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
             <input type="hidden" asp-for="ShipmentId" />
             <div class="mb-3">
-                <label asp-for="ShipmentCode" class="form-label"></label>
-                <input asp-for="ShipmentCode" class="form-control" />
-                <span asp-validation-for="ShipmentCode" class="form-error"></span>
-            </div>
-            <div class="mb-3">
                 <label asp-for="BookingId" class="form-label"></label>
                 <select asp-for="BookingId" asp-items="Model.Bookings" class="form-control">
-                    <option value="">Select a booking...</option>
+                    <option value="">Select the booking...</option>
                 </select>
                 <span asp-validation-for="BookingId" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="Description" class="form-error"></span>
+                <label asp-for="HandledByAgentID" class="form-label"></label>
+                <select asp-for="HandledByAgentID" asp-items="Model.Agents" class="form-control">
+                    <option value="">Select the agent...</option>
+                </select>
+                <span asp-validation-for="HandledByAgentID" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="WeightTons" class="form-label"></label>
-                <input asp-for="WeightTons" class="form-control" />
-                <span asp-validation-for="WeightTons" class="form-error"></span>
+                <label asp-for="CargoType" class="form-label"></label>
+                <input asp-for="CargoType" class="form-control" />
+                <span asp-validation-for="CargoType" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="VolumeM3" class="form-label"></label>
-                <input asp-for="VolumeM3" class="form-control" />
-                <span asp-validation-for="VolumeM3" class="form-error"></span>
+                <label asp-for="Weight" class="form-label"></label>
+                <input asp-for="Weight" class="form-control" />
+                <span asp-validation-for="Weight" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Volume" class="form-label"></label>
+                <input asp-for="Volume" class="form-control" />
+                <span asp-validation-for="Volume" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ContainerCount" class="form-label"></label>
+                <input asp-for="ContainerCount" class="form-control" />
+                <span asp-validation-for="ContainerCount" class="form-error"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="Status" class="form-label"></label>
                 <select asp-for="Status" asp-items="Model.Statuses" class="form-control"></select>
                 <span asp-validation-for="Status" class="form-error"></span>
             </div>
-            <div class="text-muted-app small mb-3">The voyage comes from the booking. Total cargo on a voyage must stay below the vessel capacity.</div>
+            <div class="mb-3">
+                <label asp-for="CustomsStatus" class="form-label"></label>
+                <select asp-for="CustomsStatus" asp-items="Model.CustomsStatuses" class="form-control"></select>
+                <span asp-validation-for="CustomsStatus" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CustomsDocument" class="form-label"></label>
+                <input asp-for="CustomsDocument" class="form-control" />
+                <span asp-validation-for="CustomsDocument" class="form-error"></span>
+            </div>
+            <div class="text-muted-app small mb-3">Shipment weight and volume must fit the remaining vessel capacity for the booking's voyage.</div>
             <button type="submit" class="btn btn-primary w-100">Save shipment</button>
         </form>
     </div>

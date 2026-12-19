@@ -2,51 +2,49 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
-using ShipCompany.Domain.Entities;
-using ShipCompany.Infrastructure.Persistence;
 using ShipCompany.Web.ViewModels;
+using ShipCompany.Application.Abstractions;
+using ShipCompany.Domain.Entities;
 
 namespace ShipCompany.Web.Controllers;
 
 [Authorize(Roles = Roles.Admin)]
-public sealed class CrewController : Controller
+public class CrewController : Controller
 {
     private readonly ICrewService _crew;
+    private readonly IRepository<User> _users;
 
-    public CrewController(ICrewService crew)
+    public CrewController(ICrewService crew, IRepository<User> users)
     {
         _crew = crew;
+        _users = users;
     }
 
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Crew", null) };
         return View(new CrewIndexViewModel { Rows = await _crew.ListCrewAsync() });
     }
 
-    public async Task<IActionResult> Form(int? id)
+    [HttpGet]
+    public async Task<IActionResult> Form(int id = 0)
     {
-        if (id is null)
+        var row = id == 0 ? null : await _crew.GetCrewDetailAsync(id);
+        if (id != 0 && row is null)
         {
-            return View(new CrewFormViewModel());
-        }
-
-        var detail = await _crew.GetCrewDetailAsync(id.Value);
-        if (detail is null)
-        {
-            TempData["StatusMessage"] = "Crew member not found.";
-            TempData["StatusTone"] = "warning";
-            return RedirectToAction(nameof(Index));
+            return NotFound();
         }
 
         return View(new CrewFormViewModel
         {
-            CrewMemberId = detail.CrewMemberId,
-            FullName = detail.FullName,
-            Nationality = detail.Nationality,
-            Position = detail.Position,
-            HireDate = detail.HireDate,
-            PhoneNumber = detail.PhoneNumber,
-            Status = detail.Status,
+            CrewMemberId = id,
+            FullName = row?.FullName ?? string.Empty,
+            Position = row?.Position ?? string.Empty,
+            Salary = row?.Salary ?? 0,
+            HireDate = row?.HireDate ?? DateTime.UtcNow.Date,
+            PhoneNumber = row?.PhoneNumber,
+            Status = row?.Status ?? "Active"
         });
     }
 
@@ -54,51 +52,55 @@ public sealed class CrewController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Form(CrewFormViewModel model)
     {
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            return View(model);
+            try
+            {
+                await _crew.SaveCrewAsync(new CrewMember
+                {
+                    CrewMemberId = model.CrewMemberId,
+                    FullName = model.FullName,
+                    Position = model.Position,
+                    Salary = model.Salary,
+                    HireDate = model.HireDate.Date,
+                    PhoneNumber = model.PhoneNumber,
+                    Status = model.Status,
+                    RegisteredByManagerID = await CurrentUserIdAsync()
+                });
+                TempData["StatusMessage"] = "Crew member saved.";
+                TempData["StatusTone"] = "success";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (System.Data.Common.DbException)
+            {
+                ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
+            }
         }
 
-        try
-        {
-            var saved = await _crew.SaveCrewAsync(new CrewMember
-            {
-                CrewMemberId = model.CrewMemberId,
-                FullName = model.FullName,
-                Nationality = model.Nationality,
-                Position = model.Position,
-                HireDate = model.HireDate.Date,
-                PhoneNumber = model.PhoneNumber,
-                Status = model.Status,
-            });
-            TempData["StatusMessage"] = saved.CrewMemberId == model.CrewMemberId && model.CrewMemberId != 0
-                ? "Crew member updated."
-                : "Crew member added.";
-            TempData["StatusTone"] = "success";
-            return RedirectToAction(nameof(Details), new { id = saved.CrewMemberId });
-        }
-        catch (InvalidOperationException ex)
-        {
-            ModelState.AddModelError(string.Empty, ex.Message);
-            return View(model);
-        }
-        catch (System.Data.Common.DbException)
-        {
-            ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
-            return View(model);
-        }
+        return View(model);
     }
 
+    [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var detail = await _crew.GetCrewDetailAsync(id);
-        if (detail is null)
+        var row = await _crew.GetCrewDetailAsync(id);
+        if (row is null)
         {
-            TempData["StatusMessage"] = "Crew member not found.";
-            TempData["StatusTone"] = "warning";
-            return RedirectToAction(nameof(Index));
+            return NotFound();
         }
 
-        return View(detail);
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Crew", "/Crew"), new(row.FullName, null) };
+        return View(row);
+    }
+
+    private async Task<int> CurrentUserIdAsync()
+    {
+        var userName = User.Identity?.Name ?? string.Empty;
+        var matches = await _users.ListAsync(u => u.UserName == userName);
+        return matches.SingleOrDefault()?.UserId ?? 0;
     }
 }

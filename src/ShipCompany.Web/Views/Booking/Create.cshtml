@@ -33,21 +33,16 @@
                 <span asp-validation-for="VoyageId" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="TotalWeightTons" class="form-label"></label>
-                <input asp-for="TotalWeightTons" class="form-control" />
-                <span asp-validation-for="TotalWeightTons" class="form-error"></span>
+                <label asp-for="BookingDate" class="form-label"></label>
+                <input asp-for="BookingDate" class="form-control" type="date" />
+                <span asp-validation-for="BookingDate" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="TotalVolumeM3" class="form-label"></label>
-                <input asp-for="TotalVolumeM3" class="form-control" />
-                <span asp-validation-for="TotalVolumeM3" class="form-error"></span>
+                <label asp-for="CutoffDate" class="form-label"></label>
+                <input asp-for="CutoffDate" class="form-control" type="date" />
+                <span asp-validation-for="CutoffDate" class="form-error"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Notes" class="form-label"></label>
-                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="Notes" class="form-error"></span>
-            </div>
-            <div class="text-muted-app small mb-3">Weight and volume must be positive and must fit the remaining vessel capacity for the voyage.</div>
+            <div class="text-muted-app small mb-3">The booking must be created by its cutoff date and before the voyage departs.</div>
             <button type="submit" class="btn btn-primary w-100">Register booking</button>
         </form>
     </div>

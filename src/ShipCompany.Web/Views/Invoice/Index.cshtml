@@ -1,74 +1,35 @@
 @model InvoiceIndexViewModel
-@functions {
-    private static string PillFor(string status) => status switch
-    {
-        "Unpaid" => "status-pill-warning",
-        "PartiallyPaid" => "status-pill-info",
-        "FullyPaid" => "status-pill-success",
-        "Overdue" => "status-pill-danger",
-        "Cancelled" => "status-pill-danger",
-        _ => "status-pill-neutral"
-    };
-}
 @{
     ViewData["Title"] = "Invoices";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
     Title = "Invoices",
-    Subtitle = "Billing for bookings with payment tracking",
+    Subtitle = "Booking invoices and payments",
     Actions = new List<ActionButtonViewModel>
     {
-        User.IsInRole(Roles.Admin) ? new ActionButtonViewModel { Text = "Create invoice", Url = "/Invoice/Form", Variant = "primary" } : new ActionButtonViewModel { Text = "My bookings", Url = "/Booking", Variant = "secondary" }
+        new() { Text = "Create invoice", Url = "/Invoice/Form", Variant = "primary" }
     }
 })" />
-@if (TempData["StatusMessage"] is string statusMessage)
-{
-    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Invoices", Message = statusMessage })" />
-}
 <div class="card mt-4">
+    <div class="card-header">All invoices</div>
     <div class="card-body">
-        @if (Model.Rows.Count == 0)
-        {
-            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No invoices yet", Message = "Invoices created for bookings appear here." })" />
-        }
-        else
-        {
-            <div class="table-toolbar">
-                <div class="table-toolbar-title">Invoices · @Model.Rows.Count</div>
-                <input type="search" class="form-control table-filter-input" data-table-filter="invoices-table" placeholder="Filter invoices" aria-label="Filter invoice rows" />
-            </div>
-            <div class="data-table-wrapper">
-                <table class="data-table" data-table-paginate="10" id="invoices-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Invoice</th>
-                            <th scope="col">Booking</th>
-                            <th scope="col">Customer</th>
-                            <th scope="col">Issued</th>
-                            <th scope="col">Due</th>
-                            <th scope="col">Total</th>
-                            <th scope="col">Paid</th>
-                            <th scope="col">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var invoice in Model.Rows)
-                        {
-                            <tr>
-                                <td><a class="mono" href="/Invoice/Details/@invoice.InvoiceId">@invoice.InvoiceCode</a></td>
-                                <td class="mono">@invoice.BookingCode</td>
-                                <td>@invoice.CustomerName</td>
-                                <td>@invoice.IssueDate.ToString("yyyy-MM-dd")</td>
-                                <td>@invoice.DueDate.ToString("yyyy-MM-dd")</td>
-                                <td>@invoice.TotalAmount.ToString("N2") @invoice.Currency</td>
-                                <td>@invoice.PaidAmount.ToString("N2") @invoice.Currency</td>
-                                <td><span class="status-pill @PillFor(invoice.Status)">@invoice.Status</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Issued</th><th>Due</th><th>Payment status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td class="mono">#@row.InvoiceId</td>
+                    <td>@row.CustomerName</td>
+                    <td class="mono">@row.Amount.ToString("0.##")</td>
+                    <td class="mono">@row.IssueDate.ToString("yyyy-MM-dd")</td>
+                    <td class="mono">@row.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td><span class="status-pill @(row.IsOverdue ? "status-pill-danger" : "")">@(row.IsOverdue ? "Overdue" : row.PaymentStatus)</span></td>
+                    <td><a class="btn btn-sm btn-secondary" href="/Invoice/Details/@row.InvoiceId">Details</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
     </div>
 </div>

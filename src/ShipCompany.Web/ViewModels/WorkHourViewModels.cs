@@ -1,26 +1,25 @@
 using System.ComponentModel.DataAnnotations;
-using ShipCompany.Application.Services;
+using ShipCompany.Application.Models;
 
 namespace ShipCompany.Web.ViewModels;
 
 public sealed class WorkHourIndexViewModel
 {
     public int? CrewId { get; set; }
-    public IReadOnlyList<WorkHourRow> Rows { get; set; } = Array.Empty<WorkHourRow>();
+    public IReadOnlyList<CrewAssignmentRow> Rows { get; set; } = Array.Empty<CrewAssignmentRow>();
 }
 
 public sealed class WorkHourFormViewModel
 {
-    public int WorkHourId { get; set; }
+    [Required]
     public int CrewMemberId { get; set; }
-    public string CrewName { get; set; } = string.Empty;
 
     [Required]
-    public DateTime WorkDate { get; set; } = DateTime.UtcNow.Date;
+    public int VoyageId { get; set; }
 
-    [Range(0.01, 24)]
-    public decimal HoursWorked { get; set; } = 8;
+    public string CrewName { get; set; } = string.Empty;
+    public string VoyageLabel { get; set; } = string.Empty;
 
-    [StringLength(300)]
-    public string? TaskDescription { get; set; }
+    [Range(0, 24)]
+    public decimal HoursWorked { get; set; }
 }

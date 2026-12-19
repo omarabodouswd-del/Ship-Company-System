@@ -6,14 +6,23 @@ using ShipCompany.Infrastructure.Persistence;
 
 namespace ShipCompany.Infrastructure.Services;
 
-public class CargoService : ICargoService
+public sealed class CargoService : ICargoService
 {
+    private static readonly string[] ShipmentStatuses = { "Received", "Loaded", "In Transit", "Discharged", "Delivered", "Held" };
+
     private static readonly Dictionary<string, string[]> ShipmentTransitions = new()
     {
-        ["Pending"] = new[] { "InTransit", "Cancelled" },
-        ["InTransit"] = new[] { "Delivered", "Delayed", "Lost", "Cancelled" },
-        ["Delayed"] = new[] { "InTransit", "Delivered", "Lost", "Cancelled" }
+        ["Received"] = new[] { "Loaded", "Held" },
+        ["Loaded"] = new[] { "In Transit", "Held" },
+        ["In Transit"] = new[] { "Discharged", "Held" },
+        ["Discharged"] = new[] { "Delivered", "Held" },
+        ["Held"] = new[] { "Received" }
     };
+
+    private static readonly string[] ContainerSizes = { "20ft", "40ft", "40ft HC" };
+    private static readonly string[] ContainerTypes = { "Dry", "Reefer", "Open Top", "Flat Rack", "Tank" };
+    private static readonly string[] ContainerStatuses = { "At Yard", "Loaded", "In Transit", "Discharged", "Empty" };
+    private static readonly string[] ClaimStatuses = { "Open", "Under Review", "Resolved", "Rejected" };
 
     private readonly ShipCompanyDbContext _db;
 
@@ -24,85 +33,128 @@ public class CargoService : ICargoService
 
     public async Task<IReadOnlyList<ShipmentListRow>> ListShipmentsAsync(int? customerId, CancellationToken cancellationToken = default)
     {
-        var query =
-            from s in _db.Shipments.AsNoTracking()
-            join b in _db.Bookings.AsNoTracking() on s.BookingId equals b.BookingId
-            join c in _db.Customers.AsNoTracking() on b.CustomerId equals c.UserId
-            join u in _db.Users.AsNoTracking() on c.UserId equals u.UserId
-            join v in _db.Voyages.AsNoTracking() on s.VoyageId equals v.VoyageId
-            where customerId == null || b.CustomerId == customerId
-            orderby s.ShipmentId descending
-            select new ShipmentListRow(s.ShipmentId, s.ShipmentCode, b.BookingId, b.BookingCode, v.VoyageCode, u.FullName, s.Description, s.WeightTons, s.VolumeM3, s.Status);
+        var query = _db.Shipments.AsNoTracking()
+            .Join(_db.Bookings, s => s.BookingId, b => b.BookingId, (s, b) => new { s, b })
+            .Join(_db.Customers, x => x.b.CustomerId, c => c.UserId, (x, c) => new { x.s, x.b, c })
+            .Join(_db.Users, x => x.c.UserId, u => u.UserId, (x, u) => new { x.s, x.b, u });
+        if (customerId is > 0)
+        {
+            query = query.Where(x => x.b.CustomerId == customerId);
+        }
 
-        return await query.ToListAsync(cancellationToken);
+        return await query
+            .OrderByDescending(x => x.s.HandledOn)
+            .Select(x => new ShipmentListRow(
+                x.s.ShipmentId,
+                x.s.BookingId,
+                x.u.FullName,
+                x.b.VoyageId,
+                x.s.CargoType,
+                x.s.Weight,
+                x.s.Volume,
+                x.s.ContainerCount,
+                x.s.Status,
+                x.s.CustomsStatus,
+                x.s.CustomsDocument,
+                "",
+                x.s.HandledOn))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<ShipmentListRow?> GetShipmentRowAsync(int shipmentId, CancellationToken cancellationToken = default)
     {
-        return (await ListShipmentsAsync(null, cancellationToken)).FirstOrDefault(s => s.ShipmentId == shipmentId);
+        var rows = await ListShipmentsAsync(null, cancellationToken);
+        return rows.FirstOrDefault(s => s.ShipmentId == shipmentId);
     }
 
     public async Task SaveShipmentAsync(Shipment shipment, CancellationToken cancellationToken = default)
     {
-        if (shipment.WeightTons <= 0 || shipment.VolumeM3 <= 0)
+        if (!await _db.Bookings.AnyAsync(b => b.BookingId == shipment.BookingId, cancellationToken))
         {
-            throw new InvalidOperationException("Shipment weight and volume must be positive.");
+            throw new InvalidOperationException("Booking not found.");
         }
 
-        var booking = await _db.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.BookingId == shipment.BookingId, cancellationToken)
-            ?? throw new InvalidOperationException("Booking not found.");
-
-        if (booking.VoyageId != shipment.VoyageId)
+        if (!await _db.PortAgents.AnyAsync(a => a.UserId == shipment.HandledByAgentID, cancellationToken))
         {
-            throw new InvalidOperationException("Shipment voyage must match the booking voyage.");
+            throw new InvalidOperationException("A handling port agent is required.");
         }
 
-        if (shipment.Status is not ("Pending" or "InTransit" or "Delivered" or "Delayed" or "Lost" or "Cancelled"))
+        if (string.IsNullOrWhiteSpace(shipment.CargoType))
+        {
+            throw new InvalidOperationException("The cargo type is required.");
+        }
+
+        if (shipment.Weight <= 0)
+        {
+            throw new InvalidOperationException("Shipment weight must be greater than 0.");
+        }
+
+        if (shipment.Volume <= 0)
+        {
+            throw new InvalidOperationException("Shipment volume must be greater than 0.");
+        }
+
+        if (shipment.ContainerCount <= 0)
+        {
+            throw new InvalidOperationException("Container count must be greater than 0.");
+        }
+
+        if (!ShipmentStatuses.Contains(shipment.Status))
         {
             throw new InvalidOperationException("Unknown shipment status.");
         }
 
-        if (await _db.Shipments.AnyAsync(s => s.ShipmentCode == shipment.ShipmentCode && s.ShipmentId != shipment.ShipmentId, cancellationToken))
-        {
-            throw new InvalidOperationException("A shipment with this code already exists.");
-        }
-
-        var vesselCapacity = await (
-            from v in _db.Voyages.AsNoTracking()
-            join ves in _db.Vessels.AsNoTracking() on v.VesselId equals ves.VesselId
-            where v.VoyageId == shipment.VoyageId
-            select new { ves.CapacityTons, ves.CapacityVolumeM3 }
-            ).FirstOrDefaultAsync(cancellationToken)
-            ?? throw new InvalidOperationException("Voyage not found.");
-
-        var load = await _db.Shipments.AsNoTracking()
-            .Where(s => s.VoyageId == shipment.VoyageId && s.ShipmentId != shipment.ShipmentId && s.Status != "Cancelled")
-            .GroupBy(s => 1)
-            .Select(g => new { Tons = g.Sum(s => s.WeightTons), M3 = g.Sum(s => s.VolumeM3) })
-            .FirstOrDefaultAsync(cancellationToken);
-        var loadTons = (load?.Tons ?? 0m) + shipment.WeightTons;
-        var loadM3 = (load?.M3 ?? 0m) + shipment.VolumeM3;
-
-        if (loadTons >= vesselCapacity.CapacityTons)
-        {
-            throw new InvalidOperationException("Shipment cargo weight would reach or exceed the vessel capacity for this voyage.");
-        }
-
-        if (loadM3 >= vesselCapacity.CapacityVolumeM3)
-        {
-            throw new InvalidOperationException("Shipment cargo volume would reach or exceed the vessel capacity for this voyage.");
-        }
+        await EnsureCapacityAsync(shipment, cancellationToken);
 
         if (shipment.ShipmentId == 0)
         {
+            shipment.HandledOn = DateTime.UtcNow;
             _db.Shipments.Add(shipment);
         }
         else
         {
-            _db.Shipments.Update(shipment);
+            var existing = await _db.Shipments.FirstOrDefaultAsync(s => s.ShipmentId == shipment.ShipmentId, cancellationToken)
+                ?? throw new InvalidOperationException("Shipment not found.");
+            existing.BookingId = shipment.BookingId;
+            existing.HandledByAgentID = shipment.HandledByAgentID;
+            existing.CargoType = shipment.CargoType;
+            existing.Weight = shipment.Weight;
+            existing.Volume = shipment.Volume;
+            existing.ContainerCount = shipment.ContainerCount;
+            existing.Status = shipment.Status;
+            existing.CustomsStatus = shipment.CustomsStatus;
+            existing.CustomsDocument = shipment.CustomsDocument;
         }
 
         await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task EnsureCapacityAsync(Shipment shipment, CancellationToken cancellationToken)
+    {
+        var booking = await _db.Bookings.AsNoTracking().FirstAsync(b => b.BookingId == shipment.BookingId, cancellationToken);
+        var voyageId = booking.VoyageId;
+        var vessel = await _db.Voyages.AsNoTracking()
+            .Where(v => v.VoyageId == voyageId)
+            .Join(_db.Vessels, v => v.VesselId, s => s.VesselId, (v, s) => s)
+            .FirstAsync(cancellationToken);
+
+        var totals = await _db.Shipments.AsNoTracking()
+            .Where(s => s.ShipmentId != shipment.ShipmentId
+                && s.Status != "Delivered"
+                && _db.Bookings.Any(b => b.BookingId == s.BookingId && b.VoyageId == voyageId))
+            .GroupBy(s => 1)
+            .Select(g => new
+            {
+                Weight = g.Sum(s => (decimal?)s.Weight) ?? 0,
+                Volume = g.Sum(s => (decimal?)s.Volume) ?? 0
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+        var weight = (totals?.Weight ?? 0) + shipment.Weight;
+        var volume = (totals?.Volume ?? 0) + shipment.Volume;
+        if (weight > vessel.CapacityTons || volume > vessel.CapacityVolumeM3)
+        {
+            throw new InvalidOperationException("Capacity exceeded: shipment weight/volume exceeds vessel capacity.");
+        }
     }
 
     public async Task TransitionShipmentAsync(int shipmentId, string toStatus, CancellationToken cancellationToken = default)
@@ -110,7 +162,12 @@ public class CargoService : ICargoService
         var shipment = await _db.Shipments.FirstOrDefaultAsync(s => s.ShipmentId == shipmentId, cancellationToken)
             ?? throw new InvalidOperationException("Shipment not found.");
 
-        if (!ShipmentTransitions.TryGetValue(shipment.Status, out var next) || !next.Contains(toStatus))
+        if (!ShipmentStatuses.Contains(toStatus))
+        {
+            throw new InvalidOperationException("Unknown shipment status.");
+        }
+
+        if (!ShipmentTransitions.TryGetValue(shipment.Status, out var allowed) || !allowed.Contains(toStatus))
         {
             throw new InvalidOperationException("Invalid shipment status transition.");
         }
@@ -121,14 +178,20 @@ public class CargoService : ICargoService
 
     public async Task<IReadOnlyList<ContainerListRow>> ListContainersAsync(CancellationToken cancellationToken = default)
     {
-        var query =
-            from c in _db.Containers.AsNoTracking()
-            join s in _db.Shipments.AsNoTracking() on c.CurrentShipmentId equals s.ShipmentId into sj
-            from s in sj.DefaultIfEmpty()
-            orderby c.ContainerCode
-            select new ContainerListRow(c.ContainerId, c.ContainerCode, c.ContainerType, c.MaxWeightTons, c.Status, s != null ? s.ShipmentCode : null);
-
-        return await query.ToListAsync(cancellationToken);
+        return await _db.Containers.AsNoTracking()
+            .GroupJoin(_db.Shipments, c => c.ShipmentId, s => s.ShipmentId, (c, s) => new { c, s = s.FirstOrDefault() })
+            .OrderBy(x => x.c.ContainerNumber)
+            .Select(x => new ContainerListRow(
+                x.c.ContainerId,
+                x.c.ContainerNumber,
+                x.c.Size,
+                x.c.ContainerType,
+                x.c.Status,
+                x.c.YardLocation,
+                x.c.ShipmentId,
+                x.s == null ? null : "Shipment " + x.s.ShipmentId + " · " + x.s.CargoType,
+                x.c.AssignedOn))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<Container?> GetContainerAsync(int containerId, CancellationToken cancellationToken = default)
@@ -138,38 +201,52 @@ public class CargoService : ICargoService
 
     public async Task SaveContainerAsync(Container container, CancellationToken cancellationToken = default)
     {
-        if (container.MaxWeightTons <= 0)
+        if (string.IsNullOrWhiteSpace(container.ContainerNumber))
         {
-            throw new InvalidOperationException("Container max weight must be positive.");
+            throw new InvalidOperationException("The container number is required.");
         }
 
-        if (container.ContainerType is not ("20ft Standard" or "40ft Standard" or "40ft High Cube" or "Reefer" or "Open Top"))
+        if (!ContainerSizes.Contains(container.Size))
+        {
+            throw new InvalidOperationException("Unknown container size.");
+        }
+
+        if (!ContainerTypes.Contains(container.ContainerType))
         {
             throw new InvalidOperationException("Unknown container type.");
         }
 
-        if (container.Status is not ("Empty" or "Loading" or "InTransit" or "AtPort" or "UnderMaintenance"))
+        if (!ContainerStatuses.Contains(container.Status))
         {
             throw new InvalidOperationException("Unknown container status.");
         }
 
-        if (await _db.Containers.AnyAsync(c => c.ContainerCode == container.ContainerCode && c.ContainerId != container.ContainerId, cancellationToken))
-        {
-            throw new InvalidOperationException("A container with this code already exists.");
-        }
-
-        if (container.CurrentShipmentId is int shipmentId && !await _db.Shipments.AnyAsync(s => s.ShipmentId == shipmentId, cancellationToken))
+        if (container.ShipmentId is > 0 && !await _db.Shipments.AnyAsync(s => s.ShipmentId == container.ShipmentId, cancellationToken))
         {
             throw new InvalidOperationException("Shipment not found.");
         }
 
+        if (await _db.Containers.AnyAsync(c => c.ContainerNumber == container.ContainerNumber && c.ContainerId != container.ContainerId, cancellationToken))
+        {
+            throw new InvalidOperationException("That container number is already registered.");
+        }
+
         if (container.ContainerId == 0)
         {
+            container.AssignedOn = container.ShipmentId is > 0 ? DateTime.UtcNow : null;
             _db.Containers.Add(container);
         }
         else
         {
-            _db.Containers.Update(container);
+            var existing = await _db.Containers.FirstOrDefaultAsync(c => c.ContainerId == container.ContainerId, cancellationToken)
+                ?? throw new InvalidOperationException("Container not found.");
+            existing.ContainerNumber = container.ContainerNumber;
+            existing.Size = container.Size;
+            existing.ContainerType = container.ContainerType;
+            existing.Status = container.Status;
+            existing.YardLocation = container.YardLocation;
+            existing.ShipmentId = container.ShipmentId;
+            existing.AssignedOn = container.ShipmentId is > 0 ? (existing.AssignedOn ?? DateTime.UtcNow) : null;
         }
 
         await _db.SaveChangesAsync(cancellationToken);
@@ -177,32 +254,41 @@ public class CargoService : ICargoService
 
     public async Task<IReadOnlyList<ClaimListRow>> ListClaimsAsync(int? customerId, CancellationToken cancellationToken = default)
     {
-        var query =
-            from cl in _db.CargoClaims.AsNoTracking()
-            join s in _db.Shipments.AsNoTracking() on cl.ShipmentId equals s.ShipmentId
-            join b in _db.Bookings.AsNoTracking() on s.BookingId equals b.BookingId
-            where customerId == null || b.CustomerId == customerId
-            orderby cl.CargoClaimId descending
-            select new ClaimListRow(cl.CargoClaimId, cl.ClaimCode, s.ShipmentCode, cl.ClaimDate, cl.ClaimAmount, cl.Description, cl.Status, cl.ResolutionDate);
+        var query = _db.CargoClaims.AsNoTracking()
+            .Join(_db.Customers, c => c.CustomerId, cu => cu.UserId, (c, cu) => new { c, cu })
+            .Join(_db.Users, x => x.cu.UserId, u => u.UserId, (x, u) => new { x.c, u });
+        if (customerId is > 0)
+        {
+            query = query.Where(x => x.c.CustomerId == customerId);
+        }
 
-        return await query.ToListAsync(cancellationToken);
+        return await query
+            .OrderByDescending(x => x.c.ClaimDate)
+            .Select(x => new ClaimListRow(
+                x.c.ClaimId,
+                x.c.CustomerId,
+                x.u.FullName,
+                x.c.ShipmentId,
+                x.c.ClaimType,
+                x.c.ClaimDate,
+                x.c.Description,
+                x.c.Status,
+                x.c.Resolution,
+                x.c.ResolvedOn))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<ClaimListRow?> GetClaimRowAsync(int cargoClaimId, CancellationToken cancellationToken = default)
     {
-        return (await ListClaimsAsync(null, cancellationToken)).FirstOrDefault(c => c.CargoClaimId == cargoClaimId);
+        var rows = await ListClaimsAsync(null, cancellationToken);
+        return rows.FirstOrDefault(c => c.ClaimId == cargoClaimId);
     }
 
     public async Task SubmitClaimAsync(CargoClaim claim, CancellationToken cancellationToken = default)
     {
-        if (claim.ClaimAmount <= 0)
+        if (!await _db.Customers.AnyAsync(c => c.UserId == claim.CustomerId, cancellationToken))
         {
-            throw new InvalidOperationException("Claim amount must be positive.");
-        }
-
-        if (claim.ClaimDate > DateTime.UtcNow.Date)
-        {
-            throw new InvalidOperationException("Claim date cannot be in the future.");
+            throw new InvalidOperationException("Customer not found.");
         }
 
         if (!await _db.Shipments.AnyAsync(s => s.ShipmentId == claim.ShipmentId, cancellationToken))
@@ -210,59 +296,55 @@ public class CargoService : ICargoService
             throw new InvalidOperationException("Shipment not found.");
         }
 
-        var now = DateTime.UtcNow;
-        var nextSequence = (await _db.CargoClaims.MaxAsync(c => (int?)c.CargoClaimId, cancellationToken) ?? 0) + 1;
-        claim.ClaimCode = $"CLM-{now:yyyy}-{nextSequence:00000}";
-        claim.Status = "Submitted";
-        claim.ResolutionDate = null;
+        if (string.IsNullOrWhiteSpace(claim.ClaimType))
+        {
+            throw new InvalidOperationException("The claim type is required.");
+        }
+
+        if (claim.ClaimDate == default)
+        {
+            throw new InvalidOperationException("The claim date is required.");
+        }
+
+        claim.Status = "Open";
         _db.CargoClaims.Add(claim);
         await _db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DecideClaimAsync(int cargoClaimId, string decision, CancellationToken cancellationToken = default)
+    public async Task DecideClaimAsync(int cargoClaimId, string decision, string? resolution, CancellationToken cancellationToken = default)
     {
-        var claim = await _db.CargoClaims.FirstOrDefaultAsync(c => c.CargoClaimId == cargoClaimId, cancellationToken)
+        var claim = await _db.CargoClaims.FirstOrDefaultAsync(c => c.ClaimId == cargoClaimId, cancellationToken)
             ?? throw new InvalidOperationException("Claim not found.");
 
-        switch (decision)
+        var target = (decision ?? string.Empty).Trim().ToLowerInvariant() switch
         {
-            case "StartReview":
-                if (claim.Status != "Submitted")
-                {
-                    throw new InvalidOperationException("Only submitted claims can start review.");
-                }
+            "review" => "Under Review",
+            "resolve" => "Resolved",
+            "reject" => "Rejected",
+            _ => throw new InvalidOperationException("Invalid claim status transition.")
+        };
 
-                claim.Status = "UnderReview";
-                break;
-            case "Approve":
-                if (claim.Status != "UnderReview")
-                {
-                    throw new InvalidOperationException("Only claims under review can be approved.");
-                }
+        var allowed = claim.Status switch
+        {
+            "Open" => new[] { "Under Review", "Resolved", "Rejected" },
+            "Under Review" => new[] { "Resolved", "Rejected" },
+            _ => Array.Empty<string>()
+        };
+        if (!allowed.Contains(target))
+        {
+            throw new InvalidOperationException("Invalid claim status transition.");
+        }
 
-                claim.Status = "Approved";
-                claim.ResolutionDate = DateTime.UtcNow.Date;
-                break;
-            case "Reject":
-                if (claim.Status is not ("Submitted" or "UnderReview"))
-                {
-                    throw new InvalidOperationException("Only submitted or reviewing claims can be rejected.");
-                }
+        if (!ClaimStatuses.Contains(target))
+        {
+            throw new InvalidOperationException("Unknown claim status.");
+        }
 
-                claim.Status = "Rejected";
-                claim.ResolutionDate = DateTime.UtcNow.Date;
-                break;
-            case "Settle":
-                if (claim.Status != "Approved")
-                {
-                    throw new InvalidOperationException("Only approved claims can be settled.");
-                }
-
-                claim.Status = "Settled";
-                claim.ResolutionDate = DateTime.UtcNow.Date;
-                break;
-            default:
-                throw new InvalidOperationException("Unknown claim decision.");
+        claim.Status = target;
+        if (target is "Resolved" or "Rejected")
+        {
+            claim.Resolution = resolution;
+            claim.ResolvedOn = DateTime.UtcNow.Date;
         }
 
         await _db.SaveChangesAsync(cancellationToken);

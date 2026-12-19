@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
 using ShipCompany.Web.ViewModels;
+using ShipCompany.Application.Abstractions;
+using ShipCompany.Domain.Entities;
 
 namespace ShipCompany.Web.Controllers;
 
@@ -11,10 +12,12 @@ namespace ShipCompany.Web.Controllers;
 public class VesselController : Controller
 {
     private readonly IFleetService _fleet;
+    private readonly IRepository<User> _users;
 
-    public VesselController(IFleetService fleet)
+    public VesselController(IFleetService fleet, IRepository<User> users)
     {
         _fleet = fleet;
+        _users = users;
     }
 
     [HttpGet]
@@ -41,11 +44,9 @@ public class VesselController : Controller
             VesselTypeId = vessel?.VesselTypeId ?? 0,
             CapacityTons = vessel?.CapacityTons ?? 0,
             CapacityVolumeM3 = vessel?.CapacityVolumeM3 ?? 0,
-            BuildYear = vessel?.BuildYear ?? 2020,
-            Status = vessel?.Status ?? "Active",
-            HomePortId = vessel?.HomePortId ?? 0
+            BuildYear = vessel?.BuildYear ?? DateTime.UtcNow.Year,
+            Status = vessel?.Status ?? "Active"
         };
-
         return View(await PopulateAsync(model));
     }
 
@@ -57,7 +58,9 @@ public class VesselController : Controller
         {
             try
             {
-                await _fleet.SaveVesselAsync(model.ToEntity());
+                var entity = model.ToEntity();
+                entity.RegisteredByAdminID = await CurrentUserIdAsync();
+                await _fleet.SaveVesselAsync(entity);
                 TempData["StatusMessage"] = "Vessel saved.";
                 TempData["StatusTone"] = "success";
                 return RedirectToAction(nameof(Index));
@@ -78,7 +81,6 @@ public class VesselController : Controller
     private async Task<VesselFormViewModel> PopulateAsync(VesselFormViewModel model)
     {
         var types = await _fleet.ListVesselTypesAsync();
-        var ports = await _fleet.ListPortsAsync();
         return new VesselFormViewModel
         {
             VesselId = model.VesselId,
@@ -89,11 +91,17 @@ public class VesselController : Controller
             CapacityVolumeM3 = model.CapacityVolumeM3,
             BuildYear = model.BuildYear,
             Status = model.Status,
-            HomePortId = model.HomePortId,
-            VesselTypes = types.Select(t => new SelectListItem($"{t.Name}", t.VesselTypeId.ToString(), t.VesselTypeId == model.VesselTypeId)).ToList(),
-            Ports = ports.Select(p => new SelectListItem($"{p.Name} ({p.Code})", p.PortId.ToString(), p.PortId == model.HomePortId)).ToList(),
-            Statuses = new List<string> { "Active", "UnderMaintenance", "Retired" }
-                .Select(status => new SelectListItem(status, status, status == model.Status)).ToList()
+            RegisteredByAdminID = model.RegisteredByAdminID,
+            VesselTypes = types.Select(t => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(t.Name, t.VesselTypeId.ToString(), t.VesselTypeId == model.VesselTypeId)).ToList(),
+            Statuses = new List<string> { "Active", "In Port", "Maintenance", "Laid Up", "Retired" }
+                .Select(s => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(s, s, s == model.Status)).ToList()
         };
+    }
+
+    private async Task<int> CurrentUserIdAsync()
+    {
+        var userName = User.Identity?.Name ?? string.Empty;
+        var matches = await _users.ListAsync(u => u.UserName == userName);
+        return matches.SingleOrDefault()?.UserId ?? 0;
     }
 }

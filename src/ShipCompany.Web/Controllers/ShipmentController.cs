@@ -14,11 +14,15 @@ public class ShipmentController : Controller
 {
     private readonly ICargoService _cargo;
     private readonly IRepository<Booking> _bookings;
+    private readonly IRepository<PortAgent> _agents;
+    private readonly IRepository<User> _users;
 
-    public ShipmentController(ICargoService cargo, IRepository<Booking> bookings)
+    public ShipmentController(ICargoService cargo, IRepository<Booking> bookings, IRepository<PortAgent> agents, IRepository<User> users)
     {
         _cargo = cargo;
         _bookings = bookings;
+        _agents = agents;
+        _users = users;
     }
 
     [HttpGet]
@@ -37,17 +41,24 @@ public class ShipmentController : Controller
             return NotFound();
         }
 
+        Shipment? entity = null;
+        if (id != 0)
+        {
+            entity = await _cargo.GetShipmentRowAsync(id) is null ? null : null;
+        }
+
         var model = new ShipmentFormViewModel
         {
             ShipmentId = id,
-            ShipmentCode = row?.ShipmentCode ?? string.Empty,
-            BookingId = row?.BookingId ?? 0,
-            Description = row?.Description,
-            WeightTons = row?.WeightTons ?? 0,
-            VolumeM3 = row?.VolumeM3 ?? 0,
-            Status = row?.Status ?? "Pending"
+            BookingId = 0,
+            HandledByAgentID = 0,
+            CargoType = string.Empty,
+            Weight = 0,
+            Volume = 0,
+            ContainerCount = 1,
+            Status = "Received",
+            CustomsStatus = "Pending"
         };
-
         return View(await PopulateAsync(model));
     }
 
@@ -59,18 +70,19 @@ public class ShipmentController : Controller
         {
             try
             {
-                var booking = await _bookings.GetAsync(model.BookingId)
-                    ?? throw new InvalidOperationException("Booking not found.");
                 await _cargo.SaveShipmentAsync(new Shipment
                 {
                     ShipmentId = model.ShipmentId,
-                    ShipmentCode = model.ShipmentCode,
                     BookingId = model.BookingId,
-                    VoyageId = booking.VoyageId,
-                    Description = model.Description,
-                    WeightTons = model.WeightTons,
-                    VolumeM3 = model.VolumeM3,
-                    Status = model.Status
+                    HandledByAgentID = model.HandledByAgentID,
+                    CargoType = model.CargoType,
+                    Weight = model.Weight,
+                    Volume = model.Volume,
+                    ContainerCount = model.ContainerCount,
+                    Status = model.Status,
+                    CustomsStatus = model.CustomsStatus,
+                    CustomsDocument = model.CustomsDocument,
+                    HandledOn = DateTime.UtcNow
                 });
                 TempData["StatusMessage"] = "Shipment saved.";
                 TempData["StatusTone"] = "success";
@@ -98,7 +110,7 @@ public class ShipmentController : Controller
             return NotFound();
         }
 
-        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Shipments", "/Shipment"), new(row.ShipmentCode, null) };
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Shipments", "/Shipment"), new("Shipment #" + row.ShipmentId, null) };
         return View(new ShipmentDetailsViewModel { Row = row, LegalTransitions = LegalTransitions(row.Status) });
     }
 
@@ -124,19 +136,28 @@ public class ShipmentController : Controller
     private async Task<ShipmentFormViewModel> PopulateAsync(ShipmentFormViewModel model)
     {
         var bookings = await _bookings.ListAsync();
+        var agents = await _agents.ListAsync();
+        var users = await _users.ListAsync();
         return new ShipmentFormViewModel
         {
             ShipmentId = model.ShipmentId,
-            ShipmentCode = model.ShipmentCode,
             BookingId = model.BookingId,
-            Description = model.Description,
-            WeightTons = model.WeightTons,
-            VolumeM3 = model.VolumeM3,
+            HandledByAgentID = model.HandledByAgentID,
+            CargoType = model.CargoType,
+            Weight = model.Weight,
+            Volume = model.Volume,
+            ContainerCount = model.ContainerCount,
             Status = model.Status,
-            Bookings = bookings.Where(b => b.Status != "Cancelled").OrderByDescending(b => b.BookingId)
-                .Select(b => new SelectListItem(b.BookingCode, b.BookingId.ToString(), b.BookingId == model.BookingId)).ToList(),
-            Statuses = new List<string> { "Pending", "InTransit", "Delivered", "Delayed", "Lost", "Cancelled" }
-                .Select(status => new SelectListItem(status, status, status == model.Status)).ToList()
+            CustomsStatus = model.CustomsStatus,
+            CustomsDocument = model.CustomsDocument,
+            Bookings = bookings.OrderByDescending(b => b.BookingId)
+                .Select(b => new SelectListItem("Booking #" + b.BookingId, b.BookingId.ToString(), b.BookingId == model.BookingId)).ToList(),
+            Agents = agents
+                .Select(a => new SelectListItem(users.FirstOrDefault(u => u.UserId == a.UserId)?.FullName ?? a.UserId.ToString(), a.UserId.ToString(), a.UserId == model.HandledByAgentID)).ToList(),
+            Statuses = new List<string> { "Received", "Loaded", "In Transit", "Discharged", "Delivered", "Held" }
+                .Select(status => new SelectListItem(status, status, status == model.Status)).ToList(),
+            CustomsStatuses = new List<string> { "Pending", "Cleared", "Held", "Rejected" }
+                .Select(status => new SelectListItem(status, status, status == model.CustomsStatus)).ToList()
         };
     }
 
@@ -144,9 +165,11 @@ public class ShipmentController : Controller
     {
         return status switch
         {
-            "Pending" => new[] { "InTransit", "Cancelled" },
-            "InTransit" => new[] { "Delivered", "Delayed", "Lost", "Cancelled" },
-            "Delayed" => new[] { "InTransit", "Delivered", "Lost", "Cancelled" },
+            "Received" => new[] { "Loaded", "Held" },
+            "Loaded" => new[] { "In Transit", "Held" },
+            "In Transit" => new[] { "Discharged", "Held" },
+            "Discharged" => new[] { "Delivered", "Held" },
+            "Held" => new[] { "Received" },
             _ => Array.Empty<string>()
         };
     }

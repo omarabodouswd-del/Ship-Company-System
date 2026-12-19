@@ -1,78 +1,47 @@
-@model RouteDetailsViewModel
+@model ShipCompany.Web.ViewModels.RouteDetailsViewModel
 @{
-    ViewData["Title"] = Model.Route.Name;
+    ViewData["Title"] = "Route details";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
-    Title = Model.Route.Name,
-    Subtitle = Model.Route.OriginPort + " to " + Model.Route.DestinationPort,
+    Title = "Route details",
+    Subtitle = Model.Route.Name,
     Actions = new List<ActionButtonViewModel>
     {
-        new() { Text = "Edit route", Url = "/Route/Form/" + Model.Route.RouteId, Variant = "secondary" },
-        new() { Text = "Back to routes", Url = "/Route", Variant = "secondary" }
+        new() { Text = "Back to routes", Url = "/Route", Variant = "secondary" },
+        new() { Text = "Edit route", Url = "/Route/Form/" + Model.Route.RouteId, Variant = "primary" }
     }
 })" />
-@if (TempData["StatusMessage"] is string statusMessage)
-{
-    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Route stops", Message = statusMessage })" />
-}
 <div class="card mt-4">
+    <div class="card-header">Route stops</div>
     <div class="card-body">
-        <div class="table-toolbar">
-            <div class="table-toolbar-title">Intermediate stops · @Model.Stops.Count</div>
-        </div>
-        @if (Model.Stops.Count == 0)
-        {
-            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No intermediate stops", Message = "This route runs direct. Add a stop below if the lane calls at extra ports." })" />
-        }
-        else
-        {
-            <div class="data-table-wrapper">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Order</th>
-                            <th scope="col">Port</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var stop in Model.Stops)
-                        {
-                            <tr>
-                                <td>@stop.StopOrder</td>
-                                <td>@stop.PortName</td>
-                                <td>
-                                    <form asp-controller="Route" asp-action="RemoveStop" method="post" class="d-inline">
-                                        <input type="hidden" name="routeStopId" value="@stop.RouteStopId" />
-                                        <input type="hidden" name="routeId" value="@stop.RouteId" />
-                                        <button type="submit" class="btn btn-danger">Remove</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Order</th><th>Port</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var stop in Model.Stops)
+            {
+                <tr>
+                    <td class="mono">@stop.StopOrder</td>
+                    <td>@stop.PortName</td>
+                    <td>
+                        <form asp-controller="Route" asp-action="RemoveStop" asp-route-routeId="@Model.Route.RouteId" method="post" class="inline-form">
+                            <input type="hidden" name="portId" value="@stop.PortId" />
+                            <input type="hidden" name="stopOrder" value="@stop.StopOrder" />
+                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <form asp-controller="Route" asp-action="AddStop" asp-route-routeId="@Model.Route.RouteId" method="post" class="inline-form-dates mt-4">
+            <div class="form-field">
+                <label class="form-label" for="portId">Port</label>
+                <select class="form-control" id="portId" name="portId" asp-items="Model.Ports"></select>
             </div>
-        }
-    </div>
-</div>
-<div class="card mt-4">
-    <div class="card-body">
-        <div class="table-toolbar">
-            <div class="table-toolbar-title">Add a stop</div>
-        </div>
-        <form asp-controller="Route" asp-action="AddStop" method="post">
-            <input type="hidden" name="RouteId" value="@Model.Route.RouteId" />
-            <div class="mb-3">
-                <label class="form-label" for="PortId">Port</label>
-                <select id="PortId" name="PortId" asp-items="Model.Ports" class="form-control">
-                    <option value="">Select a port...</option>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="StopOrder">Stop order</label>
-                <input id="StopOrder" name="StopOrder" type="number" min="1" class="form-control" />
+            <div class="form-field">
+                <label class="form-label" for="stopOrder">Stop order</label>
+                <input class="form-control" id="stopOrder" name="stopOrder" />
             </div>
             <button type="submit" class="btn btn-primary">Add stop</button>
         </form>

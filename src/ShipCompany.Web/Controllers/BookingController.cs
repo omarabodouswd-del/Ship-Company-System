@@ -67,8 +67,8 @@ public class BookingController : Controller
         {
             try
             {
-                var booking = await _bookings.RegisterBookingAsync(resolvedCustomerId, model.VoyageId, model.TotalWeightTons, model.TotalVolumeM3, model.Notes);
-                TempData["StatusMessage"] = $"Booking {booking.BookingCode} has been registered.";
+                var booking = await _bookings.RegisterBookingAsync(resolvedCustomerId, model.VoyageId, model.BookingDate, model.CutoffDate);
+                TempData["StatusMessage"] = $"Booking #{booking.BookingId} has been registered.";
                 TempData["StatusTone"] = "success";
                 return RedirectToAction(nameof(Details), new { id = booking.BookingId });
             }
@@ -101,7 +101,7 @@ public class BookingController : Controller
             return Forbid();
         }
 
-        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Bookings", "/Booking"), new(row.BookingCode, null) };
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Bookings", "/Booking"), new("Booking #" + row.BookingId, null) };
         return View(new BookingDetailsViewModel { Row = row, CanCancel = row.CanCancel });
     }
 
@@ -123,7 +123,7 @@ public class BookingController : Controller
         try
         {
             await _bookings.CancelBookingAsync(id);
-            TempData["StatusMessage"] = $"Booking {row.BookingCode} has been cancelled.";
+            TempData["StatusMessage"] = $"Booking #{row.BookingId} has been cancelled.";
             TempData["StatusTone"] = "success";
         }
         catch (InvalidOperationException ex)
@@ -146,7 +146,7 @@ public class BookingController : Controller
         var voyageItems = voyages
             .Where(v => v.IsBookable || v.VoyageId == model.VoyageId)
             .Select(v => new SelectListItem(
-                $"{v.VoyageCode} · {v.VesselName} · {v.OriginPort} to {v.DestinationPort} · departs {v.DepartureDate:yyyy-MM-dd} · free {v.RemainingTons:0.##} t / {v.RemainingVolumeM3:0.##} m3",
+                $"Voyage {v.VoyageId} · {v.VesselName} · {v.OriginPort} to {v.DestinationPort} · departs {v.DepartureDate:yyyy-MM-dd} · free {v.RemainingTons:0.##} t / {v.RemainingVolumeM3:0.##} m3",
                 v.VoyageId.ToString(),
                 v.VoyageId == model.VoyageId))
             .ToList();
@@ -166,9 +166,8 @@ public class BookingController : Controller
         return new BookingCreateViewModel
         {
             VoyageId = model.VoyageId,
-            TotalWeightTons = model.TotalWeightTons,
-            TotalVolumeM3 = model.TotalVolumeM3,
-            Notes = model.Notes,
+            BookingDate = model.BookingDate,
+            CutoffDate = model.CutoffDate,
             CustomerId = model.CustomerId,
             Voyages = voyageItems,
             Customers = customerItems

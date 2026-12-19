@@ -52,7 +52,6 @@ public sealed class UserAdminService : IUserAdminService
                 PhoneNumber = user.PhoneNumber,
                 Role = await ResolveRoleAsync(user.UserId, cancellationToken),
                 IsActive = user.IsActive,
-                MustChangePassword = user.MustChangePassword,
                 CreatedAt = user.CreatedAt,
             });
         }
@@ -122,7 +121,6 @@ public sealed class UserAdminService : IUserAdminService
         }
 
         user.PasswordHash = _passwordHasher.Hash(newPassword);
-        user.MustChangePassword = true;
         _users.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }

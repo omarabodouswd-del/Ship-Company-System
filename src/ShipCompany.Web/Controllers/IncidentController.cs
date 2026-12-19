@@ -2,114 +2,113 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
-using ShipCompany.Domain.Entities;
 using ShipCompany.Web.ViewModels;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using ShipCompany.Application.Abstractions;
+using ShipCompany.Domain.Entities;
 
 namespace ShipCompany.Web.Controllers;
 
 [Authorize(Roles = Roles.Admin)]
-public sealed class IncidentController : Controller
+public class IncidentController : Controller
 {
     private readonly IIncidentService _incidents;
+    private readonly IFleetService _fleet;
+    private readonly IRepository<PortAgent> _agents;
+    private readonly IRepository<Shipment> _shipments;
+    private readonly IRepository<User> _users;
 
-    public IncidentController(IIncidentService incidents)
+    public IncidentController(IIncidentService incidents, IFleetService fleet, IRepository<PortAgent> agents, IRepository<Shipment> shipments, IRepository<User> users)
     {
         _incidents = incidents;
+        _fleet = fleet;
+        _agents = agents;
+        _shipments = shipments;
+        _users = users;
     }
 
-    public async Task<IActionResult> Index(int? vesselId)
+    [HttpGet]
+    public async Task<IActionResult> Index(int? portId)
     {
-        return View(new IncidentIndexViewModel
-        {
-            VesselId = vesselId,
-            Rows = await _incidents.ListIncidentsAsync(vesselId),
-        });
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Port incidents", null) };
+        return View(new IncidentIndexViewModel { PortId = portId, Rows = await _incidents.ListIncidentsAsync(portId) });
     }
 
+    [HttpGet]
     public async Task<IActionResult> Form(int? id)
     {
-        if (id is null)
+        var row = id is null ? null : await _incidents.GetIncidentRowAsync(id.Value);
+        if (id is not null && row is null)
         {
-            return View(new IncidentFormViewModel());
+            return NotFound();
         }
 
-        var row = await _incidents.GetIncidentRowAsync(id.Value);
-        if (row is null)
+        var model = new IncidentFormViewModel
         {
-            TempData["StatusMessage"] = "Incident not found.";
-            TempData["StatusTone"] = "warning";
-            return RedirectToAction(nameof(Index));
-        }
-
-        return View(new IncidentFormViewModel
-        {
-            IncidentId = row.IncidentId,
-            VesselId = row.VesselId,
-            VoyageId = row.VoyageId,
-            IncidentDate = row.IncidentDate,
-            IncidentType = row.IncidentType,
-            Severity = row.Severity,
-            Description = row.Description,
-            IncidentCode = row.IncidentCode,
-            IsResolved = row.IsResolved,
-        });
+            IncidentId = row?.IncidentId ?? 0,
+            PortId = row?.PortId ?? 0,
+            ShipmentId = row?.ShipmentId,
+            ReportedByAgentID = 0,
+            IncidentDate = row?.IncidentDate ?? DateTime.UtcNow.Date,
+            IncidentType = row?.IncidentType ?? string.Empty,
+            Severity = row?.Severity ?? "Low",
+            Description = row?.Description
+        };
+        return View(await PopulateAsync(model));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Form(IncidentFormViewModel model)
     {
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            return View(model);
+            try
+            {
+                await _incidents.SaveIncidentAsync(new PortIncident
+                {
+                    IncidentId = model.IncidentId,
+                    PortId = model.PortId,
+                    ShipmentId = model.ShipmentId,
+                    ReportedByAgentID = model.ReportedByAgentID,
+                    IncidentDate = model.IncidentDate.Date,
+                    IncidentType = model.IncidentType,
+                    Severity = model.Severity,
+                    Description = model.Description
+                });
+                TempData["StatusMessage"] = "Incident saved.";
+                TempData["StatusTone"] = "success";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (System.Data.Common.DbException)
+            {
+                ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
+            }
         }
 
-        try
-        {
-            var saved = await _incidents.SaveIncidentAsync(new Incident
-            {
-                IncidentId = model.IncidentId,
-                VesselId = model.VesselId,
-                VoyageId = model.VoyageId,
-                IncidentDate = model.IncidentDate,
-                IncidentType = model.IncidentType,
-                Severity = model.Severity,
-                Description = model.Description,
-            });
-            TempData["StatusMessage"] = saved.IncidentId == model.IncidentId && model.IncidentId != 0
-                ? "Incident updated."
-                : "Incident recorded.";
-            TempData["StatusTone"] = "success";
-            return RedirectToAction(nameof(Index));
-        }
-        catch (InvalidOperationException ex)
-        {
-            ModelState.AddModelError(string.Empty, ex.Message);
-            return View(model);
-        }
-        catch (System.Data.Common.DbException)
-        {
-            ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
-            return View(model);
-        }
+        return View(await PopulateAsync(model));
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Close(int id)
+    private async Task<IncidentFormViewModel> PopulateAsync(IncidentFormViewModel model)
     {
-        try
+        var ports = await _fleet.ListPortsAsync();
+        var agents = await _agents.ListAsync();
+        var users = await _users.ListAsync();
+        var shipments = await _shipments.ListAsync();
+        return new IncidentFormViewModel
         {
-            await _incidents.CloseIncidentAsync(id);
-            TempData["StatusMessage"] = "Incident marked resolved.";
-            TempData["StatusTone"] = "success";
-        }
-        catch (InvalidOperationException ex)
-        {
-            TempData["StatusMessage"] = ex.Message;
-            TempData["StatusTone"] = "danger";
-        }
-
-        return RedirectToAction(nameof(Index));
+            IncidentId = model.IncidentId,
+            PortId = model.PortId,
+            ShipmentId = model.ShipmentId,
+            ReportedByAgentID = model.ReportedByAgentID,
+            IncidentDate = model.IncidentDate,
+            IncidentType = model.IncidentType,
+            Severity = model.Severity,
+            Description = model.Description
+        };
     }
 }

@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
-using ShipCompany.Domain.Entities;
 using ShipCompany.Web.ViewModels;
 
 namespace ShipCompany.Web.Controllers;
@@ -26,29 +25,23 @@ public sealed class WorkHourController : Controller
         });
     }
 
-    public async Task<IActionResult> Form(int? id, int? crewId)
+    public async Task<IActionResult> Form(int crewId, int voyageId)
     {
-        if (id is null)
-        {
-            return View(new WorkHourFormViewModel { CrewMemberId = crewId ?? 0 });
-        }
-
-        var row = await _workHours.GetRowAsync(id.Value);
+        var row = await _workHours.GetRowAsync(crewId, voyageId);
         if (row is null)
         {
-            TempData["StatusMessage"] = "Work hour entry not found.";
+            TempData["StatusMessage"] = "Crew assignment not found.";
             TempData["StatusTone"] = "warning";
             return RedirectToAction(nameof(Index));
         }
 
         return View(new WorkHourFormViewModel
         {
-            WorkHourId = row.WorkHourId,
             CrewMemberId = row.CrewMemberId,
+            VoyageId = row.VoyageId,
             CrewName = row.CrewName,
-            WorkDate = row.WorkDate,
+            VoyageLabel = row.VoyageLabel,
             HoursWorked = row.HoursWorked,
-            TaskDescription = row.TaskDescription,
         });
     }
 
@@ -63,19 +56,10 @@ public sealed class WorkHourController : Controller
 
         try
         {
-            var saved = await _workHours.SaveAsync(new WorkHour
-            {
-                WorkHourId = model.WorkHourId,
-                CrewMemberId = model.CrewMemberId,
-                WorkDate = model.WorkDate.Date,
-                HoursWorked = model.HoursWorked,
-                TaskDescription = model.TaskDescription,
-            });
-            TempData["StatusMessage"] = saved.WorkHourId == model.WorkHourId && model.WorkHourId != 0
-                ? "Work hour entry updated."
-                : "Work hours recorded.";
+            await _workHours.SaveHoursAsync(model.CrewMemberId, model.VoyageId, model.HoursWorked);
+            TempData["StatusMessage"] = "Work hours updated.";
             TempData["StatusTone"] = "success";
-            return RedirectToAction(nameof(Index), new { crewId = saved.CrewMemberId });
+            return RedirectToAction(nameof(Index), new { crewId = model.CrewMemberId });
         }
         catch (InvalidOperationException ex)
         {

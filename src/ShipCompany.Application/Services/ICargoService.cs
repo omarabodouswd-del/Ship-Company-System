@@ -15,5 +15,5 @@ public interface ICargoService
     Task<IReadOnlyList<ClaimListRow>> ListClaimsAsync(int? customerId, CancellationToken cancellationToken = default);
     Task<ClaimListRow?> GetClaimRowAsync(int cargoClaimId, CancellationToken cancellationToken = default);
     Task SubmitClaimAsync(CargoClaim claim, CancellationToken cancellationToken = default);
-    Task DecideClaimAsync(int cargoClaimId, string decision, CancellationToken cancellationToken = default);
+    Task DecideClaimAsync(int cargoClaimId, string decision, string? resolution, CancellationToken cancellationToken = default);
 }

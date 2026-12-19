@@ -74,10 +74,6 @@ public class AuthenticationService : IAuthenticationService
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Role, role)
         };
-        if (user.MustChangePassword)
-        {
-            claims.Add(new Claim("mustchangepassword", "true"));
-        }
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
@@ -107,7 +103,6 @@ public class AuthenticationService : IAuthenticationService
         }
 
         user.PasswordHash = _passwordHasher.Hash(newPassword);
-        user.MustChangePassword = false;
         _users.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -131,7 +126,6 @@ public class AuthenticationService : IAuthenticationService
             PasswordHash = _passwordHasher.Hash(password),
             FullName = userName,
             IsActive = true,
-            MustChangePassword = false,
             CreatedAt = DateTime.UtcNow
         };
         await _users.AddAsync(user, cancellationToken);

@@ -1,11 +1,11 @@
 @model ContainerFormViewModel
 @{
-    ViewData["Title"] = Model.ContainerId == 0 ? "Register container" : "Edit container";
+    ViewData["Title"] = "Containers";
 }
 <partial name="_PageHeader" model="@(new PageHeaderViewModel
 {
-    Title = Model.ContainerId == 0 ? "Register container" : "Edit container",
-    Subtitle = "Container inventory",
+    Title = Model.ContainerId == 0 ? "Add container" : "Edit container",
+    Subtitle = "Container record",
     Actions = new List<ActionButtonViewModel>
     {
         new() { Text = "Back to containers", Url = "/Container", Variant = "secondary" }
@@ -17,9 +17,14 @@
             <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
             <input type="hidden" asp-for="ContainerId" />
             <div class="mb-3">
-                <label asp-for="ContainerCode" class="form-label"></label>
-                <input asp-for="ContainerCode" class="form-control" />
-                <span asp-validation-for="ContainerCode" class="form-error"></span>
+                <label asp-for="ContainerNumber" class="form-label"></label>
+                <input asp-for="ContainerNumber" class="form-control" />
+                <span asp-validation-for="ContainerNumber" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Size" class="form-label"></label>
+                <select asp-for="Size" asp-items="Model.Sizes" class="form-control"></select>
+                <span asp-validation-for="Size" class="form-error"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="ContainerType" class="form-label"></label>
@@ -27,21 +32,21 @@
                 <span asp-validation-for="ContainerType" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="MaxWeightTons" class="form-label"></label>
-                <input asp-for="MaxWeightTons" class="form-control" />
-                <span asp-validation-for="MaxWeightTons" class="form-error"></span>
-            </div>
-            <div class="mb-3">
                 <label asp-for="Status" class="form-label"></label>
                 <select asp-for="Status" asp-items="Model.Statuses" class="form-control"></select>
                 <span asp-validation-for="Status" class="form-error"></span>
             </div>
             <div class="mb-3">
-                <label asp-for="CurrentShipmentId" class="form-label"></label>
-                <select asp-for="CurrentShipmentId" asp-items="Model.Shipments" class="form-control">
+                <label asp-for="YardLocation" class="form-label"></label>
+                <input asp-for="YardLocation" class="form-control" />
+                <span asp-validation-for="YardLocation" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ShipmentId" class="form-label"></label>
+                <select asp-for="ShipmentId" asp-items="Model.Shipments" class="form-control">
                     <option value="">Not assigned</option>
                 </select>
-                <span asp-validation-for="CurrentShipmentId" class="form-error"></span>
+                <span asp-validation-for="ShipmentId" class="form-error"></span>
             </div>
             <button type="submit" class="btn btn-primary w-100">Save container</button>
         </form>

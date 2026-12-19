@@ -1,70 +1,30 @@
-@model ShipCompany.Web.ViewModels.WorkHourIndexViewModel
+@model WorkHourIndexViewModel
 @{
     ViewData["Title"] = "Work hours";
 }
-
-<div class="module-page">
-    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
-    {
-        Title = "Work hours",
-        Subtitle = "Hours worked per crew member per day. One entry per crew member and date.",
-        Actions = new List<ShipCompany.Web.ViewModels.ActionButtonViewModel>
-        {
-            new() { Text = "Record work hours", Url = "/WorkHour/Form", Variant = "primary" },
-        },
-    })
-
-    @if (TempData["StatusMessage"] is string statusMessage)
-    {
-        @await Html.PartialAsync("_AlertBanner", new ShipCompany.Web.ViewModels.AlertViewModel
-        {
-            Tone = TempData["StatusTone"] as string ?? "info",
-            Title = "Work hours",
-            Message = statusMessage,
-        })
-    }
-
-    @if (Model.Rows.Count == 0)
-    {
-        @await Html.PartialAsync("_EmptyState", new ShipCompany.Web.ViewModels.EmptyStateViewModel
-        {
-            Title = "No work hours recorded",
-            Message = "Record the first entry to start tracking crew working time.",
-            Action = new ShipCompany.Web.ViewModels.ActionButtonViewModel { Text = "Record work hours", Url = "/WorkHour/Form", Variant = "primary" },
-        })
-    }
-    else
-    {
-        <div class="card-body">
-            <div class="table-toolbar">
-                <div class="table-toolbar-title">Work hours · @Model.Rows.Count</div>
-                <input class="form-control table-filter-input" type="search" placeholder="Filter entries" data-table-filter="work-hour-table" aria-label="Filter work hour rows" />
-            </div>
-            <table class="data-table" id="work-hour-table" data-table-paginate="10">
-                <thead>
-                    <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Crew member</th>
-                        <th scope="col">Position</th>
-                        <th scope="col">Hours</th>
-                        <th scope="col">Task</th>
-                        <th scope="col"><span class="visually-hidden">Edit</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var row in Model.Rows)
-                    {
-                        <tr>
-                            <td class="mono">@row.WorkDate.ToString("yyyy-MM-dd")</td>
-                            <td>@row.CrewName</td>
-                            <td>@row.Position</td>
-                            <td class="mono">@row.HoursWorked.ToString("0.##")</td>
-                            <td>@(row.TaskDescription ?? "—")</td>
-                            <td><a class="btn btn-sm" href="/WorkHour/Form?id=@row.WorkHourId">Edit</a></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Work hours",
+    Subtitle = "Hours worked per crew assignment"
+})" />
+<div class="card mt-4">
+    <div class="card-header">Crew assignments</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Crew member</th><th>Voyage</th><th>Role</th><th>Assigned on</th><th>Hours</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td>@row.CrewName</td>
+                    <td>@row.VoyageLabel</td>
+                    <td>@row.Role</td>
+                    <td class="mono">@row.AssignedOn.ToString("yyyy-MM-dd")</td>
+                    <td class="mono">@row.HoursWorked</td>
+                    <td><a class="btn btn-sm btn-secondary" href="/WorkHour/Form?crewId=@row.CrewMemberId&voyageId=@row.VoyageId">Edit hours</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </div>

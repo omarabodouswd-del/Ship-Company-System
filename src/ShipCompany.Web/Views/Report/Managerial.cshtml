@@ -2,165 +2,106 @@
 @{
     ViewData["Title"] = "Managerial reports";
 }
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Managerial reports",
+    Subtitle = "Revenue by route, overdue invoices, voyage profitability, and claim summary"
+})" />
+<form method="get" class="inline-form-dates mt-4">
+    <div class="form-field">
+        <label class="form-label" for="fromDate">From</label>
+        <input class="form-control" type="date" id="fromDate" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="form-field">
+        <label class="form-label" for="toDate">To</label>
+        <input class="form-control" type="date" id="toDate" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="form-field">
+        <label class="form-label" for="asOfDate">Overdue as of</label>
+        <input class="form-control" type="date" id="asOfDate" name="asOfDate" value="@(Model.AsOfDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <button type="submit" class="btn btn-primary">Apply filters</button>
+</form>
 
-<div class="module-page">
-    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
-    {
-        Title = "Managerial reports",
-        Subtitle = "Revenue by route and overdue receivables from live data.",
-    })
+<div class="card mt-4">
+    <div class="card-header">Revenue by route</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Route</th><th>Voyages</th><th>Bookings</th><th>Revenue</th><th>Collected</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.RevenueByRoute)
+            {
+                <tr>
+                    <td>@r.RouteName</td>
+                    <td class="mono">@r.VoyageCount</td>
+                    <td class="mono">@r.BookingCount</td>
+                    <td class="mono">@r.Revenue.ToString("0.##")</td>
+                    <td class="mono">@r.Collected.ToString("0.##")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2>Revenue by route</h2>
-                <p class="text-muted-app">Invoiced and collected amounts per route, month, and currency.</p>
-            </div>
-        </div>
-        @if (Model.RevenueByRoute.Count == 0)
-        {
-            <p class="text-muted-app">No invoices in the selected window.</p>
-        }
-        else
-        {
-            <div class="card-body">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Route</th>
-                            <th scope="col">Period</th>
-                            <th scope="col">Currency</th>
-                            <th scope="col">Revenue</th>
-                            <th scope="col">Collected</th>
-                            <th scope="col">Invoices</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.RevenueByRoute)
-                        {
-                            <tr>
-                                <td>@row.RouteName</td>
-                                <td class="mono">@row.ReportYear-@row.ReportMonth.ToString("00")</td>
-                                <td>@row.Currency</td>
-                                <td class="mono">@row.RevenueAmount.ToString("N2")</td>
-                                <td class="mono">@row.CollectedAmount.ToString("N2")</td>
-                                <td>@row.InvoiceCount</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+<div class="card mt-4">
+    <div class="card-header">Overdue invoices</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Due</th><th>Status</th><th>Days overdue</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.OverdueInvoices)
+            {
+                <tr>
+                    <td class="mono">#@r.InvoiceId</td>
+                    <td>@r.CustomerName</td>
+                    <td class="mono">@r.Amount.ToString("0.##")</td>
+                    <td class="mono">@r.DueDate.ToString("yyyy-MM-dd")</td>
+                    <td><span class="status-pill">@r.PaymentStatus</span></td>
+                    <td class="mono">@r.DaysOverdue</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2>Overdue invoices</h2>
-                <p class="text-muted-app">Invoices past their due date with outstanding balance.</p>
-            </div>
-        </div>
-        @if (Model.OverdueInvoices.Count == 0)
-        {
-            <p class="text-muted-app">No overdue invoices. Everything is current.</p>
-        }
-        else
-        {
-            <div class="card-body">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Invoice</th>
-                            <th scope="col">Customer</th>
-                            <th scope="col">Booking</th>
-                            <th scope="col">Due date</th>
-                            <th scope="col">Outstanding</th>
-                            <th scope="col">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.OverdueInvoices)
-                        {
-                            <tr>
-                                <td class="mono">@row.InvoiceCode</td>
-                                <td>@row.CompanyName</td>
-                                <td class="mono">@row.BookingCode</td>
-                                <td>@row.DueDate.ToString("yyyy-MM-dd")</td>
-                                <td class="mono">@row.OutstandingAmount.ToString("N2") @row.Currency</td>
-                                <td><span class="status-pill status-pill-danger">@row.Status</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+<div class="card mt-4">
+    <div class="card-header">Voyage profitability</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Voyage</th><th>Route</th><th>Bookings</th><th>Revenue</th><th>Maintenance cost</th><th>Margin</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Profitability)
+            {
+                <tr>
+                    <td class="mono">#@r.VoyageId</td>
+                    <td>@r.RouteName</td>
+                    <td class="mono">@r.BookingCount</td>
+                    <td class="mono">@r.Revenue.ToString("0.##")</td>
+                    <td class="mono">@r.MaintenanceCost.ToString("0.##")</td>
+                    <td class="mono">@(r.Margin?.ToString("0.##") ?? "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
 
-    <section class="card">
-        <div class="card-header">Voyage profitability</div>
-        <div class="card-body">
-            <p class="text-muted-app">Revenue from non-cancelled invoices minus maintenance cost allocated evenly across the vessel's active voyages. Most profitable first.</p>
-            <div class="data-table-wrapper">
-                <table class="data-table" data-table-paginate="10">
-                    <thead>
-                        <tr>
-                            <th scope="col">Voyage</th>
-                            <th scope="col">Vessel</th>
-                            <th scope="col">Route</th>
-                            <th scope="col">Departure</th>
-                            <th scope="col">Revenue</th>
-                            <th scope="col">Allocated cost</th>
-                            <th scope="col">Profit</th>
-                            <th scope="col">Margin</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.Profitability)
-                        {
-                            <tr>
-                                <td class="mono">@row.VoyageCode</td>
-                                <td>@row.VesselName</td>
-                                <td>@row.RouteName</td>
-                                <td>@row.DepartureDate.ToString("yyyy-MM-dd")</td>
-                                <td class="mono">@row.Revenue.ToString("N2")</td>
-                                <td class="mono">@row.AllocatedMaintenanceCost.ToString("N2")</td>
-                                <td class="mono">@row.Profit.ToString("N2")</td>
-                                <td>@(row.MarginPercent?.ToString("0.00") + "%" ?? "—")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <section class="card">
-        <div class="card-header">Claim summary</div>
-        <div class="card-body">
-            <p class="text-muted-app">Cargo claims grouped by decision status.</p>
-            <div class="data-table-wrapper">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Status</th>
-                            <th scope="col">Claims</th>
-                            <th scope="col">Total claim amount</th>
-                            <th scope="col">Resolved</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var row in Model.ClaimSummary)
-                        {
-                            <tr>
-                                <td><span class="status-pill @(row.Status == "Settled" ? "status-pill-success" : row.Status == "Rejected" ? "status-pill-danger" : "status-pill-info")">@row.Status</span></td>
-                                <td>@row.ClaimCount</td>
-                                <td class="mono">@row.TotalClaimAmount.ToString("N2")</td>
-                                <td>@row.ResolvedCount</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
+<div class="card mt-4">
+    <div class="card-header">Claim summary</div>
+    <div class="card-body">
+        <table class="data-table" data-table-paginate="10">
+            <thead><tr><th>Status</th><th>Claims</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.ClaimSummary)
+            {
+                <tr>
+                    <td><span class="status-pill">@r.Status</span></td>
+                    <td class="mono">@r.ClaimCount</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </div>

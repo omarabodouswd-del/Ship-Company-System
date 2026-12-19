@@ -1,21 +1,10 @@
-using ShipCompany.Domain.Entities;
+using ShipCompany.Application.Models;
 
 namespace ShipCompany.Application.Services;
 
-public sealed class WorkHourRow
-{
-    public int WorkHourId { get; set; }
-    public int CrewMemberId { get; set; }
-    public string CrewName { get; set; } = string.Empty;
-    public string Position { get; set; } = string.Empty;
-    public DateTime WorkDate { get; set; }
-    public decimal HoursWorked { get; set; }
-    public string? TaskDescription { get; set; }
-}
-
 public interface IWorkHourService
 {
-    Task<List<WorkHourRow>> ListAsync(int? crewMemberId, CancellationToken cancellationToken = default);
-    Task<WorkHourRow?> GetRowAsync(int workHourId, CancellationToken cancellationToken = default);
-    Task<WorkHour> SaveAsync(WorkHour workHour, CancellationToken cancellationToken = default);
+    Task<List<CrewAssignmentRow>> ListAsync(int? crewMemberId, CancellationToken cancellationToken = default);
+    Task<CrewAssignmentRow?> GetRowAsync(int crewMemberId, int voyageId, CancellationToken cancellationToken = default);
+    Task SaveHoursAsync(int crewMemberId, int voyageId, decimal hoursWorked, CancellationToken cancellationToken = default);
 }

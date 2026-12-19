@@ -3,11 +3,14 @@ namespace ShipCompany.Domain.Entities;
 public class Shipment
 {
     public int ShipmentId { get; set; }
-    public string ShipmentCode { get; set; } = string.Empty;
     public int BookingId { get; set; }
-    public int VoyageId { get; set; }
-    public string? Description { get; set; }
-    public decimal WeightTons { get; set; }
-    public decimal VolumeM3 { get; set; }
-    public string Status { get; set; } = "Pending";
+    public int HandledByAgentID { get; set; }
+    public string CargoType { get; set; } = string.Empty;
+    public decimal Weight { get; set; }
+    public decimal Volume { get; set; }
+    public int ContainerCount { get; set; } = 1;
+    public string Status { get; set; } = "Received";
+    public string CustomsStatus { get; set; } = "Pending";
+    public string? CustomsDocument { get; set; }
+    public DateTime HandledOn { get; set; }
 }

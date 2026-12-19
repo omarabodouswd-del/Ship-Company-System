@@ -33,7 +33,7 @@ public class PortController : Controller
         }
 
         ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Ports", "/Port"), new(id == 0 ? "Add port" : "Edit port", null) };
-        return View(new PortFormViewModel { PortId = port?.PortId ?? 0, Name = port?.Name ?? string.Empty, City = port?.City ?? string.Empty, Country = port?.Country ?? string.Empty, Code = port?.Code ?? string.Empty });
+        return View(new PortFormViewModel { PortId = port?.PortId ?? 0, Name = port?.Name ?? string.Empty, City = port?.City ?? string.Empty, Country = port?.Country ?? string.Empty, Latitude = port?.Latitude ?? 0, Longitude = port?.Longitude ?? 0 });
     }
 
     [HttpPost]

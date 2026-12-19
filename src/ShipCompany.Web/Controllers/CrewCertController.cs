@@ -2,13 +2,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
-using ShipCompany.Domain.Entities;
 using ShipCompany.Web.ViewModels;
+using ShipCompany.Domain.Entities;
 
 namespace ShipCompany.Web.Controllers;
 
 [Authorize(Roles = Roles.Admin)]
-public sealed class CrewCertController : Controller
+public class CrewCertController : Controller
 {
     private readonly ICrewService _crew;
 
@@ -17,39 +17,30 @@ public sealed class CrewCertController : Controller
         _crew = crew;
     }
 
-    public async Task<IActionResult> Form(int crewId, int? id)
+    [HttpGet]
+    public async Task<IActionResult> Index(int? crewId)
     {
-        if (id is null)
-        {
-            var crew = await _crew.GetCrewDetailAsync(crewId);
-            if (crew is null)
-            {
-                TempData["StatusMessage"] = "Crew member not found.";
-                TempData["StatusTone"] = "warning";
-                return RedirectToAction("Index", "Crew");
-            }
+        ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Crew certifications", null) };
+        return View(await _crew.ListCertificationsAsync(crewId));
+    }
 
-            return View(new CrewCertificationFormViewModel { CrewMemberId = crewId, CrewName = crew.FullName });
-        }
-
-        var row = await _crew.GetCertificationRowAsync(id.Value);
-        if (row is null)
+    [HttpGet]
+    public async Task<IActionResult> Form(int? id, int? crewId)
+    {
+        var row = id is null ? null : await _crew.GetCertificationRowAsync(id.Value);
+        if (id is not null && row is null)
         {
-            TempData["StatusMessage"] = "Certification not found.";
-            TempData["StatusTone"] = "warning";
-            return RedirectToAction("Details", "Crew", new { id = crewId });
+            return NotFound();
         }
 
         return View(new CrewCertificationFormViewModel
         {
-            CrewCertificationId = row.CrewCertificationId,
-            CrewMemberId = row.CrewMemberId,
-            CrewName = row.CrewName,
-            CertificationName = row.CertificationName,
-            CertificationCode = row.CertificationCode,
-            IssuingAuthority = row.IssuingAuthority,
-            IssueDate = row.IssueDate,
-            ExpiryDate = row.ExpiryDate,
+            CertificationId = row?.CertificationId ?? 0,
+            CrewMemberId = row?.CrewMemberId ?? crewId ?? 0,
+            CrewName = row?.CrewName ?? string.Empty,
+            CertificationName = row?.CertificationName ?? string.Empty,
+            IssueDate = row?.IssueDate ?? DateTime.UtcNow.Date,
+            ExpiryDate = row?.ExpiryDate ?? DateTime.UtcNow.Date.AddYears(1)
         });
     }
 
@@ -57,35 +48,32 @@ public sealed class CrewCertController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Form(CrewCertificationFormViewModel model)
     {
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            return View(model);
+            try
+            {
+                await _crew.SaveCertificationAsync(new Certification
+                {
+                    CertificationId = model.CertificationId,
+                    CrewMemberId = model.CrewMemberId,
+                    CertificationName = model.CertificationName,
+                    IssueDate = model.IssueDate.Date,
+                    ExpiryDate = model.ExpiryDate.Date
+                });
+                TempData["StatusMessage"] = "Crew certification saved.";
+                TempData["StatusTone"] = "success";
+                return RedirectToAction(nameof(Index), new { crewId = model.CrewMemberId });
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+            }
+            catch (System.Data.Common.DbException)
+            {
+                ModelState.AddModelError(string.Empty, "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage());
+            }
         }
 
-        try
-        {
-            var saved = await _crew.SaveCertificationAsync(new CrewCertification
-            {
-                CrewCertificationId = model.CrewCertificationId,
-                CrewMemberId = model.CrewMemberId,
-                CertificationName = model.CertificationName,
-                CertificationCode = model.CertificationCode,
-                IssuingAuthority = model.IssuingAuthority,
-                IssueDate = model.IssueDate.Date,
-                ExpiryDate = model.ExpiryDate.Date,
-            });
-            TempData["StatusMessage"] = saved.CrewCertificationId == model.CrewCertificationId && model.CrewCertificationId != 0
-                ? "Certification updated."
-                : "Certification added.";
-            TempData["StatusTone"] = "success";
-            return RedirectToAction("Details", "Crew", new { id = saved.CrewMemberId });
-        }
-        catch (InvalidOperationException ex)
-        {
-            ModelState.AddModelError(string.Empty, ex.Message);
-            var crew = await _crew.GetCrewDetailAsync(model.CrewMemberId);
-            model.CrewName = crew?.FullName ?? string.Empty;
-            return View(model);
-        }
+        return View(model);
     }
 }

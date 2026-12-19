@@ -61,7 +61,6 @@ public class AccountProvisioningService : IAccountProvisioningService
             PasswordHash = _passwordHasher.Hash(password),
             FullName = userName,
             IsActive = true,
-            MustChangePassword = true,
             CreatedAt = DateTime.UtcNow
         };
         await _users.AddAsync(user, cancellationToken);
@@ -104,7 +103,6 @@ public class AccountProvisioningService : IAccountProvisioningService
             PasswordHash = _passwordHasher.Hash(password),
             FullName = userName,
             IsActive = true,
-            MustChangePassword = true,
             CreatedAt = DateTime.UtcNow
         };
         await _users.AddAsync(user, cancellationToken);
@@ -120,7 +118,7 @@ public class AccountProvisioningService : IAccountProvisioningService
         }
         else if (role == Roles.PortAgent)
         {
-            await _portAgents.AddAsync(new PortAgent { UserId = user.UserId, CompanyName = userName, PortId = portId!.Value }, cancellationToken);
+            await _portAgents.AddAsync(new PortAgent { UserId = user.UserId, JobTitle = userName, PortId = portId!.Value }, cancellationToken);
         }
         else
         {

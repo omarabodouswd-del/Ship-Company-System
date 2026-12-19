@@ -9,7 +9,8 @@ public interface ICrewService
     Task<CrewDetailRow?> GetCrewDetailAsync(int crewMemberId, CancellationToken cancellationToken = default);
     Task<CrewMember> SaveCrewAsync(CrewMember crewMember, CancellationToken cancellationToken = default);
     Task<List<CertificationRow>> ListCertificationsAsync(int? crewMemberId, CancellationToken cancellationToken = default);
-    Task<CertificationRow?> GetCertificationRowAsync(int crewCertificationId, CancellationToken cancellationToken = default);
-    Task<CrewCertification> SaveCertificationAsync(CrewCertification certification, CancellationToken cancellationToken = default);
-    Task ReleaseAssignmentAsync(int voyageAssignmentId, CancellationToken cancellationToken = default);
+    Task<CertificationRow?> GetCertificationRowAsync(int certificationId, CancellationToken cancellationToken = default);
+    Task<Certification> SaveCertificationAsync(Certification certification, CancellationToken cancellationToken = default);
+    Task AssignCrewAsync(int crewMemberId, int voyageId, string role, DateTime assignedOn, CancellationToken cancellationToken = default);
+    Task ReleaseAssignmentAsync(int crewMemberId, int voyageId, CancellationToken cancellationToken = default);
 }

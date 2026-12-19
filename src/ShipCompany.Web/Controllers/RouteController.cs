@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using ShipCompany.Application.Abstractions;
 using ShipCompany.Application.Services;
 using ShipCompany.Domain.Constants;
+using ShipCompany.Domain.Entities;
 using ShipCompany.Web.ViewModels;
 
 namespace ShipCompany.Web.Controllers;
@@ -12,11 +14,13 @@ public class RouteController : Controller
 {
     private readonly IRouteService _routes;
     private readonly IFleetService _fleet;
+    private readonly IRepository<User> _users;
 
-    public RouteController(IRouteService routes, IFleetService fleet)
+    public RouteController(IRouteService routes, IFleetService fleet, IRepository<User> users)
     {
         _routes = routes;
         _fleet = fleet;
+        _users = users;
     }
 
     [HttpGet]
@@ -41,11 +45,8 @@ public class RouteController : Controller
             Name = route?.Name ?? string.Empty,
             OriginPortId = route?.OriginPortId ?? 0,
             DestinationPortId = route?.DestinationPortId ?? 0,
-            DistanceNauticalMiles = route?.DistanceNauticalMiles ?? 0,
-            EstimatedDurationHours = route?.EstimatedDurationHours ?? 0,
-            IsActive = route?.IsActive ?? true
+            DistanceNauticalMiles = route?.DistanceNauticalMiles ?? 0
         };
-
         return View(await PopulateAsync(model));
     }
 
@@ -57,7 +58,15 @@ public class RouteController : Controller
         {
             try
             {
-                await _routes.SaveRouteAsync(model.ToEntity());
+                await _routes.SaveRouteAsync(new ShipCompany.Domain.Entities.Route
+                {
+                    RouteId = model.RouteId,
+                    Name = model.Name,
+                    OriginPortId = model.OriginPortId,
+                    DestinationPortId = model.DestinationPortId,
+                    DistanceNauticalMiles = model.DistanceNauticalMiles,
+                    DefinedByAdminID = await CurrentUserIdAsync()
+                });
                 TempData["StatusMessage"] = "Route saved.";
                 TempData["StatusTone"] = "success";
                 return RedirectToAction(nameof(Index));
@@ -78,20 +87,19 @@ public class RouteController : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var routes = await _routes.ListRoutesAsync();
-        var route = routes.FirstOrDefault(r => r.RouteId == id);
+        var route = await _routes.GetRouteAsync(id);
         if (route is null)
         {
             return NotFound();
         }
 
-        var ports = await _fleet.ListPortsAsync();
+        var rows = await _routes.ListRoutesAsync();
         ViewData["Breadcrumb"] = new List<BreadcrumbItemViewModel> { new("Routes", "/Route"), new(route.Name, null) };
         return View(new RouteDetailsViewModel
         {
-            Route = route,
+            Route = rows.First(r => r.RouteId == id),
             Stops = await _routes.ListStopsAsync(id),
-            Ports = ports.Select(p => new SelectListItem($"{p.Name} ({p.Code})", p.PortId.ToString())).ToList()
+            Ports = (await _fleet.ListPortsAsync()).Select(p => new SelectListItem(p.Name, p.PortId.ToString())).ToList()
         });
     }
 
@@ -110,22 +118,17 @@ public class RouteController : Controller
             TempData["StatusMessage"] = ex.Message;
             TempData["StatusTone"] = "danger";
         }
-        catch (System.Data.Common.DbException)
-        {
-            TempData["StatusMessage"] = "Saving is unavailable because the SQL database cannot be reached. " + ShipCompany.Web.Infrastructure.DatabaseBootstrapper.UnreachableMessage();
-            TempData["StatusTone"] = "danger";
-        }
 
         return RedirectToAction(nameof(Details), new { id = model.RouteId });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RemoveStop(int routeStopId, int routeId)
+    public async Task<IActionResult> RemoveStop(int routeId, int portId, int stopOrder)
     {
         try
         {
-            await _routes.RemoveStopAsync(routeStopId);
+            await _routes.RemoveStopAsync(routeId, portId, stopOrder);
             TempData["StatusMessage"] = "Stop removed.";
             TempData["StatusTone"] = "success";
         }
@@ -148,9 +151,14 @@ public class RouteController : Controller
             OriginPortId = model.OriginPortId,
             DestinationPortId = model.DestinationPortId,
             DistanceNauticalMiles = model.DistanceNauticalMiles,
-            EstimatedDurationHours = model.EstimatedDurationHours,
-            IsActive = model.IsActive,
-            Ports = ports.Select(p => new SelectListItem($"{p.Name} ({p.Code})", p.PortId.ToString())).ToList()
+            Ports = ports.Select(p => new SelectListItem(p.Name, p.PortId.ToString())).ToList()
         };
+    }
+
+    private async Task<int> CurrentUserIdAsync()
+    {
+        var userName = User.Identity?.Name ?? string.Empty;
+        var matches = await _users.ListAsync(u => u.UserName == userName);
+        return matches.SingleOrDefault()?.UserId ?? 0;
     }
 }
