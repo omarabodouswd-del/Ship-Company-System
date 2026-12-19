@@ -27,14 +27,17 @@ if not defined ConnectionStrings__DefaultConnection goto :ask_connection
 goto :connection_ready
 
 :ask_connection
-set /p "SQLINSTANCE=SQL Server instance [localhost\SQLEXPRESS]: "
-if not defined SQLINSTANCE set "SQLINSTANCE=localhost\SQLEXPRESS"
-set "ConnectionStrings__DefaultConnection=Server=%SQLINSTANCE%;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
-echo Using connection: %SQLINSTANCE% -^> database ShipCompanyDb.
+set /p "SQLINSTANCE=SQL Server instance [ENTER = auto-detect, or type localhost or localhost\SQLEXPRESS]: "
+if defined SQLINSTANCE (
+    set "ConnectionStrings__DefaultConnection=Server=%SQLINSTANCE%;Database=ShipCompanyDb;Trusted_Connection=True;TrustServerCertificate=True"
+    echo Using connection: %SQLINSTANCE% -^> database ShipCompanyDb.
+) else (
+    echo Auto-detecting SQL Server - the app will find it by itself.
+)
 echo.
 
 :connection_ready
-if not defined SQLINSTANCE set "SQLINSTANCE=localhost\SQLEXPRESS"
+if not defined SQLINSTANCE set "SQLINSTANCE=localhost"
 
 if exist "database\run_all.sql" (
     where sqlcmd >nul 2>nul
