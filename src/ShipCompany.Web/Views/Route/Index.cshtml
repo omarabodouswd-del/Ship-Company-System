@@ -1,0 +1,65 @@
+@model IReadOnlyList<ShipCompany.Application.Models.RouteListRow>
+@functions {
+    private static string PillFor(bool isActive) => isActive ? "status-pill-success" : "status-pill-neutral";
+}
+@{
+    ViewData["Title"] = "Routes";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Routes",
+    Subtitle = "Trade lanes between ports",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Add route", Url = "/Route/Form", Variant = "primary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Routes", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No routes yet", Message = "Add a route to start scheduling voyages.", Action = new ActionButtonViewModel { Text = "Add route", Url = "/Route/Form", Variant = "primary" } })" />
+        }
+        else
+        {
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">Routes · @Model.Count</div>
+                <input type="search" class="form-control table-filter-input" data-table-filter="routes-table" placeholder="Filter routes" aria-label="Filter route rows" />
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table" id="routes-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Route</th>
+                            <th scope="col">Lanes</th>
+                            <th scope="col">Distance</th>
+                            <th scope="col">Duration</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var route in Model)
+                        {
+                            <tr>
+                                <td>@route.Name</td>
+                                <td>@route.OriginPort to @route.DestinationPort</td>
+                                <td>@route.DistanceNauticalMiles.ToString("0.##") nm</td>
+                                <td>@route.EstimatedDurationHours h</td>
+                                <td><span class="status-pill @PillFor(route.IsActive)">@(route.IsActive ? "Active" : "Inactive")</span></td>
+                                <td>
+                                    <a class="btn btn-secondary" href="/Route/Form/@route.RouteId">Edit</a>
+                                    <a class="btn btn-primary" href="/Route/Details/@route.RouteId">Stops</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,57 @@
+@model BookingCreateViewModel
+@{
+    ViewData["Title"] = "Book a voyage";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Book a voyage",
+    Subtitle = "Reserve cargo space on a scheduled sailing",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to bookings", Url = "/Booking", Variant = "secondary" }
+    }
+})" />
+<div class="card mt-4">
+    <div class="card-body">
+        <form asp-controller="Booking" asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="form-error mb-3"></div>
+            @if (User.IsInRole(Roles.Admin))
+            {
+                <div class="mb-3">
+                    <label asp-for="CustomerId" class="form-label"></label>
+                    <select asp-for="CustomerId" asp-items="Model.Customers" class="form-control">
+                        <option value="">Select the customer...</option>
+                    </select>
+                    <span asp-validation-for="CustomerId" class="form-error"></span>
+                </div>
+            }
+            <div class="mb-3">
+                <label asp-for="VoyageId" class="form-label"></label>
+                <select asp-for="VoyageId" asp-items="Model.Voyages" class="form-control">
+                    <option value="">Select a voyage...</option>
+                </select>
+                <span asp-validation-for="VoyageId" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="TotalWeightTons" class="form-label"></label>
+                <input asp-for="TotalWeightTons" class="form-control" />
+                <span asp-validation-for="TotalWeightTons" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="TotalVolumeM3" class="form-label"></label>
+                <input asp-for="TotalVolumeM3" class="form-control" />
+                <span asp-validation-for="TotalVolumeM3" class="form-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="form-error"></span>
+            </div>
+            <div class="text-muted-app small mb-3">Weight and volume must be positive and must fit the remaining vessel capacity for the voyage.</div>
+            <button type="submit" class="btn btn-primary w-100">Register booking</button>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

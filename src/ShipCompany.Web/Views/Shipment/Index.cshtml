@@ -1,0 +1,71 @@
+@model ShipmentIndexViewModel
+@functions {
+    private static string PillFor(string status) => status switch
+    {
+        "Pending" => "status-pill-warning",
+        "InTransit" => "status-pill-success",
+        "Delivered" => "status-pill-neutral",
+        "Delayed" => "status-pill-warning",
+        "Lost" => "status-pill-danger",
+        "Cancelled" => "status-pill-danger",
+        _ => "status-pill-neutral"
+    };
+}
+@{
+    ViewData["Title"] = "Shipments";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Shipments",
+    Subtitle = "Cargo units attached to bookings and voyages",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Register shipment", Url = "/Shipment/Form", Variant = "primary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Shipments", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No shipments yet", Message = "Register a shipment against a booking to move cargo.", Action = new ActionButtonViewModel { Text = "Register shipment", Url = "/Shipment/Form", Variant = "primary" } })" />
+        }
+        else
+        {
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">Shipments · @Model.Rows.Count</div>
+                <input type="search" class="form-control table-filter-input" data-table-filter="shipments-table" placeholder="Filter shipments" aria-label="Filter shipment rows" />
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table" id="shipments-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Shipment</th>
+                            <th scope="col">Booking</th>
+                            <th scope="col">Voyage</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Cargo</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var shipment in Model.Rows)
+                        {
+                            <tr>
+                                <td><a class="mono" href="/Shipment/Details/@shipment.ShipmentId">@shipment.ShipmentCode</a></td>
+                                <td class="mono">@shipment.BookingCode</td>
+                                <td class="mono">@shipment.VoyageCode</td>
+                                <td>@shipment.CustomerName</td>
+                                <td>@shipment.WeightTons.ToString("0.##") t / @shipment.VolumeM3.ToString("0.##") m3</td>
+                                <td><span class="status-pill @PillFor(shipment.Status)">@shipment.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

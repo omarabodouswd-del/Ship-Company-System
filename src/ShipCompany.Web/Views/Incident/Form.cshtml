@@ -1,0 +1,66 @@
+@model ShipCompany.Web.ViewModels.IncidentFormViewModel
+@{
+    ViewData["Title"] = Model.IncidentId == 0 ? "Record incident" : "Edit incident";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = Model.IncidentId == 0 ? "Record incident" : "Edit incident",
+        Subtitle = Model.IncidentId == 0 ? "Log a safety or operational incident." : "Incident " + Model.IncidentCode + ".",
+    })
+
+    <form class="form-card" method="post" asp-controller="Incident" asp-action="Form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="IncidentId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="VesselId">Vessel ID</label>
+                <input asp-for="VesselId" type="number" required min="1" />
+                <span asp-validation-for="VesselId" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="VoyageId">Voyage ID (optional)</label>
+                <input asp-for="VoyageId" type="number" min="1" />
+                <span asp-validation-for="VoyageId" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="IncidentDate">Incident date</label>
+                <input asp-for="IncidentDate" type="datetime-local" required />
+                <span asp-validation-for="IncidentDate" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="IncidentType">Type</label>
+                <select asp-for="IncidentType">
+                    @foreach (var type in Model.TypeOptions)
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+                <span asp-validation-for="IncidentType" class="field-validation-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Severity">Severity</label>
+                <select asp-for="Severity">
+                    @foreach (var severity in Model.SeverityOptions)
+                    {
+                        <option value="@severity">@severity</option>
+                    }
+                </select>
+                <span asp-validation-for="Severity" class="field-validation-error"></span>
+            </div>
+            <div class="form-field form-field-wide">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description" rows="3" required maxlength="500"></textarea>
+                <span asp-validation-for="Description" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="button button-ghost" href="/Incident">Cancel</a>
+            <button class="button button-primary" type="submit">Save incident</button>
+        </div>
+    </form>
+</div>

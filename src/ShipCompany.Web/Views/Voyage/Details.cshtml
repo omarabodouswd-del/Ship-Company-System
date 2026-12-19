@@ -1,0 +1,139 @@
+@model VoyageDetailsViewModel
+@functions {
+    private static string PillFor(string status) => status switch
+    {
+        "Scheduled" => "status-pill-info",
+        "Loading" => "status-pill-warning",
+        "InTransit" => "status-pill-success",
+        "Completed" => "status-pill-neutral",
+        "Delayed" => "status-pill-warning",
+        "Cancelled" => "status-pill-danger",
+        _ => "status-pill-neutral"
+    };
+}
+@{
+    ViewData["Title"] = Model.Voyage.VoyageCode;
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.Voyage.VoyageCode,
+    Subtitle = Model.Voyage.VesselName + " · " + Model.Voyage.RouteName,
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Edit schedule", Url = "/Voyage/Form/" + Model.Voyage.VoyageId, Variant = "secondary" },
+        new() { Text = "Back to voyages", Url = "/Voyage", Variant = "secondary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Voyage", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Sailing window</div>
+            <span class="status-pill @PillFor(Model.Voyage.Status)">@Model.Voyage.Status</span>
+        </div>
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <tbody>
+                    <tr><th scope="row">Vessel</th><td>@Model.Voyage.VesselName</td></tr>
+                    <tr><th scope="row">Route</th><td>@Model.Voyage.RouteName</td></tr>
+                    <tr><th scope="row">Departs</th><td>@Model.Voyage.DepartureDate.ToString("yyyy-MM-dd HH:mm")</td></tr>
+                    <tr><th scope="row">Arrives</th><td>@Model.Voyage.ArrivalDate.ToString("yyyy-MM-dd HH:mm")</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex gap-2 flex-wrap mt-4">
+            @if (Model.Voyage.Status is "Scheduled" or "Loading" or "Delayed")
+            {
+                <form asp-controller="Voyage" asp-action="ApproveDeparture" method="post">
+                    <input type="hidden" name="voyageId" value="@Model.Voyage.VoyageId" />
+                    <button type="submit" class="btn btn-primary">Approve departure</button>
+                </form>
+            }
+            @foreach (var next in Model.LegalTransitions)
+            {
+                <form asp-controller="Voyage" asp-action="Transition" method="post">
+                    <input type="hidden" name="voyageId" value="@Model.Voyage.VoyageId" />
+                    <input type="hidden" name="toStatus" value="@next" />
+                    <button type="submit" class="btn btn-secondary">Move to @next</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Crew assignments · @Model.Assignments.Count</div>
+        </div>
+        @if (Model.Assignments.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No crew assigned", Message = "Assign crew members below. Each member needs a certification valid for the full assignment window." })" />
+        }
+        else
+        {
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Crew member</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">From</th>
+                            <th scope="col">To</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var assignment in Model.Assignments)
+                        {
+                            <tr>
+                                <td>@assignment.CrewMemberName</td>
+                                <td>@assignment.AssignedRole</td>
+                                <td>@assignment.AssignmentStart.ToString("yyyy-MM-dd")</td>
+                                <td>@assignment.AssignmentEnd.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <form asp-controller="Voyage" asp-action="RemoveAssignment" method="post" class="d-inline">
+                                        <input type="hidden" name="voyageAssignmentId" value="@assignment.VoyageAssignmentId" />
+                                        <input type="hidden" name="voyageId" value="@assignment.VoyageId" />
+                                        <button type="submit" class="btn btn-danger">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Assign a crew member</div>
+        </div>
+        <form asp-controller="Voyage" asp-action="Assign" method="post">
+            <input type="hidden" name="VoyageId" value="@Model.Voyage.VoyageId" />
+            <div class="mb-3">
+                <label class="form-label" for="CrewMemberId">Crew member</label>
+                <select id="CrewMemberId" name="CrewMemberId" asp-items="Model.CrewMembers" class="form-control">
+                    <option value="">Select a crew member...</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="AssignedRole">Role on voyage</label>
+                <input id="AssignedRole" name="AssignedRole" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="AssignmentStart">From</label>
+                <input id="AssignmentStart" name="AssignmentStart" type="date" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="AssignmentEnd">To</label>
+                <input id="AssignmentEnd" name="AssignmentEnd" type="date" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-primary">Assign crew member</button>
+        </form>
+    </div>
+</div>

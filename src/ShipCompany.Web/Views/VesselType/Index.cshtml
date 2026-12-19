@@ -1,0 +1,51 @@
+@model IReadOnlyList<ShipCompany.Domain.Entities.VesselType>
+@{
+    ViewData["Title"] = "Vessel types";
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Vessel types",
+    Subtitle = "Fleet classification used by vessels",
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Add type", Url = "/VesselType/Form", Variant = "primary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Vessel types", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        @if (Model.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No vessel types yet", Message = "Add a type before registering vessels.", Action = new ActionButtonViewModel { Text = "Add type", Url = "/VesselType/Form", Variant = "primary" } })" />
+        }
+        else
+        {
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">Types · @Model.Count</div>
+                <input type="search" class="form-control table-filter-input" data-table-filter="types-table" placeholder="Filter types" aria-label="Filter type rows" />
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table" id="types-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var type in Model)
+                        {
+                            <tr>
+                                <td>@type.Name</td>
+                                <td><a class="btn btn-secondary" href="/VesselType/Form/@type.VesselTypeId">Edit</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

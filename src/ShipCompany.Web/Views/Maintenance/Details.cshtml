@@ -1,0 +1,74 @@
+@model ShipCompany.Application.Models.MaintenanceListRow
+@{
+    ViewData["Title"] = "Maintenance details";
+}
+
+<div class="module-page">
+    @await Html.PartialAsync("_PageHeader", new ShipCompany.Web.ViewModels.PageHeaderViewModel
+    {
+        Title = Model.MaintenanceType + " maintenance · " + Model.VesselName,
+        Subtitle = Model.StartDate.ToString("yyyy-MM-dd") + " — " + (Model.EndDate?.ToString("yyyy-MM-dd") ?? "open") + " · cost " + Model.Cost.ToString("N2"),
+        Actions = new List<ShipCompany.Web.ViewModels.ActionButtonViewModel>
+        {
+            new ShipCompany.Web.ViewModels.ActionButtonViewModel { Text = "Edit", Url = "/Maintenance/Form?id=" + Model.MaintenanceId, Variant = "secondary" },
+            new ShipCompany.Web.ViewModels.ActionButtonViewModel { Text = "Back to list", Url = "/Maintenance", Variant = "ghost" },
+        },
+    })
+
+    <div class="metric-grid">
+        <div class="metric-card">
+            <div class="metric-label">Status</div>
+            <div class="metric-value"><span class="status-pill @(Model.Status == "Completed" ? "status-pill-success" : Model.Status == "Cancelled" ? "status-pill-neutral" : Model.Status == "InProgress" ? "status-pill-info" : "status-pill-warning")">@Model.Status</span></div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Type</div>
+            <div class="metric-value">@Model.MaintenanceType</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">Start</div>
+            <div class="metric-value mono">@Model.StartDate.ToString("yyyy-MM-dd")</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">End</div>
+            <div class="metric-value mono">@(Model.EndDate?.ToString("yyyy-MM-dd") ?? "—")</div>
+        </div>
+    </div>
+
+    <section class="detail-card">
+        <h2>Description</h2>
+        <p class="detail-body">@Model.Description</p>
+    </section>
+
+    <section class="table-card">
+        <div class="section-heading">
+            <div>
+                <h2>Review decisions</h2>
+                <p class="section-subtitle">Approve starts the job, Reject cancels it, Reschedule moves the window.</p>
+            </div>
+        </div>
+        <div class="action-bar">
+            <form method="post" asp-controller="Maintenance" asp-action="Review" class="inline-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaintenanceId" value="@Model.MaintenanceId" />
+                <input type="hidden" name="Decision" value="Approve" />
+                <button class="button button-primary" type="submit">Approve</button>
+            </form>
+            <form method="post" asp-controller="Maintenance" asp-action="Review" class="inline-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaintenanceId" value="@Model.MaintenanceId" />
+                <input type="hidden" name="Decision" value="Reject" />
+                <button class="button button-danger" type="submit">Reject</button>
+            </form>
+            <form method="post" asp-controller="Maintenance" asp-action="Review" class="inline-form inline-form-dates">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="MaintenanceId" value="@Model.MaintenanceId" />
+                <input type="hidden" name="Decision" value="Reschedule" />
+                <label class="visually-hidden" for="NewStartDate">New start date</label>
+                <input id="NewStartDate" name="NewStartDate" type="date" required />
+                <label class="visually-hidden" for="NewEndDate">New end date</label>
+                <input id="NewEndDate" name="NewEndDate" type="date" />
+                <button class="button button-secondary" type="submit">Reschedule</button>
+            </form>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,60 @@
+@model ClaimDetailsViewModel
+@functions {
+    private static string PillFor(string status) => status switch
+    {
+        "Submitted" => "status-pill-info",
+        "UnderReview" => "status-pill-warning",
+        "Approved" => "status-pill-success",
+        "Rejected" => "status-pill-danger",
+        "Settled" => "status-pill-neutral",
+        _ => "status-pill-neutral"
+    };
+}
+@{
+    ViewData["Title"] = Model.Row.ClaimCode;
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.Row.ClaimCode,
+    Subtitle = "Shipment " + Model.Row.ShipmentCode,
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to claims", Url = "/Claim", Variant = "secondary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Claim", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Claim summary</div>
+            <span class="status-pill @PillFor(Model.Row.Status)">@Model.Row.Status</span>
+        </div>
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <tbody>
+                    <tr><th scope="row">Shipment</th><td class="mono">@Model.Row.ShipmentCode</td></tr>
+                    <tr><th scope="row">Filed</th><td>@Model.Row.ClaimDate.ToString("yyyy-MM-dd")</td></tr>
+                    <tr><th scope="row">Claim amount</th><td>@Model.Row.ClaimAmount.ToString("N2")</td></tr>
+                    <tr><th scope="row">Description</th><td>@Model.Row.Description</td></tr>
+                    <tr><th scope="row">Resolved</th><td>@(Model.Row.ResolutionDate?.ToString("yyyy-MM-dd") ?? "—")</td></tr>
+                </tbody>
+            </table>
+        </div>
+        @if (Model.LegalDecisions.Count > 0)
+        {
+            <div class="d-flex gap-2 flex-wrap mt-4">
+                @foreach (var decision in Model.LegalDecisions)
+                {
+                    <form asp-controller="Claim" asp-action="Decide" method="post">
+                        <input type="hidden" name="cargoClaimId" value="@Model.Row.CargoClaimId" />
+                        <input type="hidden" name="decision" value="@decision" />
+                        <button type="submit" class="btn btn-secondary">@decision</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</div>

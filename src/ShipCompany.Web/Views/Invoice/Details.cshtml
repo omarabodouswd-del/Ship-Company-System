@@ -1,0 +1,129 @@
+@model InvoiceDetailsViewModel
+@functions {
+    private static string PillFor(string status) => status switch
+    {
+        "Unpaid" => "status-pill-warning",
+        "PartiallyPaid" => "status-pill-info",
+        "FullyPaid" => "status-pill-success",
+        "Overdue" => "status-pill-danger",
+        "Cancelled" => "status-pill-danger",
+        _ => "status-pill-neutral"
+    };
+}
+@{
+    ViewData["Title"] = Model.Row.InvoiceCode;
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = Model.Row.InvoiceCode,
+    Subtitle = "Booking " + Model.Row.BookingCode + " · " + Model.Row.CustomerName,
+    Actions = new List<ActionButtonViewModel>
+    {
+        new() { Text = "Back to invoices", Url = "/Invoice", Variant = "secondary" }
+    }
+})" />
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Invoice", Message = statusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Invoice summary</div>
+            <span class="status-pill @PillFor(Model.Row.Status)">@Model.Row.Status</span>
+        </div>
+        <div class="data-table-wrapper">
+            <table class="data-table">
+                <tbody>
+                    <tr><th scope="row">Customer</th><td>@Model.Row.CustomerName</td></tr>
+                    <tr><th scope="row">Booking</th><td class="mono">@Model.Row.BookingCode</td></tr>
+                    <tr><th scope="row">Issued</th><td>@Model.Row.IssueDate.ToString("yyyy-MM-dd")</td></tr>
+                    <tr><th scope="row">Due</th><td>@Model.Row.DueDate.ToString("yyyy-MM-dd")</td></tr>
+                    <tr><th scope="row">Total</th><td>@Model.Row.TotalAmount.ToString("N2") @Model.Row.Currency</td></tr>
+                    <tr><th scope="row">Paid</th><td>@Model.Row.PaidAmount.ToString("N2") @Model.Row.Currency</td></tr>
+                    <tr><th scope="row">Outstanding</th><td>@Model.Row.OutstandingAmount.ToString("N2") @Model.Row.Currency</td></tr>
+                </tbody>
+            </table>
+        </div>
+        @if (User.IsInRole(Roles.Admin) && Model.Row.Status != "Cancelled")
+        {
+            <form asp-controller="Invoice" asp-action="Cancel" asp-route-id="@Model.Row.InvoiceId" method="post" class="mt-4">
+                <button type="submit" class="btn btn-danger">Cancel invoice</button>
+            </form>
+        }
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-toolbar">
+            <div class="table-toolbar-title">Payments · @Model.Payments.Count</div>
+        </div>
+        @if (Model.Payments.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No payments yet", Message = "Recorded payments appear here and update the invoice balance automatically." })" />
+        }
+        else
+        {
+            <div class="data-table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Payment</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Method</th>
+                            <th scope="col">Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.Payments)
+                        {
+                            <tr>
+                                <td class="mono">@payment.PaymentCode</td>
+                                <td>@payment.PaymentDate.ToString("yyyy-MM-dd")</td>
+                                <td>@payment.Amount.ToString("N2")</td>
+                                <td>@payment.Method</td>
+                                <td>@(payment.Reference ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+@if (User.IsInRole(Roles.Admin) && Model.Row.Status != "Cancelled" && Model.Row.OutstandingAmount > 0)
+{
+    <div class="card mt-4">
+        <div class="card-body">
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">Record a payment</div>
+            </div>
+            <form asp-controller="Invoice" asp-action="RecordPayment" method="post">
+                <input type="hidden" name="InvoiceId" value="@Model.Row.InvoiceId" />
+                <div class="mb-3">
+                    <label class="form-label" for="PaymentDate">Payment date</label>
+                    <input id="PaymentDate" name="PaymentDate" type="date" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Amount">Amount</label>
+                    <input id="Amount" name="Amount" type="number" step="0.01" min="0.01" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Method">Method</label>
+                    <select id="Method" name="Method" class="form-control">
+                        <option value="BankTransfer">BankTransfer</option>
+                        <option value="Cash">Cash</option>
+                        <option value="CreditCard">CreditCard</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Reference">Reference</label>
+                    <input id="Reference" name="Reference" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Record payment</button>
+            </form>
+        </div>
+    </div>
+}

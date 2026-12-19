@@ -54,6 +54,15 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ShipCompany.Application.Services.IAuthenticationService, ShipCompany.Infrastructure.Security.AuthenticationService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IAccountProvisioningService, ShipCompany.Infrastructure.Security.AccountProvisioningService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IBookingService, ShipCompany.Infrastructure.Services.BookingService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IFleetService, ShipCompany.Infrastructure.Services.FleetService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IRouteService, ShipCompany.Infrastructure.Services.RouteService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IVoyageService, ShipCompany.Infrastructure.Services.VoyageService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.ICargoService, ShipCompany.Infrastructure.Services.CargoService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IBillingService, ShipCompany.Infrastructure.Services.BillingService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.ICrewService, ShipCompany.Infrastructure.Services.CrewService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IMaintenanceService, ShipCompany.Infrastructure.Services.MaintenanceService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IIncidentService, ShipCompany.Infrastructure.Services.IncidentService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

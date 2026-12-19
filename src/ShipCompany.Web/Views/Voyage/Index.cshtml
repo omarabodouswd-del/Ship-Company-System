@@ -1,119 +1,90 @@
-@using ShipCompany.Web.ViewModels
-@{
-    ViewData["Title"] = "Voyage Scheduler";
-    var header = new PageHeaderViewModel
+@model VoyageIndexViewModel
+@functions {
+    private static string PillFor(string status) => status switch
     {
-        Title = "Voyage Scheduler",
-        Subtitle = "Explore published sailings, plan routes and keep every departure on schedule.",
-        ShowSearch = true
-    };
-    var tiles = new List<MetricTileViewModel>
-    {
-        new() { Label = "Available sailings", Value = SnapshotData.VoyagesScheduled.ToString(), Sub = "Scheduled voyages in the seed", Icon = "compass" },
-        new() { Label = "Confirmed bookings", Value = SnapshotData.BookingsTotal.ToString(), Sub = "Seeded booking register", Icon = "doc" },
-        new() { Label = "On-time departure", Value = "94.8%", Sub = "Preview snapshot · above service target", Icon = "clock", IconTone = "amber", PreviewSnapshot = true }
+        "Scheduled" => "status-pill-info",
+        "Loading" => "status-pill-warning",
+        "InTransit" => "status-pill-success",
+        "Completed" => "status-pill-neutral",
+        "Delayed" => "status-pill-warning",
+        "Cancelled" => "status-pill-danger",
+        _ => "status-pill-neutral"
     };
 }
-<partial name="_PageHeader" model="header" />
-
-<section class="stat-grid stat-grid-3" aria-label="Voyage key metrics">
-    @foreach (var tile in tiles)
+@{
+    ViewData["Title"] = "Voyages";
+}
+@{
+    var voyageActions = new List<ActionButtonViewModel> { new() { Text = "Book a voyage", Url = "/Booking/Create", Variant = "primary" } };
+    if (User.IsInRole(Roles.Admin))
     {
-        <partial name="_MetricTile" model="tile" />
+        voyageActions.Add(new ActionButtonViewModel { Text = "Schedule a voyage", Url = "/Voyage/Form", Variant = "secondary" });
     }
-</section>
-
-<section class="card" aria-label="Voyage finder">
-    <div class="card-head">
-        <h2>Voyage finder &amp; scheduler</h2>
+}
+<partial name="_PageHeader" model="@(new PageHeaderViewModel
+{
+    Title = "Voyages",
+    Subtitle = "Scheduled sailings with live capacity from the booking log",
+    Actions = voyageActions
+})" />
+@if (TempData["StatusMessage"] is string voyageStatusMessage)
+{
+    <partial name="_AlertBanner" model="@(new AlertViewModel { Tone = TempData["StatusTone"] as string ?? "info", Title = "Voyages", Message = voyageStatusMessage })" />
+}
+<div class="card mt-4">
+    <div class="card-body">
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateViewModel { Title = "No voyages scheduled", Message = "Voyages appear here once the scheduler publishes them." })" />
+        }
+        else
+        {
+            <div class="table-toolbar">
+                <div class="table-toolbar-title">Voyages · @Model.Rows.Count</div>
+                <input type="search" class="form-control table-filter-input" data-table-filter="voyages-table" placeholder="Filter voyages" aria-label="Filter voyage rows" />
+            </div>
+            <div class="data-table-wrapper">
+                <table class="data-table" id="voyages-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Voyage</th>
+                            <th scope="col">Vessel</th>
+                            <th scope="col">Route</th>
+                            <th scope="col">Departs</th>
+                            <th scope="col">Arrives</th>
+                            <th scope="col">Capacity free</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var voyage in Model.Rows)
+                        {
+                            <tr>
+                                <td class="mono">@voyage.VoyageCode</td>
+                                <td>@voyage.VesselName</td>
+                                <td>@voyage.OriginPort to @voyage.DestinationPort</td>
+                                <td>@voyage.DepartureDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@voyage.ArrivalDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@voyage.RemainingTons.ToString("0.##") t / @voyage.RemainingVolumeM3.ToString("0.##") m3</td>
+                                <td><span class="status-pill @PillFor(voyage.Status)">@voyage.Status</span></td>
+                                <td>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        @if (voyage.IsBookable && (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Customer)))
+                                        {
+                                            <a class="btn btn-primary" href="/Booking/Create?voyageId=@voyage.VoyageId">Book</a>
+                                        }
+                                        @if (User.IsInRole(Roles.Admin))
+                                        {
+                                            <a class="btn btn-secondary" href="/Voyage/Details/@voyage.VoyageId">Manage</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
-    <p class="muted">Search by route, vessel or sailing date · no internal references needed.</p>
-    <form class="voyage-finder" method="get" action="/Result">
-        <input type="hidden" name="demo" value="search" />
-        <div class="field">
-            <label class="form-label" for="from-port">From</label>
-            <select class="form-control" id="from-port" name="from">
-                <option>All departure ports</option>
-                <option>Alexandria</option>
-                <option>Port Said</option>
-                <option>Damietta</option>
-                <option>Sokhna</option>
-            </select>
-        </div>
-        <div class="field">
-            <label class="form-label" for="to-port">To</label>
-            <select class="form-control" id="to-port" name="to">
-                <option>All arrival ports</option>
-                <option>Rotterdam</option>
-                <option>Hamburg</option>
-                <option>Singapore</option>
-                <option>Jeddah</option>
-            </select>
-        </div>
-        <div class="field">
-            <label class="form-label" for="sail-date">Sailing date</label>
-            <input class="form-control" type="date" id="sail-date" name="date" value="2026-12-22" />
-        </div>
-        <button type="submit" class="btn btn-primary">Search sailings</button>
-    </form>
-</section>
-
-<section class="card" aria-label="Scheduled voyages">
-    <div class="card-head">
-        <h2>Upcoming &amp; recent sailings</h2>
-        <div class="card-head-actions">
-            <form class="filter-bar" aria-label="Voyage filters">
-                <label class="sr-only" for="vessel-filter">Filter by vessel</label>
-                <input class="form-control" type="search" id="vessel-filter" placeholder="Filter by vessel" />
-                <label class="sr-only" for="status-filter">Filter by status</label>
-                <select class="form-control" id="status-filter">
-                    <option>All statuses</option>
-                    <option>Scheduled</option>
-                    <option>In Transit</option>
-                    <option>Completed</option>
-                </select>
-            </form>
-        </div>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-compact">
-            <thead>
-                <tr>
-                    <th>Route</th>
-                    <th>Assigned vessel</th>
-                    <th>Departure / Arrival</th>
-                    <th>Voyage status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var voyage in SnapshotData.Voyages)
-                {
-                    <tr>
-                        <td><div class="cell-main">@voyage.Route</div></td>
-                        <td><div class="cell-main">@voyage.Vessel</div></td>
-                        <td>
-                            <div class="cell-main">@voyage.Departure</div>
-                            <div class="cell-sub">@voyage.Arrival</div>
-                        </td>
-                        <td>
-                            @if (voyage.Status == "Scheduled")
-                            {
-                                <span class="pill pill-amber">Scheduled</span>
-                            }
-                            else if (voyage.Status == "InTransit")
-                            {
-                                <span class="pill pill-cyan">In Transit</span>
-                            }
-                            else
-                            {
-                                <span class="pill pill-green">Completed</span>
-                            }
-                        </td>
-                        <td class="cell-action"><a class="table-action" href="/Result">Inspect &#8250;</a></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</section>
+</div>
