@@ -61,10 +61,13 @@ jobs:
 
       - name: Push toolchain to orphan branch (git transport)
         run: |
+          echo "::notice::sizes: $(du -sh dotnet-sdk-linux-x64.tar.gz nuget-cache.tar.gz ShipCompany-Release-win-x64.zip | tr '\n' ' ')"
           git config user.name "ci-toolchain"
           git config user.email "ci-toolchain@users.noreply.github.com"
-          git checkout --orphan toolchain
+          if ! git checkout --orphan toolchain; then echo "::error::orphan checkout failed"; exit 1; fi
           git rm -rq --cached . >/dev/null 2>&1 || true
-          git add -f dotnet-sdk-linux-x64.tar.gz nuget-cache.tar.gz ShipCompany-Release-win-x64.zip
-          git commit -m "Offline toolchain: .NET SDK + NuGet cache + win-x64 release zip"
-          git push origin HEAD:toolchain --force
+          if ! git add -f dotnet-sdk-linux-x64.tar.gz nuget-cache.tar.gz ShipCompany-Release-win-x64.zip; then echo "::error::git add failed"; exit 1; fi
+          if ! git commit -m "Offline toolchain: .NET SDK + NuGet cache + win-x64 release zip"; then echo "::error::git commit failed"; exit 1; fi
+          echo "::notice::commit ok $(git rev-parse HEAD)"
+          if ! git push origin HEAD:toolchain --force; then echo "::error::git push failed"; exit 1; fi
+          echo "::notice::push ok"
