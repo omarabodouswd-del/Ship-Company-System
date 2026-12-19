@@ -68,6 +68,7 @@ public class AuthorizationMatrixTests : IClassFixture<AuthTests.AuthFactory>
     [InlineData("/Port")]
     [InlineData("/Shipment")]
     [InlineData("/Container")]
+    [InlineData("/WorkHour")]
     public async Task Customer_IsDenied_AdminOnlyModules(string path)
     {
         await _factory.SeedUserAsync("e2e-customer", "Customer");
@@ -120,6 +121,18 @@ public class AuthorizationMatrixTests : IClassFixture<AuthTests.AuthFactory>
         await SignInAsync(client, "e2e-admin");
 
         var response = await client.GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CrewManager_CanAccess_WorkHours()
+    {
+        await _factory.SeedUserAsync("e2e-crewmanager", "CrewManager");
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await SignInAsync(client, "e2e-crewmanager");
+
+        var response = await client.GetAsync("/WorkHour");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

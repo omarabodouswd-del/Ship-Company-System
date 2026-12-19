@@ -153,4 +153,65 @@ public class AdminAndReportTests : IClassFixture<AuthTests.AuthFactory>
         Assert.Equal(2, row.IncidentCount);
         Assert.Equal(1, row.ResolvedCount);
     }
+
+    [Fact]
+    public async Task ClaimSummaryReport_GroupsByStatus()
+    {
+        var (_, voyageId, bookingId) = await SeedRevenueWorldAsync("CS1");
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+            var shipment = new Shipment { ShipmentCode = "S-CS1", BookingId = bookingId, VoyageId = voyageId, WeightTons = 1, VolumeM3 = 1, Status = "Delivered" };
+            db.Shipments.Add(shipment);
+            await db.SaveChangesAsync();
+            db.CargoClaims.Add(new CargoClaim { ClaimCode = "CLM-CS1-1", ShipmentId = shipment.ShipmentId, ClaimDate = DateTime.UtcNow.Date, ClaimAmount = 300, Description = "Damage", Status = "Settled", ResolutionDate = DateTime.UtcNow.Date });
+            db.CargoClaims.Add(new CargoClaim { ClaimCode = "CLM-CS1-2", ShipmentId = shipment.ShipmentId, ClaimDate = DateTime.UtcNow.Date, ClaimAmount = 150, Description = "Delay", Status = "Submitted" });
+            await db.SaveChangesAsync();
+        }
+
+        var rows = await Reports().ClaimSummaryAsync();
+        var settled = rows.Single(r => r.Status == "Settled");
+        Assert.Equal(1, settled.ClaimCount);
+        Assert.Equal(300m, settled.TotalClaimAmount);
+        Assert.Equal(1, settled.ResolvedCount);
+    }
+
+    [Fact]
+    public async Task ExpiringCertificatesReport_FlagsWithinWindow()
+    {
+        var (vesselId, _, _) = await SeedRevenueWorldAsync("EC1");
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+            db.VesselCertificates.Add(new VesselCertificate { VesselId = vesselId, CertificateName = "Safety", CertificateCode = "VC-EC1", IssuingAuthority = "Class", IssueDate = DateTime.UtcNow.Date.AddYears(-1), ExpiryDate = DateTime.UtcNow.Date.AddDays(10) });
+            db.VesselCertificates.Add(new VesselCertificate { VesselId = vesselId, CertificateName = "Load Line", CertificateCode = "VC-EC2", IssuingAuthority = "Class", IssueDate = DateTime.UtcNow.Date.AddYears(-1), ExpiryDate = DateTime.UtcNow.Date.AddYears(2) });
+            await db.SaveChangesAsync();
+        }
+
+        var rows = await Reports().ExpiringCertificatesAsync(30);
+        Assert.Single(rows);
+        Assert.Equal("VC-EC1", rows[0].CertificateCode);
+        Assert.Equal(10, rows[0].DaysToExpiry);
+    }
+
+    [Fact]
+    public async Task CrewAvailabilityReport_MarksAssignedCrew()
+    {
+        var (_, voyageId, _) = await SeedRevenueWorldAsync("CA1");
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ShipCompanyDbContext>();
+            var crew = new CrewMember { FullName = "Free Officer", Nationality = "EG", Position = "Officer", HireDate = DateTime.UtcNow.Date, Status = "Active" };
+            var busy = new CrewMember { FullName = "Busy Officer", Nationality = "EG", Position = "Officer", HireDate = DateTime.UtcNow.Date, Status = "Active" };
+            db.CrewMembers.AddRange(crew, busy);
+            await db.SaveChangesAsync();
+            db.VoyageAssignments.Add(new VoyageAssignment { VoyageId = voyageId, CrewMemberId = busy.CrewMemberId, AssignedRole = "Officer", AssignmentStart = DateTime.UtcNow.Date, AssignmentEnd = DateTime.UtcNow.Date.AddDays(30) });
+            await db.SaveChangesAsync();
+        }
+
+        var rows = await Reports().CrewAvailabilityAsync(DateTime.UtcNow.Date, DateTime.UtcNow.Date.AddMonths(3));
+        Assert.True(rows.Single(r => r.FullName == "Free Officer").IsAvailableInPeriod);
+        Assert.False(rows.Single(r => r.FullName == "Busy Officer").IsAvailableInPeriod);
+        Assert.Equal("Free Officer", rows[0].FullName);
+    }
 }

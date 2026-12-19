@@ -16,7 +16,6 @@ public static class NavigationMenu
                 Items = new[]
                 {
                     new { Text = "Overview", Url = "/Home/Index", Enabled = true, Roles = Array.Empty<string>() },
-                    new { Text = "Cargo Yard Demo", Url = "/Cargo", Enabled = true, Roles = Array.Empty<string>() }
                 }
             },
             new
@@ -71,7 +70,7 @@ public static class NavigationMenu
                 {
                     new { Text = "Crew Members", Url = "/Crew", Enabled = true, Roles = new[] { Roles.Admin } },
                     new { Text = "Crew Certifications", Url = "/CrewCertification", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } },
-                    new { Text = "Work Hours", Url = "/WorkHour", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } }
+                    new { Text = "Work Hours", Url = "/WorkHour", Enabled = true, Roles = new[] { Roles.Admin, Roles.CrewManager } }
                 }
             },
             new

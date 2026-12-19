@@ -182,4 +182,26 @@ public class CrewAndOperationsTests : IClassFixture<AuthTests.AuthFactory>
         });
         Assert.StartsWith("VC-", saved.CertificateCode);
     }
+
+    [Fact]
+    public async Task SaveWorkHour_EnforcesDailyEntryRules()
+    {
+        var (_, _, crewId) = await SeedWorldAsync("W1");
+        using var scope = _factory.Services.CreateScope();
+        var workHours = scope.ServiceProvider.GetRequiredService<IWorkHourService>();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            workHours.SaveAsync(new WorkHour { CrewMemberId = crewId, WorkDate = DateTime.UtcNow.Date, HoursWorked = 25 }));
+        Assert.Equal("Work hours must be greater than 0 and at most 24.", error.Message);
+
+        await workHours.SaveAsync(new WorkHour { CrewMemberId = crewId, WorkDate = DateTime.UtcNow.Date, HoursWorked = 8, TaskDescription = "Watch duty" });
+
+        var duplicate = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            workHours.SaveAsync(new WorkHour { CrewMemberId = crewId, WorkDate = DateTime.UtcNow.Date, HoursWorked = 4 }));
+        Assert.Equal("A work hour entry already exists for that crew member and date.", duplicate.Message);
+
+        var rows = await workHours.ListAsync(crewId);
+        var row = Assert.Single(rows);
+        Assert.Equal(8m, row.HoursWorked);
+    }
 }

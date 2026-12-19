@@ -76,3 +76,5 @@ Dashboard KPIs now show live database counts via the `Kpi` view component; when 
 | User management + real reports | missing | Phase 5 |
 | Dashboard KPIs | preview snapshot labels | Phase 5 |
 | Search/filter/pagination | done — client filter + paginator on every data view | every data view |
+| All 9 SQL report procedures surfaced | done — utilization, revenue by route, overdue invoices, maintenance costs, incidents, profitability, claim summary, crew availability, expiring certificates | reports pages |
+| Work hours module (last table without UI) | done — one entry per crew member per day, 0-24h rule, admin and crew manager access | crew screens |
