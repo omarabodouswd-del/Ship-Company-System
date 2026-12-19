@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   build-and-test:
@@ -20,3 +21,57 @@ jobs:
         run: dotnet build --no-restore -c Release
       - name: Test
         run: dotnet test --no-build -c Release
+
+  package:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore, build, test
+        run: |
+          dotnet restore
+          dotnet build --no-restore -c Release
+          dotnet test --no-build -c Release
+
+      - name: Publish win-x64 release package
+        run: |
+          dotnet publish src/ShipCompany.Web -c Release -r win-x64 --self-contained false -o out/ShipCompany-win-x64
+          rm -f out/ShipCompany-win-x64/appsettings.Development.json
+          mkdir -p out/ShipCompany-win-x64/database out/ShipCompany-win-x64/docs
+          cp release-artifacts/v1.0.0/run.bat out/ShipCompany-win-x64/run.bat
+          cp database/*.sql out/ShipCompany-win-x64/database/
+          cp docs/*.md out/ShipCompany-win-x64/docs/
+          cd out && zip -qr ../ShipCompany-Release-win-x64.zip ShipCompany-win-x64
+
+      - name: Publish linux-x64 self-contained (live checks)
+        run: dotnet publish src/ShipCompany.Web -c Release -r linux-x64 --self-contained true -o out-linux
+
+      - name: Pack SDK and NuGet cache (offline toolchain)
+        run: |
+          DOTNET_DIR=$(dirname "$(readlink -f "$(command -v dotnet)")")
+          tar -czf dotnet-sdk-linux-x64.tar.gz -C "$DOTNET_DIR" .
+          tar -czf nuget-cache.tar.gz -C "$HOME" .nuget/packages
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-win-x64
+          path: ShipCompany-Release-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-run
+          path: out-linux
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-sdk-linux-x64
+          path: dotnet-sdk-linux-x64.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-cache
+          path: nuget-cache.tar.gz
