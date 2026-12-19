@@ -36,12 +36,18 @@ if defined INITIAL_ADMIN_EMAIL if not defined INITIAL_ADMIN_PASSWORD goto :parti
 
 set "ASPNETCORE_URLS=http://localhost:5080"
 echo.
-echo Starting Ship Company System on http://localhost:5080 ...
-echo Press Ctrl+C to stop the server.
-echo.
+echo Starting the server in its own window...
+start "Ship Company System - server (close this window to stop)" cmd /k ShipCompany.Web.exe
+
+echo Waiting for the server to answer on http://localhost:5080 ...
+powershell -NoProfile -Command "for($i=0;$i -lt 90;$i++){ try { $r = Invoke-WebRequest -UseBasicParsing -Uri http://localhost:5080 -TimeoutSec 2; if ($r.StatusCode -eq 200) { exit 0 } } catch {}; Start-Sleep -Milliseconds 500 }; exit 1"
+if errorlevel 1 goto :server_not_up
+
 start "" http://localhost:5080
-ShipCompany.Web.exe
-if errorlevel 1 goto :run_failed
+echo.
+echo Server is running and the browser is open.
+echo Close the "Ship Company System - server" window to stop the server.
+timeout /t 5 >nul
 exit /b 0
 
 :partial
@@ -51,11 +57,12 @@ echo Leave all three empty to skip.
 pause
 exit /b 1
 
-:run_failed
+:server_not_up
 echo.
-echo If the output above says a .NET runtime must be installed:
-echo   download "ASP.NET Core Runtime 8.x - Windows x64" from
-echo   https://dotnet.microsoft.com/download/dotnet/8.0
-echo then run this file again.
+echo The server did not respond in time.
+echo Look at the "Ship Company System - server" window for the error:
+echo   - "You must install .NET" means install the ASP.NET Core Runtime 8.x
+echo     (Windows x64) from https://dotnet.microsoft.com/download/dotnet/8.0
+echo   - any red error text - share that text for help.
 pause
 exit /b 1
