@@ -35,7 +35,7 @@ public static class NavigationMenu
                 Items = new[]
                 {
                     new { Text = "Routes", Url = "/Route", Enabled = false, Roles = new[] { Roles.Admin, Roles.PortAgent } },
-                    new { Text = "Voyages", Url = "/Voyage", Enabled = false, Roles = new[] { Roles.Admin, Roles.PortAgent, Roles.CrewManager } },
+                    new { Text = "Voyages", Url = "/Voyage", Enabled = true, Roles = Array.Empty<string>() },
                     new { Text = "Voyage Assignments", Url = "/VoyageAssignment", Enabled = false, Roles = new[] { Roles.Admin, Roles.CrewManager } }
                 }
             },
@@ -44,7 +44,8 @@ public static class NavigationMenu
                 Title = "Bookings and Shipments",
                 Items = new[]
                 {
-                    new { Text = "Bookings", Url = "/Booking", Enabled = false, Roles = new[] { Roles.Admin, Roles.Customer, Roles.PortAgent } },
+                    new { Text = "Book a voyage", Url = "/Booking/Create", Enabled = true, Roles = new[] { Roles.Admin, Roles.Customer } },
+                    new { Text = "Bookings", Url = "/Booking", Enabled = true, Roles = new[] { Roles.Admin, Roles.Customer } },
                     new { Text = "Shipments", Url = "/Shipment", Enabled = false, Roles = new[] { Roles.Admin, Roles.Customer, Roles.PortAgent } },
                     new { Text = "Containers", Url = "/Container", Enabled = false, Roles = new[] { Roles.Admin, Roles.PortAgent } },
                     new { Text = "Cargo Claims", Url = "/CargoClaim", Enabled = false, Roles = new[] { Roles.Admin, Roles.Customer, Roles.PortAgent } }

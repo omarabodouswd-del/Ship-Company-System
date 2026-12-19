@@ -54,6 +54,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ShipCompany.Application.Services.IAuthenticationService, ShipCompany.Infrastructure.Security.AuthenticationService>();
 builder.Services.AddScoped<ShipCompany.Application.Services.IAccountProvisioningService, ShipCompany.Infrastructure.Security.AccountProvisioningService>();
+builder.Services.AddScoped<ShipCompany.Application.Services.IBookingService, ShipCompany.Infrastructure.Services.BookingService>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
