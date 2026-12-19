@@ -26,9 +26,9 @@
 
     <div class="card-body">
         <div class="table-toolbar">
-            <input class="form-control table-filter-input" type="search" placeholder="Filter users" data-table-filter />
+            <input class="form-control table-filter-input" type="search" placeholder="Filter users" data-table-filter="users-table" />
         </div>
-        <table class="data-table">
+        <table class="data-table" data-table-paginate="10" id="users-table">
             <thead>
                 <tr>
                     <th scope="col">User</th>

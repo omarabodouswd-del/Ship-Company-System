@@ -34,7 +34,7 @@
             <span class="status-pill @PillFor(Model.Row.Status)">@Model.Row.Status</span>
         </div>
         <div class="data-table-wrapper">
-            <table class="data-table">
+            <table class="data-table" data-table-paginate="10">
                 <tbody>
                     <tr><th scope="row">Customer</th><td>@Model.Row.CustomerName</td></tr>
                     <tr><th scope="row">Booking</th><td class="mono">@Model.Row.BookingCode</td></tr>

@@ -13,6 +13,19 @@ public class GuiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task AppJs_IncludesTablePaginationWiring()
+    {
+        var client = _factory.CreateClient();
+
+        var appJs = await client.GetStringAsync("/js/app.js");
+        var css = await client.GetStringAsync("/css/app.css");
+
+        Assert.Contains("data-table-paginate", appJs);
+        Assert.Contains("pagination-bar", css);
+        Assert.Contains("pagination-info", css);
+    }
+
+    [Fact]
     public async Task Dashboard_ReturnsOk_WithCommandCenterHero()
     {
         var client = _factory.CreateClient();
