@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+<section class="auth-card text-center">
+    <span class="brand-mark mx-auto mb-4">@T["SC"]</span>
+    <span class="eyebrow">@T["ACCESS CONTROL"]</span>
+    <h1>@T["Access denied"]</h1>
+    <p class="lead-copy">@T["This workspace is not available to your assigned role."]</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-primary px-4" asp-controller="Dashboard" asp-action="Index">@T["Return to workspace"]</a>
+    }
+    else
+    {
+        <a class="btn btn-primary px-4" asp-controller="Account" asp-action="Login">@T["Sign in"]</a>
+    }
+</section>
