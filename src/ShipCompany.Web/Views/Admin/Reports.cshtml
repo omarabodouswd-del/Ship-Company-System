@@ -1,0 +1,70 @@
+@model ReportsWorkspace
+@{
+    ViewData["Title"] = "Fleet reports";
+    ViewData["Breadcrumb"] = "Reports";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "MANAGEMENT REPORTING", Title = "Fleet reports", Subtitle = "Live utilization, invoice revenue, maintenance exposure, certificates, overdue invoices, claims, and crew roster data." })
+<div class="kpi-grid">
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Active vessels", Value = Model.ActiveVessels.ToString("N0"), Detail = "Current fleet state", Tone = "teal" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Scheduled voyages", Value = Model.ScheduledVoyages.ToString("N0"), Detail = "Scheduled or boarding", Tone = "navy" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Open claims", Value = Model.OpenClaims.ToString("N0"), Detail = "Require review", Tone = "amber" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Overdue invoices", Value = Model.OverdueInvoices.ToString("N0"), Detail = "Past due and unpaid", Tone = "red" })
+</div>
+<div class="kpi-grid">
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Collected revenue", Value = Model.Revenue.ToString("N0"), Detail = "Paid invoice amount", Tone = "teal" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Maintenance cost", Value = Model.MaintenanceCost.ToString("N0"), Detail = "Recorded vessel costs", Tone = "navy" })
+</div>
+<div class="content-grid">
+    <section class="surface-card span-6">
+        <div class="surface-card-header"><div><h3>@T["Paid revenue by route"]</h3><p>@T["Grouped by route from invoice payment records."]</p></div></div>
+        <div class="chart-wrap"><canvas class="chart-canvas" data-chart data-chart-type="bar" data-series="@T[Model.RevenueByRoute.Name]" data-labels="@JsonSerializer.Serialize(Model.RevenueByRoute.Labels)" data-values="@JsonSerializer.Serialize(Model.RevenueByRoute.Values)"></canvas></div>
+    </section>
+    <section class="surface-card span-6">
+        <div class="surface-card-header"><div><h3>@T["Average vessel utilization"]</h3><p>@T["Average cargo weight or volume usage across recorded voyages."]</p></div></div>
+        <div class="chart-wrap"><canvas class="chart-canvas" data-chart data-chart-type="bar" data-series="@T[Model.VesselUtilization.Name]" data-labels="@JsonSerializer.Serialize(Model.VesselUtilization.Labels)" data-values="@JsonSerializer.Serialize(Model.VesselUtilization.Values)"></canvas></div>
+    </section>
+    <section class="surface-card span-6">
+        <div class="surface-card-header"><div><h3>@T["Maintenance cost by vessel"]</h3><p>@T["All recorded maintenance jobs in the database."]</p></div></div>
+        <div class="chart-wrap"><canvas class="chart-canvas" data-chart data-chart-type="bar" data-series="@T[Model.MaintenanceByVessel.Name]" data-labels="@JsonSerializer.Serialize(Model.MaintenanceByVessel.Labels)" data-values="@JsonSerializer.Serialize(Model.MaintenanceByVessel.Values)"></canvas></div>
+    </section>
+    <section class="surface-card span-6">
+        <div class="surface-card-header"><div><h3>@T["Claims by status and operator"]</h3><p>@T["Case distribution across vessel-operating companies."]</p></div></div>
+        <div class="chart-wrap"><canvas class="chart-canvas" data-chart data-chart-type="doughnut" data-series="@T[Model.ClaimsByStatus.Name]" data-labels="@JsonSerializer.Serialize(Model.ClaimsByStatus.Labels.Select(label => T.DisplayStatusWithOperator(label)))" data-values="@JsonSerializer.Serialize(Model.ClaimsByStatus.Values)"></canvas></div>
+    </section>
+    <section class="surface-card span-12">
+        <div class="surface-card-header"><div><h3>@T["Voyage profitability estimate"]</h3><p>@T["Paid invoice revenue less maintenance scheduled or requested during the voyage dates."]</p></div></div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>@T["Voyage"]</th><th>@T["Departure"]</th><th>@T["Vessel detail"]</th><th>@T["Estimated amount"]</th></tr></thead><tbody>
+            @if (Model.VoyageProfitability.Count == 0){<tr><td colspan="4">@T["No voyage financial records are available."]</td></tr>}
+            @foreach (var row in Model.VoyageProfitability){<tr><td dir="auto"><strong>@row.Label</strong></td><td>@row.Date?.ToString("d")</td><td dir="auto">@row.Detail</td><td dir="ltr">@row.Amount.ToString("N2")</td></tr>}
+        </tbody></table></div>
+        <p class="chart-note">@T["The documented schema stores invoice revenue and maintenance cost, but no fuel, port, or operating expense ledger. This is an estimate based only on those persisted amounts."]</p>
+    </section>
+    <section class="surface-card span-6">
+        <div class="surface-card-header"><div><h3>@T["Expiring certificates"]</h3><p>@T["Vessel certificates and crew certifications expiring within ninety days, including expired records."]</p></div></div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>@T["Holder"]</th><th>@T["Certificate"]</th><th>@T["Expiry"]</th><th>@T["Days"]</th></tr></thead><tbody>
+            @if (Model.ExpiringCertificates.Count == 0){<tr><td colspan="4">@T["No certificates are expiring in the selected window."]</td></tr>}
+            @foreach (var row in Model.ExpiringCertificates){<tr><td dir="auto"><strong>@row.Label</strong></td><td dir="auto">@row.Detail</td><td>@row.Date?.ToString("d")</td><td><span class="status-pill @(row.Amount < 0 ? "bad" : "warn")">@(row.Amount < 0 ? T["{0} overdue", Math.Abs(row.Amount)].Value : T["{0} remaining", row.Amount].Value)</span></td></tr>}
+        </tbody></table></div>
+    </section>
+    <section class="surface-card span-6">
+        <div class="surface-card-header"><div><h3>@T["Overdue invoices"]</h3><p>@T["Unpaid invoices past their due date."]</p></div></div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>@T["Customer"]</th><th>@T["Route"]</th><th>@T["Due"]</th><th>@T["Amount"]</th></tr></thead><tbody>
+            @if (Model.OverdueInvoiceRows.Count == 0){<tr><td colspan="4">@T["There are no overdue invoices."]</td></tr>}
+            @foreach (var row in Model.OverdueInvoiceRows){<tr><td dir="auto">@row.Label</td><td dir="auto">@row.Detail</td><td>@row.Date?.ToString("d")</td><td dir="ltr">@row.Amount.ToString("N2")</td></tr>}
+        </tbody></table></div>
+    </section>
+    <section class="surface-card span-7">
+        <div class="surface-card-header"><div><h3>@T["Crew roster"]</h3><p>@T["Voyage assignments and recorded hours."]</p></div></div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>@T["Crew member"]</th><th>@T["Voyage role"]</th><th>@T["Departure"]</th><th>@T["Hours"]</th></tr></thead><tbody>
+            @if (Model.CrewRoster.Count == 0){<tr><td colspan="4">@T["No crew assignments are recorded."]</td></tr>}
+            @foreach (var row in Model.CrewRoster){<tr><td dir="auto">@row.Label</td><td dir="auto">@row.Detail</td><td>@row.Date?.ToString("d")</td><td dir="ltr">@row.Amount.ToString("N2")</td></tr>}
+        </tbody></table></div>
+    </section>
+    <section class="surface-card span-5">
+        <div class="surface-card-header"><div><h3>@T["Claims summary"]</h3><p>@T["Current status counts."]</p></div></div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>@T["Status"]</th><th>@T["Category"]</th><th>@T["Cases"]</th></tr></thead><tbody>
+            @if (Model.ClaimSummary.Count == 0){<tr><td colspan="3">@T["No claims have been filed."]</td></tr>}
+            @foreach (var row in Model.ClaimSummary){<tr><td><span class="status-pill info">@T.DisplayKnownStatus(row.Label)</span></td><td dir="auto">@row.Detail</td><td dir="ltr">@row.Amount.ToString("N0")</td></tr>}
+        </tbody></table></div>
+    </section>
+</div>
