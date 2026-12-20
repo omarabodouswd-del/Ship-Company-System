@@ -1,0 +1,543 @@
+@model CustomerWorkspace
+@{
+    ViewData["Title"] = "Customer workspace";
+    ViewData["Breadcrumb"] = "Customer services";
+    var now = DateTime.UtcNow;
+    var today = now.Date;
+}
+<div class="customer-workspace">
+<section id="overview">
+    @await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "CUSTOMER SERVICES", Title = "Your shipping workspace", Subtitle = "Search upcoming sailings, manage your bookings, track cargo, review invoices and claims, and keep your profile up to date." })
+</section>
+@if (TempData["CustomerWelcome"] is string welcomeMessage)
+{
+    <div class="alert alert-success alert-dismissible d-flex align-items-center gap-2" role="status" data-auto-dismiss="7500">
+        <span>@T[welcomeMessage]</span>
+        <button type="button" class="btn-close ms-auto" aria-label="@T["Dismiss notification"]" data-dismiss-alert></button>
+    </div>
+}
+<section class="surface-card mb-4" id="voyage-search">
+    <div class="surface-card-header">
+        <div>
+            <h3>@T["Search voyages"]</h3>
+            <p>@T["Search live SQL Server sailings by route and departure date."]</p>
+        </div>
+    </div>
+    <form asp-action="Index" method="get" class="form-grid cols-4">
+        <div class="form-field">
+            <label for="search-origin">@T["Origin port"]</label>
+            <select id="search-origin" name="OriginPortID" class="form-select" dir="auto">
+                <option value="">@T["Any origin"]</option>
+                @foreach (var port in Model.Ports)
+                {
+                    <option value="@port.PortID" selected="@(Model.Search.OriginPortID == port.PortID ? "selected" : null)">@T.DisplaySeededPortName(port.PortID, port.Name) · @port.Country</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="search-destination">@T["Destination port"]</label>
+            <select id="search-destination" name="DestinationPortID" class="form-select" dir="auto">
+                <option value="">@T["Any destination"]</option>
+                @foreach (var port in Model.Ports)
+                {
+                    <option value="@port.PortID" selected="@(Model.Search.DestinationPortID == port.PortID ? "selected" : null)">@T.DisplaySeededPortName(port.PortID, port.Name) · @port.Country</option>
+                }
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="search-departure">@T["Departure date"]</label>
+            <input id="search-departure" name="DepartureOn" type="date" value="@(Model.Search.DepartureOn?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" class="form-control">
+        </div>
+        <div class="form-field d-flex align-items-end">
+            <button class="btn btn-primary w-100" type="submit">@T["Search voyages"]</button>
+        </div>
+    </form>
+</section>
+<section class="surface-card mb-4" id="upcoming-voyages">
+    <div class="section-heading">
+        <div>
+            <h3>@T["Upcoming sailings"]</h3>
+            <p>@T["Only future, bookable voyages on active vessels are listed."]</p>
+        </div>
+        <span class="status-pill info">@T["{0} results", Model.SearchResults.Count]</span>
+    </div>
+    @if (Model.SearchResults.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No sailings match", Message = "Try another port pair or departure date. New sailings appear here when they are scheduled and available for booking.", ActionText = "Change search", ActionUrl = "#voyage-search" })
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>@T["Route"]</th><th>@T["Vessel"]</th><th>@T["Departure"]</th><th>@T["Arrival"]</th><th>@T["Voyage status"]</th><th>@T["Request space"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var voyage in Model.SearchResults)
+                    {
+                        <tr>
+                            <td>
+                                <strong dir="auto">@T.DisplaySeededPortName(voyage.Route?.OriginPort?.PortID ?? 0, voyage.Route?.OriginPort?.Name ?? T["Origin not recorded"].Value) @T["to"] @T.DisplaySeededPortName(voyage.Route?.DestinationPort?.PortID ?? 0, voyage.Route?.DestinationPort?.Name ?? T["Destination not recorded"].Value)</strong>
+                                <span class="table-subtext" dir="auto">@T.DisplaySeededRouteName(voyage.Route?.RouteID ?? 0, voyage.Route?.OriginPort?.PortID ?? 0, voyage.Route?.DestinationPort?.PortID ?? 0, voyage.Route?.RouteName ?? T["Route details unavailable"].Value)</span>
+                            </td>
+                            <td>
+                                <strong dir="auto">@(voyage.Vessel?.Name ?? T["Vessel details unavailable"].Value)</strong>
+                                <span class="table-subtext" dir="auto">@(string.IsNullOrWhiteSpace(voyage.Vessel?.OperatorCompany) ? T["Operator not listed"].Value : voyage.Vessel.OperatorCompany)</span>
+                            </td>
+                            <td>@voyage.DepartureDate.ToString("g")</td>
+                            <td>@voyage.ArrivalDate.ToString("g")</td>
+                            <td><span class="status-pill @(voyage.Status == "Boarding" ? "warn" : "info")">@T[voyage.Status]</span></td>
+                            <td>
+                                <details class="inline-edit">
+                                    <summary>@T["Book cargo"]</summary>
+                                    <form asp-action="SaveBooking" method="post" class="stack-16">
+                                        <input type="hidden" name="VoyageID" value="@voyage.VoyageID">
+                                        <div class="form-field">
+                                            <label for="new-booking-date-@voyage.VoyageID">@T["Requested booking date"]</label>
+                                            <input id="new-booking-date-@voyage.VoyageID" name="BookingDate" type="date" value="@today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" max="@today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="new-cargo-type-@voyage.VoyageID">@T["Cargo type"]</label>
+                                            <input id="new-cargo-type-@voyage.VoyageID" name="CargoType" class="form-control" maxlength="100" required dir="auto">
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="new-cargo-weight-@voyage.VoyageID">@T["Cargo weight (tonnes)"]</label>
+                                            <input id="new-cargo-weight-@voyage.VoyageID" name="Weight" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-max="999999999" data-step="0.01" class="form-control decimal-input" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="new-cargo-volume-@voyage.VoyageID">@T["Cargo volume (m³)"]</label>
+                                            <input id="new-cargo-volume-@voyage.VoyageID" name="Volume" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-max="999999999" data-step="0.01" class="form-control decimal-input" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="new-container-count-@voyage.VoyageID">@T["Container count"]</label>
+                                            <input id="new-container-count-@voyage.VoyageID" name="ContainerCount" type="number" min="0" max="500" value="1" class="form-control" required>
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="new-invoice-amount-@voyage.VoyageID">@T["Agreed invoice amount"]</label>
+                                            <input id="new-invoice-amount-@voyage.VoyageID" name="InvoiceAmount" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0" data-max="999999999" data-step="0.01" value="0" class="form-control decimal-input" required>
+                                        </div>
+                                        <p class="form-text">@T["The documented schema has no tariff table. Enter the amount agreed for this booking; payment is recorded against its invoice."]</p>
+                                        <button class="btn btn-primary btn-sm" type="submit">@T["Submit booking"]</button>
+                                    </form>
+                                </details>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<section class="surface-card mb-4" id="bookings">
+    <div class="section-heading">
+        <div>
+            <h3>@T["My bookings"]</h3>
+            <p>@T["Booking and invoice details below belong to your customer account."]</p>
+        </div>
+        <div class="table-actions">
+            <a class="btn btn-outline-primary btn-sm" href="#voyage-search">@T["Create booking"]</a>
+            <span class="status-pill info">@T["{0} bookings", Model.Bookings.Count]</span>
+        </div>
+    </div>
+    @if (Model.Bookings.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No bookings yet", Message = "Search upcoming sailings and request cargo space to create your first booking.", ActionText = "Search voyages", ActionUrl = "#voyage-search" })
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>@T["Route and cargo"]</th><th>@T["Departure"]</th><th>@T["Booking state"]</th><th>@T["Invoice state"]</th><th>@T["Actions"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in Model.Bookings)
+                    {
+                        var shipment = booking.Shipments?.FirstOrDefault();
+                        var paymentStatus = booking.Invoice?.PaymentStatus ?? T["Invoice pending"].Value;
+                        var paymentTone = paymentStatus == "Paid" ? "good" : paymentStatus == "Overdue" ? "bad" : "warn";
+                        <tr>
+                            <td>
+                                <strong dir="auto">@T.DisplaySeededPortName(booking.Voyage?.Route?.OriginPort?.PortID ?? 0, booking.Voyage?.Route?.OriginPort?.Name ?? T["Origin not recorded"].Value) @T["to"] @T.DisplaySeededPortName(booking.Voyage?.Route?.DestinationPort?.PortID ?? 0, booking.Voyage?.Route?.DestinationPort?.Name ?? T["Destination not recorded"].Value)</strong>
+                                <span class="table-subtext" dir="auto">@(shipment?.CargoType ?? T["Cargo details unavailable"].Value)@(shipment is null ? string.Empty : $" · {shipment.Weight:N2} t · {shipment.Volume:N2} m³")</span>
+                                <span class="table-subtext" dir="auto">@(booking.Voyage?.Vessel?.Name ?? T["Vessel details unavailable"].Value) · @(string.IsNullOrWhiteSpace(booking.Voyage?.Vessel?.OperatorCompany) ? T["Operator not listed"].Value : booking.Voyage.Vessel.OperatorCompany)</span>
+                            </td>
+                            <td>@(booking.Voyage?.DepartureDate.ToString("g") ?? T["Date unavailable"].Value)</td>
+                            <td>
+                                <span class="status-pill @(booking.Status == "Completed" ? "good" : booking.Status == "Cancelled" ? "bad" : "info")">@T[booking.Status]</span>
+                                <span class="table-subtext">@T["Edit cutoff {0}", booking.CutoffDate.ToString("d")]</span>
+                            </td>
+                            <td><span class="status-pill @paymentTone">@T[paymentStatus]</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    @if (booking.Status != "Cancelled" && booking.CutoffDate > now && booking.Invoice?.PaymentStatus != "Paid")
+                                    {
+                                        <details class="inline-edit">
+                                            <summary>@T["Edit booking"]</summary>
+                                            <form asp-action="SaveBooking" method="post" class="stack-16">
+                                                <input type="hidden" name="BookingID" value="@booking.BookingID">
+                                                <div class="form-field">
+                                                    <label for="edit-voyage-@booking.BookingID">@T["Voyage"]</label>
+                                                    <select id="edit-voyage-@booking.BookingID" name="VoyageID" class="form-select" required dir="auto">
+                                                        <option value="@booking.VoyageID" selected="selected">@T.DisplaySeededPortName(booking.Voyage?.Route?.OriginPort?.PortID ?? 0, booking.Voyage?.Route?.OriginPort?.Name ?? T["Origin not recorded"].Value) @T["to"] @T.DisplaySeededPortName(booking.Voyage?.Route?.DestinationPort?.PortID ?? 0, booking.Voyage?.Route?.DestinationPort?.Name ?? T["Destination not recorded"].Value) · @(booking.Voyage?.DepartureDate.ToString("d") ?? T["Date unavailable"].Value) · @(booking.Voyage?.Vessel?.Name ?? T["Vessel not recorded"].Value)</option>
+                                                        @foreach (var option in Model.SearchResults.Where(x => x.VoyageID != booking.VoyageID))
+                                                        {
+                                                            <option value="@option.VoyageID">@T.DisplaySeededPortName(option.Route?.OriginPort?.PortID ?? 0, option.Route?.OriginPort?.Name ?? T["Origin not recorded"].Value) @T["to"] @T.DisplaySeededPortName(option.Route?.DestinationPort?.PortID ?? 0, option.Route?.DestinationPort?.Name ?? T["Destination not recorded"].Value) · @option.DepartureDate.ToString("d") · @(option.Vessel?.Name ?? T["Vessel not recorded"].Value)</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-booking-date-@booking.BookingID">@T["Requested booking date"]</label>
+                                                    <input id="edit-booking-date-@booking.BookingID" name="BookingDate" type="date" value="@booking.BookingDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" max="@today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required>
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-cargo-type-@booking.BookingID">@T["Cargo type"]</label>
+                                                    <input id="edit-cargo-type-@booking.BookingID" name="CargoType" value="@shipment?.CargoType" maxlength="100" class="form-control" required dir="auto">
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-cargo-weight-@booking.BookingID">@T["Cargo weight (tonnes)"]</label>
+                                                    <input id="edit-cargo-weight-@booking.BookingID" name="Weight" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-max="999999999" data-step="0.01" value="@(shipment?.Weight.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" class="form-control decimal-input" required>
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-cargo-volume-@booking.BookingID">@T["Cargo volume (m³)"]</label>
+                                                    <input id="edit-cargo-volume-@booking.BookingID" name="Volume" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-max="999999999" data-step="0.01" value="@(shipment?.Volume.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" class="form-control decimal-input" required>
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-container-count-@booking.BookingID">@T["Container count"]</label>
+                                                    <input id="edit-container-count-@booking.BookingID" name="ContainerCount" type="number" min="0" max="500" value="@(shipment?.ContainerCount.ToString(System.Globalization.CultureInfo.InvariantCulture))" class="form-control" required>
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-invoice-amount-@booking.BookingID">@T["Agreed invoice amount"]</label>
+                                                    <input id="edit-invoice-amount-@booking.BookingID" name="InvoiceAmount" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0" data-max="999999999" data-step="0.01" value="@(booking.Invoice?.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" class="form-control decimal-input" required>
+                                                </div>
+                                                <button class="btn btn-primary btn-sm" type="submit">@T["Save booking"]</button>
+                                            </form>
+                                        </details>
+                                        <form asp-action="CancelBooking" method="post" data-confirm="@T["Cancel this booking request? The change will be saved in SQL Server."]">
+                                            <input type="hidden" name="bookingId" value="@booking.BookingID">
+                                            <button class="btn btn-outline-secondary btn-sm" type="submit">@T["Cancel booking"]</button>
+                                        </form>
+                                    }
+                                    else if (booking.Status == "Cancelled")
+                                    {
+                                        <span class="table-subtext">@T["This booking has been cancelled."]</span>
+                                    }
+                                    else if (booking.Invoice?.PaymentStatus == "Paid")
+                                    {
+                                        <span class="table-subtext">@T["Paid bookings cannot be edited or cancelled."]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="table-subtext">@T["The booking change cutoff has passed."]</span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<section class="surface-card mb-4" id="shipments">
+    <div class="section-heading">
+        <div>
+            <h3>@T["My shipments"]</h3>
+            <p>@T["Tracking and customs updates for your bookings are read from SQL Server."]</p>
+        </div>
+        <span class="status-pill info">@T["{0} shipments", Model.Shipments.Count]</span>
+    </div>
+    @if (Model.Shipments.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No shipments to track", Message = "Shipment details appear here after a booking is submitted.", ActionText = "Search voyages", ActionUrl = "#voyage-search" })
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>@T["Cargo"]</th><th>@T["Route and vessel"]</th><th>@T["Voyage dates"]</th><th>@T["Tracking status"]</th><th>@T["Customs"]</th><th>@T["Containers"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var shipment in Model.Shipments)
+                    {
+                        var route = shipment.Booking?.Voyage?.Route;
+                        var vessel = shipment.Booking?.Voyage?.Vessel;
+                        var containerLabels = shipment.Containers?.Where(x => !string.IsNullOrWhiteSpace(x.ContainerNumber)).Select(x => x.ContainerNumber).ToList() ?? new List<string>();
+                        <tr>
+                            <td><strong dir="auto">@shipment.CargoType</strong><span class="table-subtext">@shipment.Weight.ToString("N2") t · @shipment.Volume.ToString("N2") m³</span><span class="table-subtext">@T["Container count: {0}", shipment.ContainerCount]</span></td>
+                            <td>
+                                <strong dir="auto">@T.DisplaySeededPortName(route?.OriginPort?.PortID ?? 0, route?.OriginPort?.Name ?? T["Origin not recorded"].Value) @T["to"] @T.DisplaySeededPortName(route?.DestinationPort?.PortID ?? 0, route?.DestinationPort?.Name ?? T["Destination not recorded"].Value)</strong>
+                                <span class="table-subtext" dir="auto">@(vessel?.Name ?? T["Vessel details unavailable"].Value) · @(string.IsNullOrWhiteSpace(vessel?.OperatorCompany) ? T["Operator not listed"].Value : vessel.OperatorCompany)</span>
+                            </td>
+                            <td>@(shipment.Booking?.Voyage?.DepartureDate.ToString("d") ?? T["Date unavailable"].Value) – @(shipment.Booking?.Voyage?.ArrivalDate.ToString("d") ?? T["Date unavailable"].Value)</td>
+                            <td><span class="status-pill @(shipment.Status == "Delivered" ? "good" : shipment.Status == "Damaged" ? "bad" : "info")">@T[shipment.Status]</span></td>
+                            <td><span class="status-pill @(shipment.CustomsStatus == "Cleared" ? "good" : shipment.CustomsStatus == "Held" ? "bad" : "warn")">@T[shipment.CustomsStatus]</span></td>
+                            <td>@(containerLabels.Count == 0 ? T["Not assigned"].Value : string.Join(", ", containerLabels))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<section class="surface-card mb-4" id="invoices">
+    <div class="section-heading">
+        <div>
+            <h3>@T["My invoices and payments"]</h3>
+            <p>@T["Payments record the selected method on the invoice; no external payment gateway is connected."]</p>
+        </div>
+        <span class="status-pill info">@T["{0} invoices", Model.Invoices.Count]</span>
+    </div>
+    @if (Model.Invoices.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No invoices", Message = "An invoice is created in the same SQL transaction as a new booking.", ActionText = "Search voyages", ActionUrl = "#voyage-search" })
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>@T["Route"]</th><th>@T["Issued and due"]</th><th>@T["Invoice amount"]</th><th>@T["Payment state"]</th><th>@T["Payment method and date"]</th><th>@T["Payment action"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var invoice in Model.Invoices)
+                    {
+                        var bookingStatus = invoice.Booking?.Status ?? T["Booking details unavailable"].Value;
+                        var paymentStatus = invoice.PaymentStatus ?? T["Not recorded"].Value;
+                        var paymentTone = bookingStatus == "Cancelled" && paymentStatus != "Paid" ? "bad" : paymentStatus == "Paid" ? "good" : paymentStatus == "Overdue" ? "bad" : "warn";
+                        <tr>
+                            <td>
+                                <strong dir="auto">@T.DisplaySeededPortName(invoice.Booking?.Voyage?.Route?.OriginPort?.PortID ?? 0, invoice.Booking?.Voyage?.Route?.OriginPort?.Name ?? T["Origin not recorded"].Value) @T["to"] @T.DisplaySeededPortName(invoice.Booking?.Voyage?.Route?.DestinationPort?.PortID ?? 0, invoice.Booking?.Voyage?.Route?.DestinationPort?.Name ?? T["Destination not recorded"].Value)</strong>
+                                <span class="table-subtext" dir="auto">@(invoice.Booking?.Voyage?.Vessel?.Name ?? T["Vessel details unavailable"].Value) · @(string.IsNullOrWhiteSpace(invoice.Booking?.Voyage?.Vessel?.OperatorCompany) ? T["Operator not listed"].Value : invoice.Booking.Voyage.Vessel.OperatorCompany)</span>
+                            </td>
+                            <td>@invoice.IssueDate.ToString("d")<span class="table-subtext">@T["Due {0}", invoice.DueDate.ToString("d")]</span></td>
+                            <td>@invoice.Amount.ToString("N2")</td>
+                            <td><span class="status-pill @paymentTone">@(bookingStatus == "Cancelled" && paymentStatus != "Paid" ? T["Booking cancelled"].Value : T[paymentStatus].Value)</span></td>
+                            <td><span class="table-subtext">@T[invoice.PaymentMethod ?? T["Not recorded"].Value]</span><span class="table-subtext">@(invoice.PaymentDate?.ToString("g") ?? T["No payment date"].Value)</span></td>
+                            <td>
+                                @if (paymentStatus != "Paid" && bookingStatus != "Cancelled")
+                                {
+                                    <form asp-action="PayInvoice" method="post" class="table-actions" data-confirm="@T["Record this invoice as paid using the selected method?"]">
+                                        <input type="hidden" name="InvoiceID" value="@invoice.InvoiceID">
+                                        <label class="visually-hidden" for="payment-method-@invoice.InvoiceID">@T["Recorded payment method"]</label>
+                                        <select id="payment-method-@invoice.InvoiceID" name="PaymentMethod" class="form-select form-select-sm" required>
+                                            <option value="Card">@T["Card"]</option>
+                                            <option value="BankTransfer">@T["Bank transfer"]</option>
+                                            <option value="Cash">@T["Cash"]</option>
+                                        </select>
+                                        <button class="btn btn-primary btn-sm" type="submit">@T["Record payment"]</button>
+                                    </form>
+                                }
+                                else if (bookingStatus == "Cancelled" && paymentStatus != "Paid")
+                                {
+                                    <span class="table-subtext">@T["Payment is disabled because the booking was cancelled."]</span>
+                                }
+                                else
+                                {
+                                    <span class="table-subtext">@T["No further payment action is available."]</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<section class="surface-card mb-4" id="claims">
+    <div class="section-heading">
+        <div>
+            <h3>@T["My cargo claims"]</h3>
+            <p>@T["Submit a claim against one of your shipments and follow its review status."]</p>
+        </div>
+        <span class="status-pill info">@T["{0} claims", Model.Claims.Count]</span>
+    </div>
+    @if (Model.Shipments.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "A shipment is needed to file a claim", Message = "Claims must be linked to cargo from one of your bookings. Search voyages to create a booking and shipment first.", ActionText = "Search voyages", ActionUrl = "#voyage-search" })
+    }
+    else
+    {
+        <details class="operation-card" id="new-claim">
+            <summary>@T["Submit a cargo claim"]</summary>
+            <form asp-action="SaveClaim" method="post">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="claim-shipment">@T["Shipment"]</label>
+                        <select id="claim-shipment" name="ShipmentID" class="form-select" required dir="auto">
+                            <option value="">@T["Select one of your shipments"]</option>
+                            @foreach (var shipment in Model.Shipments)
+                            {
+                                <option value="@shipment.ShipmentID">@shipment.CargoType · @T.DisplaySeededRouteName(shipment.Booking?.Voyage?.Route?.RouteID ?? 0, shipment.Booking?.Voyage?.Route?.OriginPort?.PortID ?? 0, shipment.Booking?.Voyage?.Route?.DestinationPort?.PortID ?? 0, shipment.Booking?.Voyage?.Route?.RouteName ?? T["Route details unavailable"].Value) · @(shipment.Booking?.Voyage?.Vessel?.Name ?? T["Vessel not recorded"].Value)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="claim-category">@T["Claim category"]</label>
+                        <select id="claim-category" name="ClaimType" class="form-select" required>
+                            <option value="">@T["Choose a category"]</option>
+                            <option value="Damage">@T["Damage"]</option>
+                            <option value="Delay">@T["Delay"]</option>
+                            <option value="Shortage">@T["Shortage"]</option>
+                            <option value="Temperature excursion">@T["Temperature excursion"]</option>
+                            <option value="Customs discrepancy">@T["Customs discrepancy"]</option>
+                            <option value="Cargo contamination">@T["Cargo contamination"]</option>
+                        </select>
+                    </div>
+                    <div class="form-field full">
+                        <label for="claim-description">@T["Description"]</label>
+                        <textarea id="claim-description" name="Description" class="form-control" maxlength="1500" required dir="auto"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Submit claim"]</button></div>
+            </form>
+        </details>
+    }
+    @if (Model.Claims.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No claims filed", Message = "Claims you submit will appear here with their latest SQL-backed review status.", ActionText = Model.Shipments.Count > 0 ? "Submit your first claim" : "Search voyages", ActionUrl = Model.Shipments.Count > 0 ? "#new-claim" : "#voyage-search" })
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>@T["Claim details"]</th><th>@T["Shipment and route"]</th><th>@T["Filed"]</th><th>@T["Review"]</th><th>@T["Actions"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var claim in Model.Claims)
+                    {
+                        var claimShipment = claim.Shipment;
+                        var claimRoute = claimShipment?.Booking?.Voyage?.Route;
+                        var claimVessel = claimShipment?.Booking?.Voyage?.Vessel;
+                        var statusTone = claim.Status == "Resolved" || claim.Status == "Approved" ? "good" : claim.Status == "Rejected" ? "bad" : "warn";
+                        <tr>
+                            <td><strong dir="auto">@T[claim.ClaimType]</strong><span class="table-subtext" dir="auto">@claim.Description</span></td>
+                            <td>
+                                <strong dir="auto">@(claimShipment?.CargoType ?? T["Shipment details unavailable"].Value)</strong>
+                                <span class="table-subtext" dir="auto">@T.DisplaySeededPortName(claimRoute?.OriginPort?.PortID ?? 0, claimRoute?.OriginPort?.Name ?? T["Origin not recorded"].Value) @T["to"] @T.DisplaySeededPortName(claimRoute?.DestinationPort?.PortID ?? 0, claimRoute?.DestinationPort?.Name ?? T["Destination not recorded"].Value)</span>
+                                <span class="table-subtext" dir="auto">@(claimVessel?.Name ?? T["Vessel details unavailable"].Value) · @(string.IsNullOrWhiteSpace(claimVessel?.OperatorCompany) ? T["Operator not listed"].Value : claimVessel.OperatorCompany)</span>
+                            </td>
+                            <td>@claim.ClaimDate.ToString("d")</td>
+                            <td>
+                                <span class="status-pill @statusTone">@T[claim.Status]</span>
+                                <span class="table-subtext" dir="auto">@(string.IsNullOrWhiteSpace(claim.Resolution) ? "No resolution note recorded yet." : claim.Resolution)</span>
+                                @if (claim.ResolvedOn.HasValue)
+                                {
+                                    <span class="table-subtext">@T["Resolved {0}", claim.ResolvedOn.Value.ToString("g")]</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    @if (claim.Status == "Submitted")
+                                    {
+                                        <details class="inline-edit">
+                                            <summary>@T["Edit claim"]</summary>
+                                            <form asp-action="SaveClaim" method="post" class="stack-16">
+                                                <input type="hidden" name="ClaimID" value="@claim.ClaimID">
+                                                <div class="form-field">
+                                                    <label for="edit-claim-shipment-@claim.ClaimID">@T["Shipment"]</label>
+                                                    <select id="edit-claim-shipment-@claim.ClaimID" name="ShipmentID" class="form-select" required dir="auto">
+                                                        @foreach (var shipment in Model.Shipments)
+                                                        {
+                                                            <option value="@shipment.ShipmentID" selected="@(shipment.ShipmentID == claim.ShipmentID ? "selected" : null)">@shipment.CargoType · @T.DisplaySeededRouteName(shipment.Booking?.Voyage?.Route?.RouteID ?? 0, shipment.Booking?.Voyage?.Route?.OriginPort?.PortID ?? 0, shipment.Booking?.Voyage?.Route?.DestinationPort?.PortID ?? 0, shipment.Booking?.Voyage?.Route?.RouteName ?? T["Route details unavailable"].Value) · @(shipment.Booking?.Voyage?.Vessel?.Name ?? T["Vessel not recorded"].Value)</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-claim-category-@claim.ClaimID">@T["Claim category"]</label>
+                                                    <input id="edit-claim-category-@claim.ClaimID" name="ClaimType" value="@claim.ClaimType" maxlength="50" class="form-control" required dir="auto">
+                                                </div>
+                                                <div class="form-field">
+                                                    <label for="edit-claim-description-@claim.ClaimID">@T["Description"]</label>
+                                                    <textarea id="edit-claim-description-@claim.ClaimID" name="Description" class="form-control" maxlength="1500" required dir="auto">@claim.Description</textarea>
+                                                </div>
+                                                <button class="btn btn-primary btn-sm" type="submit">@T["Save claim"]</button>
+                                            </form>
+                                        </details>
+                                        <form asp-action="DeleteClaim" method="post" data-confirm="@T["Withdraw this submitted claim?"]">
+                                            <input type="hidden" name="claimId" value="@claim.ClaimID">
+                                            <button class="btn btn-danger btn-sm" type="submit">@T["Withdraw"]</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="table-subtext">@T["Only submitted claims can be edited or withdrawn."]</span>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<section class="surface-card" id="profile">
+    <div class="section-heading">
+        <div>
+            <h3>@T["My profile"]</h3>
+            <p>@T["Your account and customer details are stored with your SQL Server customer record."]</p>
+        </div>
+    </div>
+    @if (Model.Profile is null)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "Profile details are unavailable", Message = "The customer account could not be loaded. Contact the system administrator before submitting changes." })
+    }
+    else
+    {
+        var profile = Model.Profile;
+        <form asp-action="SaveProfile" method="post" data-customer-type-form>
+            <div class="form-grid cols-3">
+                <div class="form-field">
+                    <label for="profile-username">@T["Username"]</label>
+                    <input id="profile-username" value="@profile.Username" class="form-control" readonly dir="auto" aria-describedby="profile-username-help">
+                    <span class="form-text" id="profile-username-help">@T["Your username is used to sign in and cannot be changed here."]</span>
+                </div>
+                <div class="form-field">
+                    <label for="profile-full-name">@T["Full name"]</label>
+                    <input id="profile-full-name" name="FullName" value="@profile.FullName" maxlength="150" class="form-control" required autocomplete="name" dir="auto">
+                </div>
+                <div class="form-field">
+                    <label for="profile-email">@T["Email"]</label>
+                    <input id="profile-email" name="Email" type="email" value="@profile.Email" maxlength="254" class="form-control" required autocomplete="email" dir="auto">
+                </div>
+                <div class="form-field">
+                    <label for="profile-phone">@T["Phone"]</label>
+                    <input id="profile-phone" name="Phone" type="tel" value="@profile.Phone" maxlength="30" class="form-control" autocomplete="tel" dir="auto">
+                </div>
+                <div class="form-field">
+                    <label for="profile-customer-type">@T["Account type"]</label>
+                    <select id="profile-customer-type" name="CustomerType" class="form-select" required>
+                        <option value="Individual" selected="@(profile.CustomerType == "Individual" ? "selected" : null)">@T["Individual"]</option>
+                        <option value="Company" selected="@(profile.CustomerType == "Company" ? "selected" : null)">@T["Company"]</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="profile-company-name">@T["Company name"]</label>
+                    <input id="profile-company-name" name="CompanyName" value="@profile.CompanyName" maxlength="150" class="form-control" aria-describedby="profile-company-help" dir="auto">
+                    <span class="form-text" id="profile-company-help">@T["Required for company accounts."]</span>
+                </div>
+                <div class="form-field">
+                    <label for="profile-tax-number">@T["Tax number"]</label>
+                    <input id="profile-tax-number" name="TaxNumber" value="@profile.TaxNumber" maxlength="40" class="form-control" dir="auto">
+                </div>
+                <div class="form-field">
+                    <label for="profile-street">@T["Street"]</label>
+                    <input id="profile-street" name="Street" value="@profile.Street" maxlength="120" class="form-control" autocomplete="street-address" dir="auto">
+                </div>
+                <div class="form-field">
+                    <label for="profile-city">@T["City"]</label>
+                    <input id="profile-city" name="City" value="@profile.City" maxlength="80" class="form-control" autocomplete="address-level2" dir="auto">
+                </div>
+                <div class="form-field">
+                    <label for="profile-country">@T["Country"]</label>
+                    <input id="profile-country" name="Country" value="@profile.Country" maxlength="80" class="form-control" autocomplete="country-name" dir="auto">
+                </div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save profile"]</button></div>
+        </form>
+    }
+</section>
+</div>
