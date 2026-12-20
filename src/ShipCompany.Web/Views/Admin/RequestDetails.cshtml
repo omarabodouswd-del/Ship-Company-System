@@ -1,0 +1,216 @@
+@model AdminRequestDetailsViewModel
+@{
+    ViewData["Title"] = "Request details";
+    ViewData["Breadcrumb"] = "Request details";
+    var booking = Model.Booking;
+    var bookingTone = booking.BookingStatus is "Confirmed" or "Completed" ? "good" : booking.BookingStatus == "Cancelled" ? "bad" : "info";
+    var invoiceTone = Model.Invoice?.PaymentStatus == "Paid" ? "good" : Model.Invoice?.PaymentStatus == "Overdue" ? "bad" : "warn";
+    var address = string.Join(", ", new[] { booking.Street, booking.City, booking.Country }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    if (string.IsNullOrWhiteSpace(address)) address = T["Not provided"].Value;
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "CUSTOMER OPERATIONS", Title = "Request details", Subtitle = "Review the customer, voyage, cargo, invoice, claims, and persisted activity for this booking." })
+<div class="request-detail-actions">
+    <a class="btn btn-outline-secondary" asp-action="Requests">@T["Back to requests"]</a>
+    <a class="btn btn-outline-primary" asp-action="CustomerProfile" asp-route-customerId="@booking.CustomerID">@T["Open customer profile"]</a>
+    @if (Model.Claims.Count > 0)
+    {
+        <a class="btn btn-outline-primary" asp-action="Claims">@T["Review cargo claims"]</a>
+    }
+</div>
+<div class="content-grid request-detail-grid">
+    <section class="surface-card span-5">
+        <div class="section-heading"><div><h3>@T["Customer"]</h3><p>@T["Customer and company details linked to this request."]</p></div><span class="status-pill info">@T[booking.CustomerType]</span></div>
+        <dl class="record-details">
+            <div><dt>@T["Full name"]</dt><dd dir="auto">@booking.CustomerName</dd></div>
+            <div><dt>@T["Username"]</dt><dd dir="auto">@booking.Username</dd></div>
+            <div><dt>@T["Email"]</dt><dd dir="auto">@booking.Email</dd></div>
+            <div><dt>@T["Phone"]</dt><dd dir="auto">@(booking.Phone ?? T["Not provided"].Value)</dd></div>
+            @if (!string.IsNullOrWhiteSpace(booking.CompanyName))
+            {
+                <div><dt>@T["Company name"]</dt><dd dir="auto">@booking.CompanyName</dd></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(booking.TaxNumber))
+            {
+                <div><dt>@T["Tax number"]</dt><dd dir="auto">@booking.TaxNumber</dd></div>
+            }
+            <div><dt>@T["Address"]</dt><dd dir="auto">@address</dd></div>
+        </dl>
+    </section>
+    <section class="surface-card span-7">
+        <div class="section-heading"><div><h3>@T["Booking and voyage"]</h3><p>@T["Request dates, route, vessel, and current status."]</p></div><span class="status-pill @bookingTone">@T[booking.BookingStatus]</span></div>
+        <dl class="record-details">
+            <div><dt>@T["Route"]</dt><dd dir="auto"><strong>@T.DisplaySeededRouteName(booking.RouteID, booking.OriginPortID, booking.DestinationPortID, booking.RouteName)</strong><span class="table-subtext">@T.DisplaySeededPortName(booking.OriginPortID, booking.OriginPortName) @T["to"] @T.DisplaySeededPortName(booking.DestinationPortID, booking.DestinationPortName)</span></dd></div>
+            <div><dt>@T["Vessel"]</dt><dd dir="auto">@booking.VesselName · @booking.OperatorCompany</dd></div>
+            <div><dt>@T["Departure"]</dt><dd>@booking.DepartureDate.ToString("f")</dd></div>
+            <div><dt>@T["Arrival"]</dt><dd>@booking.ArrivalDate.ToString("f")</dd></div>
+            <div><dt>@T["Booking date"]</dt><dd>@booking.BookingDate.ToString("d")</dd></div>
+            <div><dt>@T["Received"]</dt><dd>@booking.BookedOn.ToString("f")</dd></div>
+            <div><dt>@T["Booking cutoff"]</dt><dd>@booking.CutoffDate.ToString("d")</dd></div>
+            <div><dt>@T["Cancellation fee"]</dt><dd dir="ltr">@booking.CancellationFee.ToString("N2")</dd></div>
+        </dl>
+        <form asp-action="UpdateBookingStatus" method="post" class="status-update-form">
+            <input type="hidden" name="BookingID" value="@booking.BookingID">
+            <div class="form-field">
+                <label for="booking-status">@T["Update booking status"]</label>
+                <select id="booking-status" name="Status" class="form-select" required>
+                    <option value="Pending" selected="@(booking.BookingStatus == "Pending" ? "selected" : null)">@T["Pending"]</option>
+                    <option value="Confirmed" selected="@(booking.BookingStatus == "Confirmed" ? "selected" : null)">@T["Confirmed"]</option>
+                    <option value="Cancelled" selected="@(booking.BookingStatus == "Cancelled" ? "selected" : null)">@T["Cancelled"]</option>
+                    <option value="Completed" selected="@(booking.BookingStatus == "Completed" ? "selected" : null)">@T["Completed"]</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">@T["Save booking status"]</button>
+        </form>
+    </section>
+</div>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Cargo and shipments"]</h3><p>@T["Shipment details and customs status are read from the request records."]</p></div><span class="status-pill info">@T["{0} shipments", Model.Shipments.Count]</span></div>
+    @if (Model.Shipments.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No shipment records", Message = "No cargo shipment is linked to this booking." })
+    }
+    else
+    {
+        <div class="shipment-status-list">
+            @foreach (var shipment in Model.Shipments)
+            {
+                var statusTone = shipment.Status is "Delivered" or "Unloaded" ? "good" : shipment.Status is "Damaged" or "Delayed" ? "bad" : "info";
+                <article class="shipment-status-card">
+                    <div class="shipment-status-summary">
+                        <div><h4 dir="auto">@shipment.CargoType</h4><p dir="auto">@T.DisplaySeededRouteName(shipment.RouteID, shipment.OriginPortID, shipment.DestinationPortID, shipment.RouteName) · @shipment.VesselName · @shipment.DepartureDate.ToString("d")</p></div>
+                        <div class="status-pill-group"><span class="status-pill @statusTone">@T[shipment.Status]</span><span class="status-pill @(shipment.CustomsStatus == "Cleared" ? "good" : shipment.CustomsStatus == "Held" ? "bad" : "warn")">@T[shipment.CustomsStatus]</span></div>
+                    </div>
+                    <dl class="record-details compact-record-details">
+                        <div><dt>@T["Weight"]</dt><dd dir="ltr">@shipment.Weight.ToString("N2") @T["tonnes"]</dd></div>
+                        <div><dt>@T["Volume"]</dt><dd dir="ltr">@shipment.Volume.ToString("N2") m³</dd></div>
+                        <div><dt>@T["Container count"]</dt><dd dir="ltr">@shipment.ContainerCount.ToString(System.Globalization.CultureInfo.InvariantCulture)</dd></div>
+                        <div><dt>@T["Last handled"]</dt><dd>@(shipment.HandledOn?.ToString("f") ?? T["Not recorded"].Value)</dd></div>
+                        <div><dt>@T["Handled by"]</dt><dd dir="auto">@(shipment.HandledBy ?? T["Not assigned"].Value)</dd></div>
+                        @if (!string.IsNullOrWhiteSpace(shipment.CustomsDocument))
+                        {
+                            <div><dt>@T["Customs document"]</dt><dd dir="auto">@shipment.CustomsDocument</dd></div>
+                        }
+                    </dl>
+                    <form asp-action="UpdateShipmentStatus" method="post" class="status-update-form">
+                        <input type="hidden" name="BookingID" value="@booking.BookingID">
+                        <input type="hidden" name="ShipmentID" value="@shipment.ShipmentID">
+                        <div class="form-field">
+                            <label for="shipment-status-@shipment.ShipmentID">@T["Shipment status"]</label>
+                            <select id="shipment-status-@shipment.ShipmentID" name="Status" class="form-select" required>
+                                <option value="Booked" selected="@(shipment.Status == "Booked" ? "selected" : null)">@T["Booked"]</option>
+                                <option value="ReadyForLoading" selected="@(shipment.Status == "ReadyForLoading" ? "selected" : null)">@T["Ready for loading"]</option>
+                                <option value="Loaded" selected="@(shipment.Status == "Loaded" ? "selected" : null)">@T["Loaded"]</option>
+                                <option value="InTransit" selected="@(shipment.Status == "InTransit" ? "selected" : null)">@T["InTransit"]</option>
+                                <option value="Unloaded" selected="@(shipment.Status == "Unloaded" ? "selected" : null)">@T["Unloaded"]</option>
+                                <option value="Delivered" selected="@(shipment.Status == "Delivered" ? "selected" : null)">@T["Delivered"]</option>
+                                <option value="Delayed" selected="@(shipment.Status == "Delayed" ? "selected" : null)">@T["Delayed"]</option>
+                                <option value="Damaged" selected="@(shipment.Status == "Damaged" ? "selected" : null)">@T["Damaged"]</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="customs-status-@shipment.ShipmentID">@T["Customs status"]</label>
+                            <select id="customs-status-@shipment.ShipmentID" name="CustomsStatus" class="form-select" required>
+                                <option value="Pending" selected="@(shipment.CustomsStatus == "Pending" ? "selected" : null)">@T["Pending"]</option>
+                                <option value="Cleared" selected="@(shipment.CustomsStatus == "Cleared" ? "selected" : null)">@T["Cleared"]</option>
+                                <option value="Held" selected="@(shipment.CustomsStatus == "Held" ? "selected" : null)">@T["Held"]</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">@T["Save shipment status"]</button>
+                    </form>
+                </article>
+            }
+        </div>
+    }
+</section>
+<div class="content-grid">
+    <section class="surface-card span-5">
+        <div class="section-heading"><div><h3>@T["Invoice and payment"]</h3><p>@T["Invoice and recorded payment information for this booking."]</p></div>
+            @if (Model.Invoice is not null)
+            {
+                <span class="status-pill @invoiceTone">@T[Model.Invoice.PaymentStatus]</span>
+            }
+        </div>
+        @if (Model.Invoice is null)
+        {
+            @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No invoice record", Message = "An invoice is not linked to this booking." })
+        }
+        else
+        {
+            <dl class="record-details">
+                <div><dt>@T["Invoice amount"]</dt><dd dir="ltr">@Model.Invoice.Amount.ToString("N2")</dd></div>
+                <div><dt>@T["Issue date"]</dt><dd>@Model.Invoice.IssueDate.ToString("d")</dd></div>
+                <div><dt>@T["Due date"]</dt><dd>@Model.Invoice.DueDate.ToString("d")</dd></div>
+                <div><dt>@T["Payment status"]</dt><dd>@T[Model.Invoice.PaymentStatus]</dd></div>
+                <div><dt>@T["Payment method"]</dt><dd>@(Model.Invoice.PaymentMethod is null ? T["Not recorded"].Value : T[Model.Invoice.PaymentMethod].Value)</dd></div>
+                <div><dt>@T["Payment date"]</dt><dd>@(Model.Invoice.PaymentDate?.ToString("f") ?? T["Not recorded"].Value)</dd></div>
+            </dl>
+        }
+    </section>
+    <section class="surface-card span-7">
+        <div class="section-heading"><div><h3>@T["Cargo claims"]</h3><p>@T["Claim descriptions and decisions are displayed as entered and stored."]</p></div><span class="status-pill info">@T["{0} claims", Model.Claims.Count]</span></div>
+        @if (Model.Claims.Count == 0)
+        {
+            @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No cargo claims", Message = "No claim is linked to this request." })
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>@T["Claim"]</th><th>@T["Submitted"]</th><th>@T["Status"]</th><th>@T["Resolution"]</th></tr></thead>
+                <tbody>
+                    @foreach (var claim in Model.Claims)
+                    {
+                        <tr>
+                            <td dir="auto"><strong>@T[claim.ClaimType]</strong><span class="table-subtext">@claim.CargoType</span><span class="table-subtext">@claim.Description</span></td>
+                            <td>@claim.ClaimDate.ToString("d")</td>
+                            <td><span class="status-pill @(claim.Status is "Approved" or "Resolved" ? "good" : claim.Status == "Rejected" ? "bad" : "warn")">@T[claim.Status]</span>@if (claim.ResolvedOn.HasValue){<span class="table-subtext">@claim.ResolvedOn.Value.ToString("d")</span>}</td>
+                            <td dir="auto">@(string.IsNullOrWhiteSpace(claim.Resolution) ? T["No resolution note"].Value : claim.Resolution)<span class="table-subtext">@(claim.ResolvedBy ?? T["Not assigned"].Value)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </section>
+</div>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Shipment-linked incidents"]</h3><p>@T["Incidents reported for cargo associated with this booking."]</p></div><span class="status-pill info">@T["{0} incidents", Model.Incidents.Count]</span></div>
+    @if (Model.Incidents.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No shipment incidents", Message = "No port incident is linked to this request's shipments." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Incident"]</th><th>@T["Shipment"]</th><th>@T["Port"]</th><th>@T["Date"]</th><th>@T["Severity"]</th><th>@T["Reported by"]</th></tr></thead>
+            <tbody>
+                @foreach (var incident in Model.Incidents)
+                {
+                    <tr><td dir="auto"><strong>@incident.IncidentType</strong><span class="table-subtext">@incident.Description</span></td><td dir="auto">@(incident.CargoType ?? T["Shipment not linked"].Value)</td><td dir="auto">@T.DisplaySeededPortName(incident.PortID, incident.PortName)</td><td>@incident.IncidentDate.ToString("f")</td><td><span class="status-pill @(incident.Severity is "High" or "Critical" ? "bad" : incident.Severity == "Medium" ? "warn" : "info")">@T[incident.Severity]</span></td><td dir="auto">@(incident.ReportedBy ?? T["Not recorded"].Value)</td></tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Dated status history"]</h3><p>@T["Recorded operational milestones related to this booking."]</p></div></div>
+    <div class="alert alert-info" role="note">@T["The existing 20-table schema stores current statuses and selected event dates; it does not retain every status transition. This timeline shows only dated milestones available in SQL Server."]</div>
+    @if (Model.StatusHistory.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No dated activity", Message = "No dated status milestone is available for this request." })
+    }
+    else
+    {
+        <ol class="history-list">
+            @foreach (var item in Model.StatusHistory)
+            {
+                <li>
+                    <time datetime="@item.OccurredOn.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@item.OccurredOn.ToString("f")</time>
+                    <div><strong>@T[item.EventKey]</strong><span dir="auto">@(item.ReferenceRouteID.HasValue ? T.DisplaySeededRouteName(item.ReferenceRouteID.Value, item.ReferenceOriginPortID.GetValueOrDefault(), item.ReferenceDestinationPortID.GetValueOrDefault(), item.Reference) : item.Reference)</span></div>
+                    @if (!string.IsNullOrWhiteSpace(item.StatusKey))
+                    {
+                        <span class="status-pill info">@T[item.StatusKey]</span>
+                    }
+                </li>
+            }
+        </ol>
+    }
+</section>
