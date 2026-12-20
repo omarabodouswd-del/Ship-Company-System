@@ -1,0 +1,62 @@
+@model ClaimsWorkspace
+@{
+    ViewData["Title"] = "Cargo claims";
+    ViewData["Breadcrumb"] = "Claims";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "CUSTOMER CARE", Title = "Cargo claims", Subtitle = "Review shipment incidents and record a resolution directly against the customer's claim." })
+<section class="surface-card">
+    <div class="section-heading"><div><h3>@T["Claim queue"]</h3><p>@T["Each update is validated and stored in the claims database."]</p></div><span class="status-pill info">@T["{0} records", Model.Claims.Count]</span></div>
+    @if (Model.Claims.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No claims to review", Message = "Customer claims will appear here after submission." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Customer / shipment"]</th><th>@T["Claim"]</th><th>@T["Submitted"]</th><th>@T["Status"]</th><th>@T["Decision"]</th></tr></thead>
+            <tbody>
+                @foreach (var claim in Model.Claims)
+                {
+                    var reviewFormId = $"claim-review-form-{claim.ClaimID}";
+                    var decisionFieldId = $"claim-decision-{claim.ClaimID}";
+                    var resolutionFieldId = $"claim-resolution-{claim.ClaimID}";
+                    var resolutionHelpId = $"claim-resolution-help-{claim.ClaimID}";
+                    var resolutionErrorId = $"claim-resolution-error-{claim.ClaimID}";
+                    var requiresResolution = claim.Status is "Approved" or "Rejected" or "Resolved";
+                    <tr id="claim-@claim.ClaimID">
+                        <td dir="auto"><strong>@claim.Customer.User.FullName</strong><span class="table-subtext" dir="auto">@claim.Shipment.CargoType · @claim.Shipment.Booking.Voyage.Route.RouteName</span><span class="table-subtext" dir="auto">@claim.Shipment.Booking.Voyage.Route.OriginPort.Name @T["to"] @claim.Shipment.Booking.Voyage.Route.DestinationPort.Name</span><span class="table-subtext" dir="auto">@claim.Shipment.Booking.Voyage.Vessel.Name · @claim.Shipment.Booking.Voyage.Vessel.IMONumber · @claim.Shipment.Booking.Voyage.Vessel.OperatorCompany</span></td>
+                        <td dir="auto"><strong>@T[claim.ClaimType]</strong><span class="table-subtext" dir="auto">@claim.Description</span></td>
+                        <td>@claim.ClaimDate.ToString("d")</td>
+                        <td><span class="status-pill @(claim.Status == "Resolved" || claim.Status == "Approved" ? "good" : claim.Status == "Rejected" ? "bad" : "warn")">@T[claim.Status]</span></td>
+                        <td>
+                            <details class="inline-edit">
+                                <summary>@T["Review claim"]</summary>
+                                <form asp-action="ResolveClaim" method="post" id="@reviewFormId" class="stack-16" data-claim-review-form>
+                                    <input type="hidden" name="ClaimID" value="@claim.ClaimID">
+                                    <div class="form-field">
+                                        <label for="@decisionFieldId">@T["Decision state"]</label>
+                                        <select id="@decisionFieldId" name="Status" class="form-select" data-claim-decision required>
+                                            <option value="Submitted" selected="@(claim.Status == "Submitted" ? "selected" : null)">@T["Submitted"]</option>
+                                            <option value="UnderReview" selected="@(claim.Status == "UnderReview" ? "selected" : null)">@T["Under review"]</option>
+                                            <option value="Approved" selected="@(claim.Status == "Approved" ? "selected" : null)">@T["Approved"]</option>
+                                            <option value="Rejected" selected="@(claim.Status == "Rejected" ? "selected" : null)">@T["Rejected"]</option>
+                                            <option value="Resolved" selected="@(claim.Status == "Resolved" ? "selected" : null)">@T["Resolved"]</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="@resolutionFieldId">@T["Resolution note"] <span class="required-indicator" data-claim-required-indicator aria-hidden="true" hidden="@(requiresResolution ? null : "hidden")">*</span></label>
+                                        <textarea id="@resolutionFieldId" name="Resolution" maxlength="1500" class="form-control" data-claim-resolution aria-describedby="@resolutionHelpId @resolutionErrorId" aria-required="@(requiresResolution ? "true" : "false")" required="@(requiresResolution ? "required" : null)" dir="auto">@claim.Resolution</textarea>
+                                        <p id="@resolutionHelpId" class="form-text">@T["Required for Approved, Rejected, or Resolved. Optional for Submitted and Under review."]</p>
+                                        <span id="@resolutionErrorId" class="field-validation-error" data-claim-resolution-error role="alert" hidden="@(requiresResolution && string.IsNullOrWhiteSpace(claim.Resolution) ? null : "hidden")">@T["A resolution note is required for this decision."]</span>
+                                    </div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save decision"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeleteClaim" method="post" data-confirm="@T["Delete this cargo claim record?"]"><input type="hidden" name="claimId" value="@claim.ClaimID"><button class="btn btn-danger btn-sm mt-2" type="submit">@T["Delete"]</button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
