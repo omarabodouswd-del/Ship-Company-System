@@ -1,0 +1,186 @@
+@model NetworkWorkspace
+@{
+    ViewData["Title"] = "Ports, routes & voyages";
+    ViewData["Breadcrumb"] = "Network operations";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "NETWORK OPERATIONS", Title = "Ports, routes & voyages", Subtitle = "Maintain port calls, ordered intermediate stops, and conflict-checked vessel schedules." })
+<div class="content-grid">
+    <section class="surface-card span-12">
+        <div class="section-heading"><div><h3>@T["Port directory"]</h3><p>@T["Port coordinates and facilities are read from the database."]</p></div><span class="status-pill info">@T["{0} ports", Model.Ports.Count]</span></div>
+        <details class="operation-card">
+            <summary>@T["Add port"]</summary>
+            <form asp-action="SavePort" method="post">
+                <div class="form-grid cols-4">
+                    <div class="form-field"><label>@T["Name"]</label><input name="Name" class="form-control" maxlength="120" required dir="auto"></div>
+                    <div class="form-field"><label>@T["Country"]</label><input name="Country" class="form-control" maxlength="80" required dir="auto"></div>
+                    <div class="form-field"><label>@T["City"]</label><input name="City" class="form-control" maxlength="80" required dir="auto"></div>
+                    <div class="form-field"><label>@T["Latitude"]</label><input name="Latitude" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="-90" data-max="90" data-step="0.000001" class="form-control decimal-input" required></div>
+                    <div class="form-field"><label>@T["Longitude"]</label><input name="Longitude" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="-180" data-max="180" data-step="0.000001" class="form-control decimal-input" required></div>
+                    <div class="form-field"><label>@T["Facility"]</label><input name="Facilities" class="form-control" maxlength="100" placeholder="@T["Container terminal"]" dir="auto"></div>
+                    <div class="form-field"><label>@T["Facility"]</label><input name="Facilities" class="form-control" maxlength="100" placeholder="@T["Customs office"]" dir="auto"></div>
+                    <div class="form-field"><label>@T["Facility"]</label><input name="Facilities" class="form-control" maxlength="100" placeholder="@T["Cold storage"]" dir="auto"></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Add port"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Port"]</th><th>@T["Position"]</th><th>@T["Facilities"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @if (Model.Ports.Count == 0){<tr><td colspan="4">@T["No ports are registered."]</td></tr>}
+                @foreach (var port in Model.Ports)
+                {
+                    <tr>
+                        <td dir="auto"><strong>@port.Name</strong><span class="table-subtext">@port.City, @port.Country</span></td>
+                        <td dir="ltr">@port.Latitude.ToString("F4"), @port.Longitude.ToString("F4")</td>
+                        <td dir="auto">@string.Join(", ", port.Facilities.Select(x => T.DisplaySeededPortFacility(x.Facility)))</td>
+                        <td><div class="table-actions">
+                            <details class="inline-edit"><summary>@T["Edit port"]</summary>
+                                <form asp-action="SavePort" method="post" class="stack-16">
+                                    <input type="hidden" name="PortID" value="@port.PortID">
+                                    <div class="form-field"><label>@T["Name"]</label><input name="Name" value="@port.Name" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Country"]</label><input name="Country" value="@port.Country" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["City"]</label><input name="City" value="@port.City" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Latitude"]</label><input name="Latitude" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-step="0.000001" value="@port.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control decimal-input" required></div>
+                                    <div class="form-field"><label>@T["Longitude"]</label><input name="Longitude" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-step="0.000001" value="@port.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control decimal-input" required></div>
+                                    @foreach (var facility in port.Facilities)
+                                    {
+                                        <div class="form-field"><label>@T["Facility"]</label><input name="Facilities" value="@facility.Facility" class="form-control" maxlength="100" dir="auto"></div>
+                                    }
+                                    <div class="form-field"><label>@T["Additional facility"]</label><input name="Facilities" class="form-control" maxlength="100" dir="auto"></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save port"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeletePort" method="post" data-confirm="@T["Delete this port? Linked routes, agents, and incidents prevent removal."]"><input type="hidden" name="portId" value="@port.PortID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="surface-card span-6">
+        <div class="section-heading"><div><h3>@T["Sea routes"]</h3><p>@T["Route endpoints and nautical distance."]</p></div></div>
+        <details class="operation-card">
+            <summary>@T["Define route"]</summary>
+            <form asp-action="SaveRoute" method="post">
+                <div class="form-grid">
+                    <div class="form-field full"><label>@T["Route name"]</label><input name="RouteName" class="form-control" maxlength="120" required dir="auto"></div>
+                    <div class="form-field"><label>@T["Origin port"]</label><select name="OriginPortID" class="form-select" required><option value="">@T["Select origin"]</option>@foreach (var port in Model.Ports){<option value="@port.PortID">@port.Name · @port.Country</option>}</select></div>
+                    <div class="form-field"><label>@T["Destination port"]</label><select name="DestinationPortID" class="form-select" required><option value="">@T["Select destination"]</option>@foreach (var port in Model.Ports){<option value="@port.PortID">@port.Name · @port.Country</option>}</select></div>
+                    <div class="form-field"><label>@T["Distance (nautical miles)"]</label><input name="DistanceNM" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" class="form-control decimal-input" required></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save route"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Route"]</th><th>@T["Distance"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @if (Model.Routes.Count == 0){<tr><td colspan="3">@T["No routes are defined."]</td></tr>}
+                @foreach (var route in Model.Routes)
+                {
+                    <tr>
+                        <td><strong>@route.RouteName</strong><span class="table-subtext">@route.OriginPort.Name @T["to"] @route.DestinationPort.Name</span><span class="table-subtext">@(route.Voyages.Count == 0 ? T["No operator scheduled"].Value : string.Join(", ", route.Voyages.Select(x => x.Vessel.OperatorCompany).Distinct().OrderBy(x => x)))</span></td>
+                        <td dir="ltr">@route.DistanceNM.ToString("N0") nm</td>
+                        <td><div class="table-actions">
+                            <details class="inline-edit"><summary>@T["Edit route"]</summary>
+                                <form asp-action="SaveRoute" method="post" class="stack-16">
+                                    <input type="hidden" name="RouteID" value="@route.RouteID">
+                                    <div class="form-field"><label>@T["Route name"]</label><input name="RouteName" value="@route.RouteName" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Origin"]</label><select name="OriginPortID" class="form-select">@foreach (var port in Model.Ports){<option value="@port.PortID" selected="@(port.PortID == route.OriginPortID ? "selected" : null)">@port.Name · @port.Country</option>}</select></div>
+                                    <div class="form-field"><label>@T["Destination"]</label><select name="DestinationPortID" class="form-select">@foreach (var port in Model.Ports){<option value="@port.PortID" selected="@(port.PortID == route.DestinationPortID ? "selected" : null)">@port.Name · @port.Country</option>}</select></div>
+                                    <div class="form-field"><label>@T["Distance"]</label><input name="DistanceNM" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" value="@route.DistanceNM.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control decimal-input" required></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save route"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeleteRoute" method="post" data-confirm="@T["Delete this route? Scheduled voyages and route stops prevent removal."]"><input type="hidden" name="routeId" value="@route.RouteID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="surface-card span-6">
+        <div class="section-heading"><div><h3>@T["Ordered intermediate stops"]</h3><p>@T["Stops are stored in the route stop junction table."]</p></div></div>
+        <details class="operation-card">
+            <summary>@T["Add or change route stop"]</summary>
+            <form asp-action="SaveRouteStop" method="post">
+                <div class="form-grid">
+                    <div class="form-field"><label>@T["Route"]</label><select name="RouteID" class="form-select" required><option value="">@T["Select route"]</option>@foreach (var route in Model.Routes){<option value="@route.RouteID">@route.RouteName · @route.OriginPort.Name @T["to"] @route.DestinationPort.Name · @(route.Voyages.Count == 0 ? T["No operator scheduled"].Value : string.Join(", ", route.Voyages.Select(x => x.Vessel.OperatorCompany).Distinct().OrderBy(x => x)))</option>}</select></div>
+                    <div class="form-field"><label>@T["Intermediate port"]</label><select name="PortID" class="form-select" required><option value="">@T["Select port"]</option>@foreach (var port in Model.Ports){<option value="@port.PortID">@port.Name · @port.Country</option>}</select></div>
+                    <div class="form-field"><label>@T["Stop order"]</label><input name="StopOrder" type="number" min="1" max="50" class="form-control" required></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save route stop"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Route"]</th><th>@T["Intermediate port"]</th><th>@T["Order"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @if (Model.RouteStops.Count == 0){<tr><td colspan="4">@T["No intermediate stops are registered."]</td></tr>}
+                @foreach (var stop in Model.RouteStops)
+                {
+                    <tr>
+                        <td><strong>@stop.Route.RouteName</strong><span class="table-subtext">@(stop.Route.Voyages.Count == 0 ? T["No operator scheduled"].Value : string.Join(", ", stop.Route.Voyages.Select(x => x.Vessel.OperatorCompany).Distinct().OrderBy(x => x)))</span></td><td>@stop.Port.Name</td><td>@stop.StopOrder</td>
+                        <td><div class="table-actions">
+                            <details class="inline-edit"><summary>@T["Edit stop"]</summary>
+                                <form asp-action="SaveRouteStop" method="post" class="stack-16">
+                                    <input type="hidden" name="RouteID" value="@stop.RouteID"><input type="hidden" name="StopOrder" value="@stop.StopOrder">
+                                    <div class="form-field"><label>@T["Route"]</label><strong>@stop.Route.RouteName</strong></div>
+                                    <div class="form-field"><label>@T["Intermediate port"]</label><select name="PortID" class="form-select">@foreach (var port in Model.Ports){<option value="@port.PortID" selected="@(port.PortID == stop.PortID ? "selected" : null)">@port.Name · @port.Country</option>}</select></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save stop"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeleteRouteStop" method="post" data-confirm="@T["Remove this intermediate port call?"]"><input type="hidden" name="routeId" value="@stop.RouteID"><input type="hidden" name="portId" value="@stop.PortID"><input type="hidden" name="stopOrder" value="@stop.StopOrder"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="surface-card span-12">
+        <div class="section-heading"><div><h3>@T["Voyage schedule"]</h3><p>@T["Conflicts for the same vessel are validated in SQL Server and in the application service."]</p></div><span class="status-pill info">@T["{0} voyages", Model.Voyages.Count]</span></div>
+        <details class="operation-card">
+            <summary>@T["Schedule a voyage"]</summary>
+            <form asp-action="SaveVoyage" method="post">
+                <div class="form-grid cols-4">
+                    <div class="form-field"><label>@T["Route"]</label><select name="RouteID" class="form-select" required><option value="">@T["Select route"]</option>@foreach (var route in Model.Routes){<option value="@route.RouteID">@route.RouteName · @route.OriginPort.Name @T["to"] @route.DestinationPort.Name · @(route.Voyages.Count == 0 ? T["No operator scheduled"].Value : string.Join(", ", route.Voyages.Select(x => x.Vessel.OperatorCompany).Distinct().OrderBy(x => x)))</option>}</select></div>
+                    <div class="form-field"><label>@T["Vessel"]</label><select name="VesselID" class="form-select" required><option value="">@T["Select vessel"]</option>@foreach (var vessel in Model.Vessels){<option value="@vessel.VesselID">@vessel.Name · @vessel.IMONumber · @vessel.OperatorCompany</option>}</select></div>
+                    <div class="form-field"><label>@T["Departure"]</label><input name="DepartureDate" type="datetime-local" class="form-control" required></div>
+                    <div class="form-field"><label>@T["Arrival"]</label><input name="ArrivalDate" type="datetime-local" class="form-control" required></div>
+                    <div class="form-field"><label>@T["Status"]</label><select name="Status" class="form-select"><option value="Scheduled">@T["Scheduled"]</option><option value="Boarding">@T["Boarding"]</option><option value="InTransit">@T["InTransit"]</option><option value="Arrived">@T["Arrived"]</option><option value="Completed">@T["Completed"]</option><option value="Cancelled">@T["Cancelled"]</option></select></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Schedule voyage"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Route"]</th><th>@T["Vessel"]</th><th>@T["Departure"]</th><th>@T["Arrival"]</th><th>@T["Status"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @if (Model.Voyages.Count == 0){<tr><td colspan="6">@T["No voyages are scheduled."]</td></tr>}
+                @foreach (var voyage in Model.Voyages)
+                {
+                    <tr>
+                        <td><strong>@voyage.Route.OriginPort.Name @T["to"] @voyage.Route.DestinationPort.Name</strong><span class="table-subtext">@voyage.Route.RouteName</span></td>
+                        <td><strong>@voyage.Vessel.Name</strong><span class="table-subtext">@voyage.Vessel.IMONumber · @voyage.Vessel.OperatorCompany</span></td>
+                        <td>@voyage.DepartureDate.ToString("g")</td><td>@voyage.ArrivalDate.ToString("g")</td>
+                        <td><span class="status-pill @(voyage.Status == "Completed" ? "good" : voyage.Status == "Cancelled" ? "bad" : "info")">@T[voyage.Status]</span></td>
+                        <td><div class="table-actions">
+                            <details class="inline-edit"><summary>@T["Edit schedule"]</summary>
+                                <form asp-action="SaveVoyage" method="post" class="stack-16">
+                                    <input type="hidden" name="VoyageID" value="@voyage.VoyageID">
+                                    <div class="form-field"><label>@T["Route"]</label><select name="RouteID" class="form-select">@foreach (var route in Model.Routes){<option value="@route.RouteID" selected="@(route.RouteID == voyage.RouteID ? "selected" : null)">@route.RouteName · @route.OriginPort.Name @T["to"] @route.DestinationPort.Name · @(route.Voyages.Count == 0 ? T["No operator scheduled"].Value : string.Join(", ", route.Voyages.Select(x => x.Vessel.OperatorCompany).Distinct().OrderBy(x => x)))</option>}</select></div>
+                                    <div class="form-field"><label>@T["Vessel"]</label><select name="VesselID" class="form-select">@foreach (var vessel in Model.Vessels){<option value="@vessel.VesselID" selected="@(vessel.VesselID == voyage.VesselID ? "selected" : null)">@vessel.Name · @vessel.IMONumber · @vessel.OperatorCompany</option>}</select></div>
+                                    <div class="form-field"><label>@T["Departure"]</label><input name="DepartureDate" type="datetime-local" value="@voyage.DepartureDate.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                    <div class="form-field"><label>@T["Arrival"]</label><input name="ArrivalDate" type="datetime-local" value="@voyage.ArrivalDate.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                    <div class="form-field"><label>@T["Status"]</label><select name="Status" class="form-select"><option selected="@(voyage.Status == "Scheduled" ? "selected" : null)" value="Scheduled">@T["Scheduled"]</option><option selected="@(voyage.Status == "Boarding" ? "selected" : null)" value="Boarding">@T["Boarding"]</option><option selected="@(voyage.Status == "InTransit" ? "selected" : null)" value="InTransit">@T["InTransit"]</option><option selected="@(voyage.Status == "Arrived" ? "selected" : null)" value="Arrived">@T["Arrived"]</option><option selected="@(voyage.Status == "Completed" ? "selected" : null)" value="Completed">@T["Completed"]</option><option selected="@(voyage.Status == "Cancelled" ? "selected" : null)" value="Cancelled">@T["Cancelled"]</option></select></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save voyage"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeleteVoyage" method="post" data-confirm="@T["Delete this voyage? Voyages with bookings or crew assignments must be cancelled instead."]"><input type="hidden" name="voyageId" value="@voyage.VoyageID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+</div>
