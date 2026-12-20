@@ -1,0 +1,44 @@
+@model ResultViewModel
+@{
+    var tone = Model.Outcome switch
+    {
+        "Success" => "success",
+        "Conflict" => "conflict",
+        "Validation" => "validation",
+        "AccessDenied" => "conflict",
+        _ => "failure"
+    };
+}
+<section class="result-panel result-@tone" aria-live="polite">
+    <div class="result-icon">@(Model.Outcome == "Success" ? "✓" : Model.Outcome == "Conflict" ? "!" : "i")</div>
+    <div class="result-copy">
+        <span class="eyebrow">@T["DATABASE RESULT"] · @T[Model.Outcome]</span>
+        <h2 dir="auto">@T.DisplayMessage(Model.Title)</h2>
+        <p dir="auto">@T.DisplayMessage(Model.Message)</p>
+    </div>
+    @if (Model.Summary.Count > 0)
+    {
+        <div class="result-summary">
+            @foreach (var item in Model.Summary)
+            {
+                <div class="result-summary-cell"><span>@T[item.Key]</span><strong dir="auto">@T.DisplaySummaryValue(item.Key, item.Value, Model.DisplayCulture)</strong></div>
+            }
+        </div>
+    }
+    @if (Model.Issues.Count > 0)
+    {
+        <div class="result-issues">
+            <h3>@T["Review these issues"]</h3>
+            <ul>
+                @foreach (var issue in Model.Issues)
+                {
+                    <li dir="auto">@T.DisplayMessage(issue)</li>
+                }
+            </ul>
+        </div>
+    }
+    <div class="result-actions">
+        <a class="btn btn-primary" href="@Model.ReturnUrl">@T[Model.ReturnLabel]</a>
+        <button class="btn btn-outline-secondary" type="button" data-print>@T["Print result"]</button>
+    </div>
+</section>
