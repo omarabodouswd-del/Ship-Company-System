@@ -1,0 +1,96 @@
+@model AdminRequestsWorkspace
+@{
+    ViewData["Title"] = "Requests";
+    ViewData["Breadcrumb"] = "Requests";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "CUSTOMER OPERATIONS", Title = "Requests", Subtitle = "Review every customer booking and its linked cargo, invoice, and claim records." })
+<section class="surface-card">
+    <div class="section-heading">
+        <div><h3>@T["Request queue"]</h3><p>@T["Requests and account details are loaded live from SQL Server."]</p></div>
+        <span class="status-pill info">@T["{0} requests", Model.TotalRequests]</span>
+    </div>
+    @if (Model.TotalRequests == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No requests yet", Message = "Customer booking requests will appear here after they are saved." })
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle request-table">
+                <thead><tr><th>@T["Customer"]</th><th>@T["Voyage and vessel"]</th><th>@T["Cargo"]</th><th>@T["Booking status"]</th><th>@T["Invoice"]</th><th>@T["Claims"]</th><th>@T["Actions"]</th></tr></thead>
+                <tbody>
+                    @foreach (var request in Model.Requests)
+                    {
+                        var bookingTone = request.BookingStatus is "Confirmed" or "Completed" ? "good" : request.BookingStatus == "Cancelled" ? "bad" : "info";
+                        var invoiceTone = request.InvoiceStatus == "Paid" ? "good" : request.InvoiceStatus == "Overdue" ? "bad" : "warn";
+                        <tr>
+                            <td dir="auto">
+                                <strong>@request.CustomerName</strong>
+                                <span class="table-subtext">@T[request.CustomerType]@(string.IsNullOrWhiteSpace(request.CompanyName) ? string.Empty : $" · {request.CompanyName}")</span>
+                                <span class="table-subtext">@request.Email</span>
+                            </td>
+                            <td dir="auto">
+                                <strong>@T.DisplaySeededRouteName(request.RouteID, request.OriginPortID, request.DestinationPortID, request.RouteName)</strong>
+                                <span class="table-subtext">@T.DisplaySeededPortName(request.OriginPortID, request.OriginPortName) @T["to"] @T.DisplaySeededPortName(request.DestinationPortID, request.DestinationPortName)</span>
+                                <span class="table-subtext">@request.VesselName · @request.OperatorCompany</span>
+                                <span class="table-subtext">@T["Departure"]: @request.DepartureDate.ToString("g")</span>
+                            </td>
+                            <td dir="auto">
+                                @if (request.CargoTypes.Count == 0)
+                                {
+                                    <span class="table-subtext">@T["No cargo details"]</span>
+                                }
+                                else
+                                {
+                                    @foreach (var cargoType in request.CargoTypes)
+                                    {
+                                        <span class="table-subtext">@cargoType</span>
+                                    }
+                                }
+                                <span class="table-subtext">@T["{0} shipments", request.ShipmentCount]</span>
+                            </td>
+                            <td><span class="status-pill @bookingTone">@T[request.BookingStatus]</span><span class="table-subtext">@T["Received"]: @request.BookedOn.ToString("g")</span></td>
+                            <td>
+                                @if (request.InvoiceStatus is null)
+                                {
+                                    <span class="status-pill warn">@T["Invoice unavailable"]</span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill @invoiceTone">@T[request.InvoiceStatus]</span>
+                                    <span class="table-subtext" dir="ltr">@request.InvoiceAmount?.ToString("N2")</span>
+                                }
+                            </td>
+                            <td><span class="status-pill @(request.ClaimCount > 0 ? "warn" : "info")">@T["{0} claims", request.ClaimCount]</span></td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-primary btn-sm" asp-action="RequestDetails" asp-route-bookingId="@request.BookingID">@T["Open request"]</a>
+                                    <a class="btn btn-outline-secondary btn-sm" asp-action="CustomerProfile" asp-route-customerId="@request.CustomerID">@T["Customer profile"]</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <nav class="pagination-wrap" aria-label="@T["Pagination"]">
+            <span>@T["Page {0} of {1}", Model.Page, Model.TotalPages]</span>
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Requests" asp-route-page="@(Model.Page - 1)">@T["Previous"]</a>
+            }
+            else
+            {
+                <span class="pagination-disabled" aria-disabled="true">@T["Previous"]</span>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Requests" asp-route-page="@(Model.Page + 1)">@T["Next"]</a>
+            }
+            else
+            {
+                <span class="pagination-disabled" aria-disabled="true">@T["Next"]</span>
+            }
+        </nav>
+    }
+</section>
