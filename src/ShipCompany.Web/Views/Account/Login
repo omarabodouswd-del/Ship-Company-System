@@ -1,0 +1,32 @@
+@model LoginForm
+@{
+    ViewData["Title"] = "Sign in";
+}
+<section class="auth-card">
+    <div class="auth-brand">
+        <span class="brand-mark">@T["SC"]</span>
+        <span><strong>@T["Ship Company"]</strong><small>@T["Management system"]</small></span>
+    </div>
+    <span class="eyebrow">@T["SECURE OPERATIONS ACCESS"]</span>
+    <h1>@T["Welcome back"]</h1>
+    <p class="lead-copy">@T["Sign in to continue to your role-based shipping workspace."]</p>
+    <form asp-action="Login" method="post">
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]">
+        <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+        <div class="form-field">
+            <label asp-for="Username">@T["Username"]</label>
+            <input asp-for="Username" class="form-control" autocomplete="username" autofocus dir="auto">
+            <span asp-validation-for="Username"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Password">@T["Password"]</label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password">
+            <span asp-validation-for="Password"></span>
+        </div>
+        <button class="btn btn-primary w-100 mt-2 py-2" type="submit">@T["Sign in"]</button>
+    </form>
+    <div class="auth-links">
+        <span>@T["Customer account?"]</span>
+        <a asp-action="SignUp">@T["Create customer account"]</a>
+    </div>
+</section>
