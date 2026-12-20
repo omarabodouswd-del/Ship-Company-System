@@ -1,0 +1,5 @@
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
+    <a asp-controller="Dashboard" asp-action="Index">@T["Workspace"]</a>
+    <span aria-hidden="true">/</span>
+    <span>@T[(ViewData["Breadcrumb"] ?? ViewData["Title"] ?? "Overview").ToString()!]</span>
+</nav>
