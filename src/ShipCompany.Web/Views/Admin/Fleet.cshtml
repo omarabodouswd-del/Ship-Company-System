@@ -1,0 +1,211 @@
+@model FleetWorkspace
+@{
+    ViewData["Title"] = "Vessels & maintenance";
+    ViewData["Breadcrumb"] = "Fleet operations";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "FLEET OPERATIONS", Title = "Vessels & maintenance", Subtitle = "Maintain vessel classifications, fleet records, statutory certificates, and reviewed maintenance work." })
+<div class="content-grid">
+    <section class="surface-card span-12">
+        <div class="section-heading"><div><h3>@T["Vessel types"]</h3><p>@T["Classification data is read from the database."]</p></div></div>
+        <details class="operation-card">
+            <summary>@T["Add vessel type"]</summary>
+            <form asp-action="SaveVesselType" method="post">
+                <div class="form-grid">
+                    <div class="form-field"><label for="typeNameNew">@T["Type name"]</label><input id="typeNameNew" name="TypeName" class="form-control" maxlength="80" required dir="auto"></div>
+                    <div class="form-field"><label for="typeDescriptionNew">@T["Description"]</label><input id="typeDescriptionNew" name="Description" class="form-control" maxlength="500" dir="auto"></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save type"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive">
+            <table class="table align-middle vessel-type-table">
+                <thead><tr><th>@T["Vessel type"]</th><th>@T["Description"]</th><th>@T["Actions"]</th></tr></thead>
+                <tbody>
+                    @if (Model.VesselTypes.Count == 0)
+                    {
+                        <tr><td colspan="3">@T["No vessel types are registered."]</td></tr>
+                    }
+                    @foreach (var type in Model.VesselTypes)
+                    {
+                        <tr>
+                            <td class="vessel-type-name" dir="auto"><strong>@T.DisplayVesselTypeName(type.TypeID, type.TypeName)</strong></td>
+                            <td class="vessel-type-description" dir="auto">@T.DisplayVesselTypeDescription(type.TypeID, type.Description)</td>
+                            <td><div class="table-actions">
+                                <details class="inline-edit"><summary>@T["Edit classification"]</summary>
+                                    <form asp-action="SaveVesselType" method="post" class="stack-16">
+                                        <input type="hidden" name="TypeID" value="@type.TypeID">
+                                        <div class="form-field"><label>@T["Type name"]</label><input name="TypeName" class="form-control" value="@type.TypeName" maxlength="80" required dir="auto"></div>
+                                        <div class="form-field"><label>@T["Description"]</label><input name="Description" class="form-control" value="@type.Description" maxlength="500" dir="auto"></div>
+                                        <button class="btn btn-primary btn-sm" type="submit">@T["Save changes"]</button>
+                                    </form>
+                                </details>
+                                <form asp-action="DeleteVesselType" method="post" data-confirm="@T["Delete this vessel type? This is blocked while vessels use it."]">
+                                    <input type="hidden" name="typeId" value="@type.TypeID">
+                                    <button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button>
+                                </form>
+                            </div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="surface-card span-12">
+        <div class="section-heading"><div><h3>@T["Fleet registry"]</h3><p>@T["Supplied IMO numbers are preserved; identifiers prefixed with GEN are synthetic seed IDs, not registered IMO numbers."]</p></div><span class="status-pill info">@T["{0} vessels", Model.Vessels.Count]</span></div>
+        <datalist id="operatorCompanies">
+            @foreach (var company in Model.OperatorCompanies){<option value="@company"></option>}
+        </datalist>
+        <details class="operation-card">
+            <summary>@T["Register a vessel"]</summary>
+            <form asp-action="SaveVessel" method="post" class="vessel-registration-form">
+                <div class="form-grid cols-4">
+                    <div class="form-field"><label for="vesselNameNew">@T["Vessel name"]</label><input id="vesselNameNew" name="Name" class="form-control" maxlength="120" required dir="auto"></div>
+                    <div class="form-field"><label for="imoNew">@T["IMO or synthetic ID"]</label><input id="imoNew" name="IMONumber" class="form-control" maxlength="12" required dir="auto"></div>
+                    <div class="form-field"><label for="operatorCompanyNew">@T["Operating company"]</label><input id="operatorCompanyNew" name="OperatorCompany" list="operatorCompanies" class="form-control" maxlength="150" required dir="auto"></div>
+                    <div class="form-field"><label for="typeNew">@T["Vessel type"]</label><select id="typeNew" name="TypeID" class="form-select" required><option value="">@T["Select a type"]</option>@foreach (var type in Model.VesselTypes){<option value="@type.TypeID">@T.DisplayVesselTypeName(type.TypeID, type.TypeName)</option>}</select></div>
+                    <div class="form-field"><label for="statusNew">@T["Operating status"]</label><select id="statusNew" name="Status" class="form-select"><option value="Active">@T["Active"]</option><option value="Maintenance">@T["Maintenance"]</option><option value="Retired">@T["Retired"]</option></select></div>
+                    <div class="form-field"><label for="weightNew">@T["Weight capacity (t)"]</label><input id="weightNew" name="CapacityWeight" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" class="form-control decimal-input" required></div>
+                    <div class="form-field"><label for="volumeNew">@T["Volume capacity (m³)"]</label><input id="volumeNew" name="CapacityVolume" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" class="form-control decimal-input" required></div>
+                    <div class="form-field"><label for="yearNew">@T["Year built"]</label><input id="yearNew" name="YearBuilt" type="number" min="1800" max="2100" class="form-control" required></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Register vessel"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>@T["Vessel"]</th><th>@T["Type"]</th><th>@T["Capacity"]</th><th>@T["Built"]</th><th>@T["Status"]</th><th>@T["Actions"]</th></tr></thead>
+                <tbody>
+                    @if (Model.Vessels.Count == 0)
+                    {
+                        <tr><td colspan="6">@T["No vessels are registered."]</td></tr>
+                    }
+                    @foreach (var vessel in Model.Vessels)
+                    {
+                        <tr>
+                            <td class="vessel-summary" dir="auto"><strong>@vessel.Name</strong><span class="table-subtext">@vessel.IMONumber</span><span class="table-subtext">@vessel.OperatorCompany</span></td>
+                            <td class="vessel-type-name" dir="auto">@T.DisplayVesselTypeName(vessel.TypeID, vessel.VesselType.TypeName)</td>
+                            <td dir="ltr">@vessel.CapacityWeight.ToString("N0") t · @vessel.CapacityVolume.ToString("N0") m³</td>
+                            <td dir="ltr">@vessel.YearBuilt</td>
+                            <td><span class="status-pill @(vessel.Status == "Active" ? "good" : vessel.Status == "Retired" ? "bad" : "warn")">@T[vessel.Status]</span></td>
+                            <td><div class="table-actions">
+                                <details class="inline-edit"><summary>@T["Edit vessel"]</summary>
+                                    <form asp-action="SaveVessel" method="post" class="stack-16">
+                                        <input type="hidden" name="VesselID" value="@vessel.VesselID">
+                                        <div class="form-field"><label>@T["Vessel name"]</label><input name="Name" class="form-control" value="@vessel.Name" required dir="auto"></div>
+                                        <div class="form-field"><label>@T["IMO or synthetic ID"]</label><input name="IMONumber" class="form-control" value="@vessel.IMONumber" required dir="auto"></div>
+                                        <div class="form-field"><label>@T["Operating company"]</label><input name="OperatorCompany" list="operatorCompanies" class="form-control" value="@vessel.OperatorCompany" maxlength="150" required dir="auto"></div>
+                                        <div class="form-field"><label>@T["Vessel type"]</label><select name="TypeID" class="form-select">@foreach (var type in Model.VesselTypes){<option value="@type.TypeID" selected="@(type.TypeID == vessel.TypeID ? "selected" : null)">@T.DisplayVesselTypeName(type.TypeID, type.TypeName)</option>}</select></div>
+                                        <div class="form-field"><label>@T["Weight capacity"]</label><input name="CapacityWeight" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" class="form-control decimal-input" value="@vessel.CapacityWeight.ToString(System.Globalization.CultureInfo.InvariantCulture)" required></div>
+                                        <div class="form-field"><label>@T["Volume capacity"]</label><input name="CapacityVolume" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" class="form-control decimal-input" value="@vessel.CapacityVolume.ToString(System.Globalization.CultureInfo.InvariantCulture)" required></div>
+                                        <div class="form-field"><label>@T["Year built"]</label><input name="YearBuilt" type="number" min="1800" max="2100" class="form-control" value="@vessel.YearBuilt.ToString(System.Globalization.CultureInfo.InvariantCulture)" required></div>
+                                        <div class="form-field"><label>@T["Status"]</label><select name="Status" class="form-select"><option selected="@(vessel.Status == "Active" ? "selected" : null)" value="Active">@T["Active"]</option><option selected="@(vessel.Status == "Maintenance" ? "selected" : null)" value="Maintenance">@T["Maintenance"]</option><option selected="@(vessel.Status == "Retired" ? "selected" : null)" value="Retired">@T["Retired"]</option></select></div>
+                                        <button class="btn btn-primary btn-sm" type="submit">@T["Save vessel"]</button>
+                                    </form>
+                                </details>
+                                <form asp-action="DeleteVessel" method="post" data-confirm="@T["Delete this vessel? Vessels with voyages or records cannot be deleted."]">
+                                    <input type="hidden" name="vesselId" value="@vessel.VesselID">
+                                    <button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button>
+                                </form>
+                            </div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="surface-card span-6">
+        <div class="section-heading"><div><h3>@T["Vessel certificates"]</h3><p>@T["Expiry dates drive the renewal report."]</p></div></div>
+        <details class="operation-card">
+            <summary>@T["Add certificate"]</summary>
+            <form asp-action="SaveCertificate" method="post">
+                <div class="form-grid">
+                    <div class="form-field full"><label for="certificateVessel">@T["Vessel"]</label><select id="certificateVessel" name="VesselID" class="form-select" required><option value="">@T["Select a vessel"]</option>@foreach (var vessel in Model.Vessels){<option value="@vessel.VesselID">@vessel.Name · @vessel.IMONumber · @vessel.OperatorCompany</option>}</select></div>
+                    <div class="form-field"><label>@T["Certificate type"]</label><input name="CertificateType" class="form-control" maxlength="100" required dir="auto"></div>
+                    <div class="form-field"><label>@T["Insurer"]</label><input name="Insurer" class="form-control" maxlength="150" required dir="auto"></div>
+                    <div class="form-field"><label>@T["Issue date"]</label><input name="IssueDate" type="date" class="form-control" required></div>
+                    <div class="form-field"><label>@T["Expiry date"]</label><input name="ExpiryDate" type="date" class="form-control" required></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save certificate"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Certificate"]</th><th>@T["Vessel"]</th><th>@T["Expiry"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @if (Model.Certificates.Count == 0){<tr><td colspan="4">@T["No certificates are registered."]</td></tr>}
+                @foreach (var certificate in Model.Certificates)
+                {
+                    <tr>
+                        <td><strong>@certificate.CertificateType</strong><span class="table-subtext">@certificate.Insurer</span></td>
+                        <td><strong>@certificate.Vessel.Name</strong><span class="table-subtext">@certificate.Vessel.IMONumber · @certificate.Vessel.OperatorCompany</span></td>
+                        <td>@certificate.ExpiryDate.ToString("d")</td>
+                        <td><div class="table-actions">
+                            <details class="inline-edit"><summary>@T["Edit"]</summary>
+                                <form asp-action="SaveCertificate" method="post" class="stack-16">
+                                    <input type="hidden" name="CertificateID" value="@certificate.CertificateID">
+                                    <div class="form-field"><label>@T["Vessel"]</label><select name="VesselID" class="form-select">@foreach (var vessel in Model.Vessels){<option value="@vessel.VesselID" selected="@(vessel.VesselID == certificate.VesselID ? "selected" : null)">@vessel.Name · @vessel.IMONumber · @vessel.OperatorCompany</option>}</select></div>
+                                    <div class="form-field"><label>@T["Certificate type"]</label><input name="CertificateType" value="@certificate.CertificateType" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Insurer"]</label><input name="Insurer" value="@certificate.Insurer" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Issue date"]</label><input name="IssueDate" type="date" value="@certificate.IssueDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                    <div class="form-field"><label>@T["Expiry date"]</label><input name="ExpiryDate" type="date" value="@certificate.ExpiryDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save changes"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeleteCertificate" method="post" data-confirm="@T["Delete this certificate record?"]"><input type="hidden" name="certificateId" value="@certificate.CertificateID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="surface-card span-6">
+        <div class="section-heading"><div><h3>@T["Maintenance work"]</h3><p>@T["Approve, reject, reschedule, and record costs."]</p></div></div>
+        <details class="operation-card">
+            <summary>@T["Record maintenance"]</summary>
+            <form asp-action="SaveMaintenance" method="post">
+                <div class="form-grid">
+                    <div class="form-field full"><label for="maintenanceVessel">@T["Vessel"]</label><select id="maintenanceVessel" name="VesselID" class="form-select" required><option value="">@T["Select a vessel"]</option>@foreach (var vessel in Model.Vessels){<option value="@vessel.VesselID">@vessel.Name · @vessel.IMONumber · @vessel.OperatorCompany</option>}</select></div>
+                    <div class="form-field full"><label>@T["Description"]</label><textarea name="Description" class="form-control" maxlength="1000" required dir="auto"></textarea></div>
+                    <div class="form-field"><label>@T["Request date"]</label><input name="RequestDate" type="date" class="form-control" value="@DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" required></div>
+                    <div class="form-field"><label>@T["Scheduled date"]</label><input name="ScheduledDate" type="date" class="form-control"></div>
+                    <div class="form-field"><label>@T["Completion date"]</label><input name="CompletionDate" type="date" class="form-control"></div>
+                    <div class="form-field"><label>@T["Cost"]</label><input name="Cost" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0" data-step="0.01" class="form-control decimal-input" value="0" required></div>
+                    <div class="form-field"><label>@T["Request state"]</label><select name="Status" class="form-select"><option value="Requested">@T["Requested"]</option><option value="Approved">@T["Approved"]</option><option value="Rejected">@T["Rejected"]</option><option value="Scheduled">@T["Scheduled"]</option><option value="InProgress">@T["InProgress"]</option><option value="Completed">@T["Completed"]</option><option value="Rescheduled">@T["Rescheduled"]</option></select></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save maintenance"]</button></div>
+            </form>
+        </details>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Vessel / work"]</th><th>@T["Status"]</th><th>@T["Cost"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @if (Model.MaintenanceRecords.Count == 0){<tr><td colspan="4">@T["No maintenance records are registered."]</td></tr>}
+                @foreach (var maintenance in Model.MaintenanceRecords)
+                {
+                    <tr>
+                        <td><strong>@maintenance.Vessel.Name</strong><span class="table-subtext" dir="auto">@maintenance.Vessel.IMONumber · @maintenance.Vessel.OperatorCompany</span><span class="table-subtext" dir="auto">@maintenance.Description</span></td>
+                        <td><span class="status-pill @(maintenance.Status == "Completed" ? "good" : maintenance.Status == "Rejected" ? "bad" : "warn")">@T[maintenance.Status]</span></td>
+                        <td>@maintenance.Cost.ToString("N2")</td>
+                        <td><div class="table-actions">
+                            <details class="inline-edit"><summary>@T["Review / edit"]</summary>
+                                <form asp-action="SaveMaintenance" method="post" class="stack-16">
+                                    <input type="hidden" name="MaintenanceID" value="@maintenance.MaintenanceID">
+                                    <div class="form-field"><label>@T["Vessel"]</label><select name="VesselID" class="form-select">@foreach (var vessel in Model.Vessels){<option value="@vessel.VesselID" selected="@(vessel.VesselID == maintenance.VesselID ? "selected" : null)">@vessel.Name · @vessel.IMONumber · @vessel.OperatorCompany</option>}</select></div>
+                                    <div class="form-field"><label>@T["Description"]</label><textarea name="Description" class="form-control" required dir="auto">@maintenance.Description</textarea></div>
+                                    <div class="form-field"><label>@T["Request date"]</label><input name="RequestDate" type="date" value="@maintenance.RequestDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                    <div class="form-field"><label>@T["Scheduled date"]</label><input name="ScheduledDate" type="date" value="@(maintenance.ScheduledDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" class="form-control"></div>
+                                    <div class="form-field"><label>@T["Completion date"]</label><input name="CompletionDate" type="date" value="@(maintenance.CompletionDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" class="form-control"></div>
+                                    <div class="form-field"><label>@T["Cost"]</label><input name="Cost" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0" data-step="0.01" value="@maintenance.Cost.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control decimal-input" required></div>
+                                    <div class="form-field"><label>@T["Status"]</label><select name="Status" class="form-select"><option selected="@(maintenance.Status == "Requested" ? "selected" : null)" value="Requested">@T["Requested"]</option><option selected="@(maintenance.Status == "Approved" ? "selected" : null)" value="Approved">@T["Approved"]</option><option selected="@(maintenance.Status == "Rejected" ? "selected" : null)" value="Rejected">@T["Rejected"]</option><option selected="@(maintenance.Status == "Scheduled" ? "selected" : null)" value="Scheduled">@T["Scheduled"]</option><option selected="@(maintenance.Status == "InProgress" ? "selected" : null)" value="InProgress">@T["InProgress"]</option><option selected="@(maintenance.Status == "Completed" ? "selected" : null)" value="Completed">@T["Completed"]</option><option selected="@(maintenance.Status == "Rescheduled" ? "selected" : null)" value="Rescheduled">@T["Rescheduled"]</option></select></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save record"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeleteMaintenance" method="post" data-confirm="@T["Delete this maintenance record?"]"><input type="hidden" name="maintenanceId" value="@maintenance.MaintenanceID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+</div>
