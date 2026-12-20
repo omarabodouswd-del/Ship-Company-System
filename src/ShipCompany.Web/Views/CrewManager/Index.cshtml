@@ -1,0 +1,155 @@
+@model CrewManagerWorkspace
+@{
+    ViewData["Title"] = "Crew operations";
+    ViewData["Breadcrumb"] = "Crew operations";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "CREW MANAGEMENT", Title = "Crew, rosters & payroll", Subtitle = "Maintain crew profiles and certifications, assign qualified crew to voyages, and record hours against each assignment." })
+<div class="kpi-grid">
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Crew profiles", Value = Model.CrewMembers.Count.ToString("N0"), Detail = "Registered to your team", Tone = "teal" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Certifications", Value = Model.Certifications.Count.ToString("N0"), Detail = "Renewal dates tracked", Tone = "navy" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Work hours this month", Value = Model.HoursThisMonth.ToString("N0"), Detail = "Recorded on assignments", Tone = "amber" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Monthly salary total", Value = Model.MonthlyPayroll.ToString("N0"), Detail = "Active crew salary records", Tone = "teal" })
+</div>
+<section class="surface-card mb-4" id="crew">
+    <div class="section-heading"><div><h3>@T["Crew directory"]</h3><p>@T["Profiles are owned by the crew manager who registered them."]</p></div></div>
+    <details class="operation-card">
+        <summary>@T["Register crew member"]</summary>
+        <form asp-action="SaveCrewMember" method="post">
+            <div class="form-grid cols-4">
+                <div class="form-field"><label>@T["Full name"]</label><input name="FullName" class="form-control" maxlength="120" required dir="auto"></div>
+                <div class="form-field"><label>@T["Rank"]</label><input name="Rank" class="form-control" maxlength="80" required dir="auto"></div>
+                <div class="form-field"><label>@T["Phone"]</label><input name="Phone" type="tel" class="form-control" maxlength="30" required dir="auto"></div>
+                <div class="form-field"><label>@T["Monthly salary"]</label><input name="Salary" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" class="form-control decimal-input" required></div>
+                <div class="form-field"><label>@T["Hire date"]</label><input name="HireDate" type="date" value="@DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                <div class="form-field"><label>@T["Status"]</label><select name="Status" class="form-select"><option value="Active">@T["Active"]</option><option value="OnLeave">@T["OnLeave"]</option><option value="Retired">@T["Retired"]</option></select></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save crew member"]</button></div>
+        </form>
+    </details>
+    @if (Model.CrewMembers.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No crew profiles", Message = "Register a crew member before adding certifications or voyage assignments." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Crew member"]</th><th>@T["Rank"]</th><th>@T["Contact"]</th><th>@T["Status"]</th><th>@T["Salary"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @foreach (var member in Model.CrewMembers)
+                {
+                    <tr>
+                        <td><strong>@member.FullName</strong><span class="table-subtext">@T["Hired {0}", member.HireDate.ToString("d")]</span></td>
+                        <td dir="auto">@member.Rank</td><td dir="ltr">@member.Phone</td>
+                        <td><span class="status-pill @(member.Status == "Active" ? "good" : member.Status == "Retired" ? "bad" : "warn")">@T[member.Status]</span></td>
+                        <td>@member.Salary.ToString("N2")</td>
+                        <td><div class="table-actions">
+                            <details class="inline-edit"><summary>@T["Edit profile"]</summary>
+                                <form asp-action="SaveCrewMember" method="post" class="stack-16">
+                                    <input type="hidden" name="CrewID" value="@member.CrewID">
+                                    <div class="form-field"><label>@T["Full name"]</label><input name="FullName" value="@member.FullName" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Rank"]</label><input name="Rank" value="@member.Rank" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Phone"]</label><input name="Phone" value="@member.Phone" class="form-control" required dir="auto"></div>
+                                    <div class="form-field"><label>@T["Monthly salary"]</label><input name="Salary" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0.01" data-step="0.01" value="@member.Salary.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control decimal-input" required></div>
+                                    <div class="form-field"><label>@T["Hire date"]</label><input name="HireDate" type="date" value="@member.HireDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                    <div class="form-field"><label>@T["Status"]</label><select name="Status" class="form-select"><option selected="@(member.Status == "Active" ? "selected" : null)" value="Active">@T["Active"]</option><option selected="@(member.Status == "OnLeave" ? "selected" : null)" value="OnLeave">@T["OnLeave"]</option><option selected="@(member.Status == "Retired" ? "selected" : null)" value="Retired">@T["Retired"]</option></select></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save profile"]</button>
+                                </form>
+                            </details>
+                            <form asp-action="DeleteCrewMember" method="post" data-confirm="@T["Delete this crew member? Remove certifications and voyage assignments first."]"><input type="hidden" name="crewId" value="@member.CrewID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                        </div></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4" id="certifications">
+    <div class="section-heading"><div><h3>@T["Certifications & licenses"]</h3><p>@T["Certification expiry is checked when crew are assigned to a voyage."]</p></div></div>
+    <details class="operation-card">
+        <summary>@T["Add certification"]</summary>
+        <form asp-action="SaveCertification" method="post">
+            <div class="form-grid cols-4">
+                <div class="form-field"><label>@T["Crew member"]</label><select name="CrewID" class="form-select" required><option value="">@T["Select crew member"]</option>@foreach (var member in Model.CrewMembers){<option value="@member.CrewID">@member.FullName · @member.Rank</option>}</select></div>
+                <div class="form-field"><label>@T["Certification name"]</label><input name="CertificationName" class="form-control" maxlength="120" required dir="auto"></div>
+                <div class="form-field"><label>@T["Issue date"]</label><input name="IssueDate" type="date" class="form-control" required></div>
+                <div class="form-field"><label>@T["Expiry date"]</label><input name="ExpiryDate" type="date" class="form-control" required></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save certification"]</button></div>
+        </form>
+    </details>
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>@T["Crew member"]</th><th>@T["Certification"]</th><th>@T["Issued"]</th><th>@T["Expires"]</th><th>@T["Actions"]</th></tr></thead>
+        <tbody>
+            @if (Model.Certifications.Count == 0){<tr><td colspan="5">@T["No crew certifications are registered."]</td></tr>}
+            @foreach (var certification in Model.Certifications)
+            {
+                <tr>
+                    <td>@certification.CrewMember.FullName</td><td><strong>@certification.CertificationName</strong></td><td>@certification.IssueDate.ToString("d")</td>
+                    <td><span class="status-pill @(certification.ExpiryDate < DateTime.UtcNow ? "bad" : certification.ExpiryDate < DateTime.UtcNow.AddDays(90) ? "warn" : "good")">@certification.ExpiryDate.ToString("d")</span></td>
+                    <td><div class="table-actions">
+                        <details class="inline-edit"><summary>@T["Edit"]</summary>
+                            <form asp-action="SaveCertification" method="post" class="stack-16">
+                                <input type="hidden" name="CertificationID" value="@certification.CertificationID">
+                                <div class="form-field"><label>@T["Crew member"]</label><select name="CrewID" class="form-select">@foreach (var member in Model.CrewMembers){<option value="@member.CrewID" selected="@(member.CrewID == certification.CrewID ? "selected" : null)">@member.FullName · @member.Rank</option>}</select></div>
+                                <div class="form-field"><label>@T["Certification"]</label><input name="CertificationName" value="@certification.CertificationName" class="form-control" required dir="auto"></div>
+                                <div class="form-field"><label>@T["Issue date"]</label><input name="IssueDate" type="date" value="@certification.IssueDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                <div class="form-field"><label>@T["Expiry date"]</label><input name="ExpiryDate" type="date" value="@certification.ExpiryDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                <button class="btn btn-primary btn-sm" type="submit">@T["Save certification"]</button>
+                            </form>
+                        </details>
+                        <form asp-action="DeleteCertification" method="post" data-confirm="@T["Delete this certification record?"]"><input type="hidden" name="certificationId" value="@certification.CertificationID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                    </div></td>
+                </tr>
+            }
+        </tbody>
+    </table></div>
+</section>
+<section class="surface-card mb-4" id="assignments">
+    <div class="section-heading"><div><h3>@T["Voyage assignments"]</h3><p>@T["Assignments require a current certification and cannot overlap for the same crew member."]</p></div></div>
+    <details class="operation-card">
+        <summary>@T["Assign crew to voyage"]</summary>
+        <form asp-action="SaveAssignment" method="post">
+            <div class="form-grid cols-4">
+                <div class="form-field"><label>@T["Crew member"]</label><select name="CrewID" class="form-select" required><option value="">@T["Select crew member"]</option>@foreach (var member in Model.CrewMembers){<option value="@member.CrewID">@member.FullName · @member.Rank</option>}</select></div>
+                <div class="form-field"><label>@T["Voyage"]</label><select name="VoyageID" class="form-select" required><option value="">@T["Select voyage"]</option>@foreach (var voyage in Model.Voyages){<option value="@voyage.VoyageID">@voyage.Route.OriginPort.Name @T["to"] @voyage.Route.DestinationPort.Name · @voyage.DepartureDate.ToString("d") · @voyage.Vessel.Name · @voyage.Vessel.IMONumber · @voyage.Vessel.OperatorCompany</option>}</select></div>
+                <div class="form-field"><label>@T["Onboard role"]</label><input name="Role" class="form-control" maxlength="80" required dir="auto"></div>
+                <div class="form-field"><label>@T["Assignment date"]</label><input name="AssignedOn" type="date" value="@DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                <div class="form-field"><label>@T["Initial work hours"]</label><input name="HoursWorked" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0" data-step="0.25" value="0" class="form-control decimal-input" required></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save assignment"]</button></div>
+        </form>
+    </details>
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>@T["Crew member"]</th><th>@T["Voyage"]</th><th>@T["Onboard role"]</th><th>@T["Hours"]</th><th>@T["Work log"]</th></tr></thead>
+        <tbody>
+            @if (Model.Assignments.Count == 0){<tr><td colspan="5">@T["No crew assignments are recorded."]</td></tr>}
+            @foreach (var assignment in Model.Assignments)
+            {
+                <tr>
+                    <td><strong>@assignment.CrewMember.FullName</strong><span class="table-subtext">@assignment.CrewMember.Rank</span></td>
+                    <td>@assignment.Voyage.Route.OriginPort.Name @T["to"] @assignment.Voyage.Route.DestinationPort.Name<span class="table-subtext">@assignment.Voyage.DepartureDate.ToString("d")</span><span class="table-subtext">@assignment.Voyage.Vessel.Name · @assignment.Voyage.Vessel.IMONumber · @assignment.Voyage.Vessel.OperatorCompany</span></td>
+                    <td dir="auto">@assignment.Role</td><td dir="ltr">@assignment.HoursWorked.ToString("N2")</td>
+                    <td><div class="table-actions">
+                        <details class="inline-edit"><summary>@T["Record hours"]</summary>
+                            <form asp-action="RecordWorkHours" method="post" class="stack-16">
+                                <input type="hidden" name="CrewID" value="@assignment.CrewID"><input type="hidden" name="VoyageID" value="@assignment.VoyageID">
+                                <div class="form-field"><label>@T["Crew member"]</label><strong>@assignment.CrewMember.FullName</strong></div>
+                                <div class="form-field"><label>@T["Work hours"]</label><input name="HoursWorked" type="text" inputmode="decimal" data-decimal-input dir="ltr" data-min="0" data-step="0.25" value="@assignment.HoursWorked.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control decimal-input" required></div>
+                                <button class="btn btn-primary btn-sm" type="submit">@T["Save hours"]</button>
+                            </form>
+                        </details>
+                        <form asp-action="DeleteAssignment" method="post" data-confirm="@T["Remove this crew member from the voyage roster?"]"><input type="hidden" name="crewId" value="@assignment.CrewID"><input type="hidden" name="voyageId" value="@assignment.VoyageID"><button class="btn btn-danger btn-sm" type="submit">@T["Remove"]</button></form>
+                    </div></td>
+                </tr>
+            }
+        </tbody>
+    </table></div>
+</section>
+<section class="surface-card" id="payroll">
+    <div class="surface-card-header"><div><h3>@T["Payroll & work-hour snapshot"]</h3><p>@T["Salary is stored on crew profiles. Work hours are stored in the documented crew assignment relation."]</p></div></div>
+    <div class="content-grid">
+        <div class="surface-card span-6"><span class="kpi-label">@T["Active monthly salary total"]</span><div class="metric-inline"><strong>@Model.MonthlyPayroll.ToString("N2")</strong><span>@T["from active crew profiles"]</span></div></div>
+        <div class="surface-card span-6"><span class="kpi-label">@T["Recorded hours this month"]</span><div class="metric-inline"><strong>@Model.HoursThisMonth.ToString("N2")</strong><span>@T["on voyage assignments"]</span></div></div>
+    </div>
+    <p class="chart-note">@T["Payroll is a summary of the monthly salary values in the documented schema. The final schema does not define a separate payroll or hourly-rate entity."]</p>
+</section>
