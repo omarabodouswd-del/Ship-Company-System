@@ -1,0 +1,54 @@
+@{
+    var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Customer") ? "Customer" : User.IsInRole("PortAgent") ? "Port Agent" : User.IsInRole("CrewManager") ? "Crew Manager" : "Guest";
+}
+<aside class="sidebar" id="appSidebar">
+    <a class="brand-lockup" asp-controller="Dashboard" asp-action="Index">
+        <span class="brand-mark">SC</span>
+        <span><strong>@T["Ship Company"]</strong><small>@T["Operations platform"]</small></span>
+    </a>
+    <div class="sidebar-role"><span class="eyebrow">@T["WORKSPACE"]</span><span class="role-label">@T[role]</span></div>
+    <nav class="sidebar-nav" aria-label="@T["Primary navigation"]">
+        @if (User.IsInRole("Admin"))
+        {
+            <span class="nav-group-label">@T["OVERVIEW"]</span>
+            <a asp-controller="Admin" asp-action="Index" class="nav-link"><span class="nav-mark">◫</span>@T["Executive overview"]</a>
+            <a asp-controller="Admin" asp-action="Reports" class="nav-link"><span class="nav-mark">▥</span>@T["Fleet reports"]</a>
+            <span class="nav-group-label">@T["FLEET OPERATIONS"]</span>
+            <a asp-controller="Admin" asp-action="Fleet" class="nav-link"><span class="nav-mark">◈</span>@T["Vessels & maintenance"]</a>
+            <a asp-controller="Admin" asp-action="Network" class="nav-link"><span class="nav-mark">⌁</span>@T["Ports, routes & voyages"]</a>
+            <span class="nav-group-label">@T["CUSTOMER OPERATIONS"]</span>
+            <a asp-controller="Admin" asp-action="Requests" class="nav-link"><span class="nav-mark">▣</span>@T["Requests"]</a>
+            <a asp-controller="Admin" asp-action="Claims" class="nav-link"><span class="nav-mark">◇</span>@T["Cargo claims"]</a>
+            <span class="nav-group-label">@T["ADMINISTRATION"]</span>
+            <a asp-controller="Admin" asp-action="Accounts" class="nav-link"><span class="nav-mark">◎</span>@T["Accounts & access"]</a>
+        }
+        @if (User.IsInRole("Customer"))
+        {
+            <span class="nav-group-label">@T["CUSTOMER WORKSPACE"]</span>
+            <a asp-controller="Customer" asp-action="Index" class="nav-link"><span class="nav-mark">◫</span>@T["Overview"]</a>
+            <a asp-controller="Customer" asp-action="Index" asp-fragment="voyage-search" class="nav-link"><span class="nav-mark">⌕</span>@T["Search Voyages"]</a>
+            <a asp-controller="Customer" asp-action="Index" asp-fragment="bookings" class="nav-link"><span class="nav-mark">▣</span>@T["My Bookings"]</a>
+            <a asp-controller="Customer" asp-action="Index" asp-fragment="shipments" class="nav-link"><span class="nav-mark">⌖</span>@T["My Shipments"]</a>
+            <a asp-controller="Customer" asp-action="Index" asp-fragment="invoices" class="nav-link"><span class="nav-mark">¤</span>@T["My Invoices and Payments"]</a>
+            <a asp-controller="Customer" asp-action="Index" asp-fragment="claims" class="nav-link"><span class="nav-mark">◇</span>@T["My Cargo Claims"]</a>
+            <a asp-controller="Customer" asp-action="Index" asp-fragment="profile" class="nav-link"><span class="nav-mark">◎</span>@T["Profile"]</a>
+        }
+        @if (User.IsInRole("PortAgent"))
+        {
+            <span class="nav-group-label">@T["PORT OPERATIONS"]</span>
+            <a asp-controller="PortAgent" asp-action="Index" class="nav-link"><span class="nav-mark">⌂</span>@T["Port schedule"]</a>
+            <a asp-controller="PortAgent" asp-action="Index" asp-fragment="cargo" class="nav-link"><span class="nav-mark">⇅</span>@T["Loading & customs"]</a>
+            <a asp-controller="PortAgent" asp-action="Index" asp-fragment="containers" class="nav-link"><span class="nav-mark">▦</span>@T["Container yard"]</a>
+            <a asp-controller="PortAgent" asp-action="Index" asp-fragment="incidents" class="nav-link"><span class="nav-mark">⚑</span>@T["Port incidents"]</a>
+        }
+        @if (User.IsInRole("CrewManager"))
+        {
+            <span class="nav-group-label">@T["CREW OPERATIONS"]</span>
+            <a asp-controller="CrewManager" asp-action="Index" class="nav-link"><span class="nav-mark">♙</span>@T["Crew directory"]</a>
+            <a asp-controller="CrewManager" asp-action="Index" asp-fragment="certifications" class="nav-link"><span class="nav-mark">▤</span>@T["Certifications"]</a>
+            <a asp-controller="CrewManager" asp-action="Index" asp-fragment="assignments" class="nav-link"><span class="nav-mark">⌁</span>@T["Voyage rosters"]</a>
+            <a asp-controller="CrewManager" asp-action="Index" asp-fragment="payroll" class="nav-link"><span class="nav-mark">¤</span>@T["Hours & payroll"]</a>
+        }
+    </nav>
+    <div class="sidebar-footer"><span class="status-dot"></span><span>@T["SQL Server connected by application"]</span></div>
+</aside>
