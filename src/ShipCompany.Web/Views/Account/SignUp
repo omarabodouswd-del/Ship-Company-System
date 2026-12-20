@@ -1,0 +1,78 @@
+@model CustomerSignUpForm
+@{
+    ViewData["Title"] = "Create customer account";
+}
+<section class="auth-card">
+    <div class="auth-brand">
+        <span class="brand-mark">@T["SC"]</span>
+        <span><strong>@T["Ship Company"]</strong><small>@T["Customer onboarding"]</small></span>
+    </div>
+    <span class="eyebrow">@T["CUSTOMER ACCESS"]</span>
+    <h1>@T["Create your account"]</h1>
+    <p class="lead-copy">@T["Create a customer profile to search voyages, manage bookings, and track cargo."]</p>
+    <form asp-action="SignUp" method="post" data-customer-type-form>
+        <div asp-validation-summary="All" class="mb-3"></div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="FullName">@T["Full name"]</label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" dir="auto">
+                <span asp-validation-for="FullName"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Username">@T["Username"]</label>
+                <input asp-for="Username" class="form-control" autocomplete="username" dir="auto">
+                <span asp-validation-for="Username"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Email">@T["Email"]</label>
+                <input asp-for="Email" class="form-control" autocomplete="email" dir="auto">
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Phone">@T["Phone"]</label>
+                <input asp-for="Phone" type="tel" class="form-control" autocomplete="tel" dir="auto">
+                <span asp-validation-for="Phone"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="CustomerType">@T["Account type"]</label>
+                <select asp-for="CustomerType" class="form-select">
+                    <option value="Individual">@T["Individual"]</option>
+                    <option value="Company">@T["Company"]</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label asp-for="CompanyName">@T["Company name"]</label>
+                <input asp-for="CompanyName" class="form-control" aria-describedby="signup-company-help" dir="auto">
+                <span class="form-text" id="signup-company-help">@T["Required for company accounts."]</span>
+            </div>
+            <div class="form-field">
+                <label asp-for="TaxNumber">@T["Tax number"]</label>
+                <input asp-for="TaxNumber" class="form-control" dir="auto">
+            </div>
+            <div class="form-field">
+                <label asp-for="Street">@T["Street"]</label>
+                <input asp-for="Street" class="form-control" autocomplete="street-address" dir="auto">
+            </div>
+            <div class="form-field">
+                <label asp-for="City">@T["City"]</label>
+                <input asp-for="City" class="form-control" autocomplete="address-level2" dir="auto">
+            </div>
+            <div class="form-field">
+                <label asp-for="Country">@T["Country"]</label>
+                <input asp-for="Country" class="form-control" autocomplete="country-name" dir="auto">
+            </div>
+            <div class="form-field">
+                <label asp-for="Password">@T["Password"]</label>
+                <input asp-for="Password" class="form-control" minlength="12" maxlength="100" autocomplete="new-password">
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="ConfirmPassword">@T["Confirm password"]</label>
+                <input asp-for="ConfirmPassword" class="form-control" maxlength="100" autocomplete="new-password">
+                <span asp-validation-for="ConfirmPassword"></span>
+            </div>
+        </div>
+        <button class="btn btn-primary w-100 mt-3 py-2" type="submit">@T["Create account"]</button>
+    </form>
+    <div class="auth-links"><span>@T["Already registered?"]</span><a asp-action="Login">@T["Sign in"]</a></div>
+</section>
