@@ -1,0 +1,167 @@
+@model PortAgentWorkspace
+@{
+    ViewData["Title"] = "Port schedule";
+    ViewData["Breadcrumb"] = "Port operations";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "PORT OPERATIONS", Title = T["{0} schedule", Model.Port.Name].Value, Subtitle = T["{0}, {1} · arrivals, cargo handling, customs, container yard, and incidents for your assigned port.", Model.Port.City, Model.Port.Country].Value })
+<div class="kpi-grid">
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Scheduled port calls", Value = Model.Schedule.Count.ToString("N0"), Detail = "Voyages using this port", Tone = "teal" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Shipments in scope", Value = Model.Shipments.Count.ToString("N0"), Detail = "Related to your assigned port", Tone = "navy" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Yard containers", Value = Model.Containers.Count.ToString("N0"), Detail = "Linked to shipments on your routes", Tone = "amber" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Port incidents", Value = Model.Incidents.Count.ToString("N0"), Detail = "Reported at this port", Tone = "red" })
+</div>
+<section class="surface-card mb-4" id="schedule">
+    <div class="section-heading"><div><h3>@T["Port call schedule"]</h3><p>@T["Voyages are limited to routes passing through {0}.", Model.Port.Name]</p></div></div>
+    @if (Model.Schedule.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No port calls in the schedule", Message = "The schedule refreshes from the voyage and route records." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Voyage"]</th><th>@T["Vessel"]</th><th>@T["Departure"]</th><th>@T["Arrival"]</th><th>@T["Departure clearance"]</th></tr></thead>
+            <tbody>
+                @foreach (var voyage in Model.Schedule)
+                {
+                    <tr>
+                        <td><strong>@voyage.Route.OriginPort.Name @T["to"] @voyage.Route.DestinationPort.Name</strong><span class="table-subtext">@voyage.Route.RouteName</span></td>
+                        <td><strong>@voyage.Vessel.Name</strong><span class="table-subtext">@voyage.Vessel.IMONumber · @voyage.Vessel.OperatorCompany</span></td>
+                        <td>@voyage.DepartureDate.ToString("g")</td><td>@voyage.ArrivalDate.ToString("g")</td>
+                        <td><span class="status-pill @(voyage.DepartureApproved ? "good" : "warn")">@(voyage.DepartureApproved ? T["Approved"].Value : T["Awaiting verification"].Value)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4" id="cargo">
+    <div class="section-heading"><div><h3>@T["Loading, unloading & customs"]</h3><p>@T["Update shipment handling for voyages using your assigned port."]</p></div></div>
+    @if (Model.Shipments.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No shipments in scope", Message = "Cargo assignments become available after a customer creates a booking." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Cargo"]</th><th>@T["Route / vessel"]</th><th>@T["Load"]</th><th>@T["Handling update"]</th></tr></thead>
+            <tbody>
+                @foreach (var shipment in Model.Shipments)
+                {
+                    <tr>
+                        <td><strong>@shipment.CargoType</strong><span class="table-subtext">@shipment.Weight.ToString("N2") t · @shipment.Volume.ToString("N2") m³</span></td>
+                        <td>@shipment.Booking.Voyage.Route.OriginPort.Name @T["to"] @shipment.Booking.Voyage.Route.DestinationPort.Name<span class="table-subtext">@shipment.Booking.Voyage.Vessel.Name · @shipment.Booking.Voyage.Vessel.IMONumber · @shipment.Booking.Voyage.Vessel.OperatorCompany</span></td>
+                        <td><span class="status-pill info">@T[shipment.Status]</span><span class="table-subtext">@T["Customs"]: @T[shipment.CustomsStatus]</span></td>
+                        <td>
+                            <details class="inline-edit"><summary>@T["Update cargo status"]</summary>
+                                <form asp-action="UpdateShipment" method="post" class="stack-16">
+                                    <input type="hidden" name="ShipmentID" value="@shipment.ShipmentID">
+                                    <div class="form-field"><label>@T["Cargo status"]</label><select name="Status" class="form-select">
+                                        <option selected="@(shipment.Status == "Booked" ? "selected" : null)" value="Booked">@T["Booked"]</option><option selected="@(shipment.Status == "ReadyForLoading" ? "selected" : null)" value="ReadyForLoading">@T["ReadyForLoading"]</option><option selected="@(shipment.Status == "Loaded" ? "selected" : null)" value="Loaded">@T["Loaded"]</option><option selected="@(shipment.Status == "InTransit" ? "selected" : null)" value="InTransit">@T["InTransit"]</option><option selected="@(shipment.Status == "Unloaded" ? "selected" : null)" value="Unloaded">@T["Unloaded"]</option><option selected="@(shipment.Status == "Delivered" ? "selected" : null)" value="Delivered">@T["Delivered"]</option><option selected="@(shipment.Status == "Delayed" ? "selected" : null)" value="Delayed">@T["Delayed"]</option><option selected="@(shipment.Status == "Damaged" ? "selected" : null)" value="Damaged">@T["Damaged"]</option>
+                                    </select></div>
+                                    <div class="form-field"><label>@T["Customs state"]</label><select name="CustomsStatus" class="form-select"><option selected="@(shipment.CustomsStatus == "Pending" ? "selected" : null)" value="Pending">@T["Pending"]</option><option selected="@(shipment.CustomsStatus == "Cleared" ? "selected" : null)" value="Cleared">@T["Cleared"]</option><option selected="@(shipment.CustomsStatus == "Held" ? "selected" : null)" value="Held">@T["Held"]</option></select></div>
+                                    <div class="form-field"><label>@T["Customs document reference"]</label><input name="CustomsDocument" value="@shipment.CustomsDocument" maxlength="500" class="form-control" placeholder="@T["Document reference or secure storage path"]" dir="auto"></div>
+                                    <button class="btn btn-primary btn-sm" type="submit">@T["Save handling"]</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4" id="containers">
+    <div class="section-heading"><div><h3>@T["Container yard"]</h3><p>@T["Containers are scoped through shipments on your assigned port routes; the documented schema has no independent container-port field."]</p></div></div>
+    <details class="operation-card">
+        <summary>@T["Register container for a shipment"]</summary>
+        <form asp-action="SaveContainer" method="post">
+            <div class="form-grid cols-4">
+                <div class="form-field"><label>@T["Container number"]</label><input name="ContainerNumber" class="form-control" maxlength="20" required dir="auto"></div>
+                <div class="form-field"><label>@T["Size"]</label><select name="Size" class="form-select"><option value="20ft">@T["20ft"]</option><option value="40ft">@T["40ft"]</option><option value="45ft">@T["45ft"]</option></select></div>
+                <div class="form-field"><label>@T["Container type"]</label><select name="ContainerType" class="form-select"><option value="Dry">@T["Dry"]</option><option value="Reefer">@T["Reefer"]</option><option value="OpenTop">@T["OpenTop"]</option><option value="Tank">@T["Tank"]</option><option value="FlatRack">@T["FlatRack"]</option></select></div>
+                <div class="form-field"><label>@T["Container status"]</label><select name="Status" class="form-select"><option value="Assigned">@T["Assigned"]</option><option value="Available">@T["Available"]</option><option value="Loading">@T["Loading"]</option><option value="InTransit">@T["InTransit"]</option><option value="Unloading">@T["Unloading"]</option><option value="Returned">@T["Returned"]</option><option value="Damaged">@T["Damaged"]</option></select></div>
+                <div class="form-field"><label>@T["Shipment"]</label><select name="ShipmentID" class="form-select" required><option value="">@T["Select shipment on an assigned route"]</option>@foreach (var shipment in Model.Shipments){<option value="@shipment.ShipmentID">@shipment.CargoType · @shipment.Booking.Voyage.Route.RouteName · @shipment.Booking.Voyage.Vessel.Name · @shipment.Booking.Voyage.Vessel.IMONumber · @shipment.Booking.Voyage.Vessel.OperatorCompany</option>}</select></div>
+                <div class="form-field"><label>@T["Yard location"]</label><input name="YardLocation" class="form-control" maxlength="120" placeholder="@T["Zone B · Row 14"]" dir="auto"></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save container"]</button></div>
+        </form>
+    </details>
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>@T["Container"]</th><th>@T["Type"]</th><th>@T["Shipment"]</th><th>@T["Status / yard"]</th><th>@T["Actions"]</th></tr></thead>
+        <tbody>
+            @if (Model.Containers.Count == 0){<tr><td colspan="5">@T["No container records are assigned to this port."]</td></tr>}
+            @foreach (var container in Model.Containers)
+            {
+                <tr>
+                    <td><strong>@container.ContainerNumber</strong><span class="table-subtext">@container.Size</span></td>
+                    <td>@container.ContainerType</td>
+                    <td>@(container.Shipment?.CargoType ?? T["Unassigned"].Value)
+                        @if (container.Shipment is not null){<span class="table-subtext">@container.Shipment.Booking.Voyage.Vessel.Name · @container.Shipment.Booking.Voyage.Vessel.IMONumber · @container.Shipment.Booking.Voyage.Vessel.OperatorCompany</span>}
+                    </td>
+                    <td><span class="status-pill info">@T[container.Status]</span><span class="table-subtext">@container.YardLocation</span></td>
+                    <td><div class="table-actions">
+                        <details class="inline-edit"><summary>@T["Edit container"]</summary>
+                            <form asp-action="SaveContainer" method="post" class="stack-16">
+                                <input type="hidden" name="ContainerID" value="@container.ContainerID">
+                                <div class="form-field"><label>@T["Container number"]</label><input name="ContainerNumber" value="@container.ContainerNumber" class="form-control" required dir="auto"></div>
+                                <div class="form-field"><label>@T["Size"]</label><select name="Size" class="form-select"><option selected="@(container.Size == "20ft" ? "selected" : null)" value="20ft">@T["20ft"]</option><option selected="@(container.Size == "40ft" ? "selected" : null)" value="40ft">@T["40ft"]</option><option selected="@(container.Size == "45ft" ? "selected" : null)" value="45ft">@T["45ft"]</option></select></div>
+                                <div class="form-field"><label>@T["Container type"]</label><input name="ContainerType" value="@container.ContainerType" class="form-control" required dir="auto"></div>
+                                <div class="form-field"><label>@T["Status"]</label><select name="Status" class="form-select"><option selected="@(container.Status == "Available" ? "selected" : null)" value="Available">@T["Available"]</option><option selected="@(container.Status == "Assigned" ? "selected" : null)" value="Assigned">@T["Assigned"]</option><option selected="@(container.Status == "Loading" ? "selected" : null)" value="Loading">@T["Loading"]</option><option selected="@(container.Status == "InTransit" ? "selected" : null)" value="InTransit">@T["InTransit"]</option><option selected="@(container.Status == "Unloading" ? "selected" : null)" value="Unloading">@T["Unloading"]</option><option selected="@(container.Status == "Returned" ? "selected" : null)" value="Returned">@T["Returned"]</option><option selected="@(container.Status == "Damaged" ? "selected" : null)" value="Damaged">@T["Damaged"]</option></select></div>
+                                <div class="form-field"><label>@T["Shipment"]</label><select name="ShipmentID" class="form-select" required>@foreach (var shipment in Model.Shipments){<option value="@shipment.ShipmentID" selected="@(shipment.ShipmentID == container.ShipmentID ? "selected" : null)">@shipment.CargoType · @shipment.Booking.Voyage.Route.RouteName · @shipment.Booking.Voyage.Vessel.Name · @shipment.Booking.Voyage.Vessel.IMONumber · @shipment.Booking.Voyage.Vessel.OperatorCompany</option>}</select></div>
+                                <div class="form-field"><label>@T["Yard location"]</label><input name="YardLocation" value="@container.YardLocation" class="form-control" dir="auto"></div>
+                                <button class="btn btn-primary btn-sm" type="submit">@T["Save container"]</button>
+                            </form>
+                        </details>
+                        <form asp-action="DeleteContainer" method="post" data-confirm="@T["Delete this container record?"]"><input type="hidden" name="containerId" value="@container.ContainerID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                    </div></td>
+                </tr>
+            }
+        </tbody>
+    </table></div>
+</section>
+<section class="surface-card" id="incidents">
+    <div class="section-heading"><div><h3>@T["Port incidents"]</h3><p>@T["Report delays, equipment issues, and cargo damage at {0}.", Model.Port.Name]</p></div></div>
+    <details class="operation-card">
+        <summary>@T["Report incident"]</summary>
+        <form asp-action="SaveIncident" method="post">
+            <div class="form-grid">
+                <div class="form-field"><label>@T["Incident type"]</label><input name="IncidentType" class="form-control" maxlength="80" required dir="auto"></div>
+                <div class="form-field"><label>@T["Severity"]</label><select name="Severity" class="form-select"><option value="Low">@T["Low"]</option><option value="Medium">@T["Medium"]</option><option value="High">@T["High"]</option><option value="Critical">@T["Critical"]</option></select></div>
+                <div class="form-field"><label>@T["Related shipment"]</label><select name="ShipmentID" class="form-select"><option value="">@T["No shipment linked"]</option>@foreach (var shipment in Model.Shipments){<option value="@shipment.ShipmentID">@shipment.CargoType · @shipment.Booking.Voyage.Route.RouteName · @shipment.Booking.Voyage.Vessel.Name · @shipment.Booking.Voyage.Vessel.IMONumber · @shipment.Booking.Voyage.Vessel.OperatorCompany</option>}</select></div>
+                <div class="form-field"><label>@T["Incident date"]</label><input name="IncidentDate" type="datetime-local" value="@DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                <div class="form-field full"><label>@T["Description"]</label><textarea name="Description" class="form-control" maxlength="1500" required dir="auto"></textarea></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Save incident"]</button></div>
+        </form>
+    </details>
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>@T["Reported event"]</th><th>@T["Incident date"]</th><th>@T["Severity"]</th><th>@T["Shipment"]</th><th>@T["Actions"]</th></tr></thead>
+        <tbody>
+            @if (Model.Incidents.Count == 0){<tr><td colspan="5">@T["No incidents are recorded for this port."]</td></tr>}
+            @foreach (var incident in Model.Incidents)
+            {
+                <tr>
+                    <td><strong>@incident.IncidentType</strong><span class="table-subtext">@incident.Description</span></td><td>@incident.IncidentDate.ToString("g")</td>
+                    <td><span class="status-pill @(incident.Severity == "Critical" || incident.Severity == "High" ? "bad" : "warn")">@T[incident.Severity]</span></td>
+                    <td>@(incident.Shipment?.CargoType ?? T["None"].Value)
+                        @if (incident.Shipment is not null){<span class="table-subtext">@incident.Shipment.Booking.Voyage.Vessel.Name · @incident.Shipment.Booking.Voyage.Vessel.IMONumber · @incident.Shipment.Booking.Voyage.Vessel.OperatorCompany</span>}
+                    </td>
+                    <td><div class="table-actions">
+                        <details class="inline-edit"><summary>@T["Edit incident"]</summary>
+                            <form asp-action="SaveIncident" method="post" class="stack-16">
+                                <input type="hidden" name="IncidentID" value="@incident.IncidentID">
+                                <div class="form-field"><label>@T["Incident type"]</label><input name="IncidentType" value="@incident.IncidentType" class="form-control" required dir="auto"></div>
+                                <div class="form-field"><label>@T["Severity"]</label><select name="Severity" class="form-select"><option selected="@(incident.Severity == "Low" ? "selected" : null)" value="Low">@T["Low"]</option><option selected="@(incident.Severity == "Medium" ? "selected" : null)" value="Medium">@T["Medium"]</option><option selected="@(incident.Severity == "High" ? "selected" : null)" value="High">@T["High"]</option><option selected="@(incident.Severity == "Critical" ? "selected" : null)" value="Critical">@T["Critical"]</option></select></div>
+                                <div class="form-field"><label>@T["Shipment"]</label><select name="ShipmentID" class="form-select"><option value="">@T["No shipment linked"]</option>@foreach (var shipment in Model.Shipments){<option value="@shipment.ShipmentID" selected="@(shipment.ShipmentID == incident.ShipmentID ? "selected" : null)">@shipment.CargoType · @shipment.Booking.Voyage.Route.RouteName · @shipment.Booking.Voyage.Vessel.Name · @shipment.Booking.Voyage.Vessel.IMONumber · @shipment.Booking.Voyage.Vessel.OperatorCompany</option>}</select></div>
+                                <div class="form-field"><label>@T["Incident date"]</label><input name="IncidentDate" type="datetime-local" value="@incident.IncidentDate.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" required></div>
+                                <div class="form-field"><label>@T["Description"]</label><textarea name="Description" class="form-control" required dir="auto">@incident.Description</textarea></div>
+                                <button class="btn btn-primary btn-sm" type="submit">@T["Save incident"]</button>
+                            </form>
+                        </details>
+                        <form asp-action="DeleteIncident" method="post" data-confirm="@T["Delete this port incident record?"]"><input type="hidden" name="incidentId" value="@incident.IncidentID"><button class="btn btn-danger btn-sm" type="submit">@T["Delete"]</button></form>
+                    </div></td>
+                </tr>
+            }
+        </tbody>
+    </table></div>
+</section>
