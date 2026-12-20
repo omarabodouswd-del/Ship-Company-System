@@ -1,0 +1,42 @@
+@model AdminOverview
+@{
+    ViewData["Title"] = "Executive overview";
+    ViewData["Breadcrumb"] = "Overview";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "FLEET COMMAND", Title = "Executive overview", Subtitle = "Monitor fleet readiness, scheduled voyages, customer claims, and financial exposure from live SQL Server records." })
+<div class="kpi-grid">
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Active vessels", Value = Model.VesselCount.ToString("N0"), Detail = "Operational fleet", Tone = "teal" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Scheduled voyages", Value = Model.ScheduledVoyageCount.ToString("N0"), Detail = "Scheduled or boarding", Tone = "navy" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Open cargo claims", Value = Model.OpenClaimCount.ToString("N0"), Detail = "Awaiting a final decision", Tone = "amber" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Overdue invoices", Value = Model.OverdueInvoiceCount.ToString("N0"), Detail = "Past due and unpaid", Tone = "red" })
+</div>
+<div class="kpi-grid">
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Collected revenue", Value = Model.Revenue.ToString("N0"), Detail = "Paid invoices in the database", Tone = "teal" })
+    @await Html.PartialAsync("_KpiCard", new KpiCardViewModel { Label = "Recorded maintenance", Value = Model.MaintenanceCost.ToString("N0"), Detail = "Vessel maintenance records", Tone = "navy" })
+</div>
+<div class="content-grid">
+    <section class="surface-card span-7">
+        <div class="surface-card-header">
+            <div><h3>@T["Fleet operations"]</h3><p>@T["Maintain vessel readiness and voyage schedules."]</p></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-action="Fleet">@T["Vessels & maintenance"]</a>
+            <a class="btn btn-outline-primary" asp-action="Network">@T["Ports, routes & voyages"]</a>
+        </div>
+    </section>
+    <section class="surface-card span-5">
+        <div class="surface-card-header">
+            <div><h3>@T["Commercial oversight"]</h3><p>@T["Resolve cargo issues and review performance."]</p></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" asp-action="Claims">@T["Review claims"]</a>
+            <a class="btn btn-outline-primary" asp-action="Reports">@T["Open reports"]</a>
+        </div>
+    </section>
+    <section class="surface-card span-12">
+        <div class="surface-card-header">
+            <div><h3>@T["Identity and access"]</h3><p>@T["Create role-specific accounts and update account records through the application."]</p></div>
+        </div>
+        <a class="btn btn-outline-primary" asp-action="Accounts">@T["Manage accounts"]</a>
+    </section>
+</div>
