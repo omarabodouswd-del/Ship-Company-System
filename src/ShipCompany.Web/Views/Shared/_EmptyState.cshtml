@@ -1,0 +1,10 @@
+@model EmptyStateViewModel
+<div class="empty-state">
+    <span class="empty-state-mark">∅</span>
+    <h3>@T[Model.Title]</h3>
+    <p>@T[Model.Message]</p>
+    @if (!string.IsNullOrWhiteSpace(Model.ActionText) && !string.IsNullOrWhiteSpace(Model.ActionUrl))
+    {
+        <a class="btn btn-outline-primary" href="@Model.ActionUrl">@T[Model.ActionText!]</a>
+    }
+</div>
