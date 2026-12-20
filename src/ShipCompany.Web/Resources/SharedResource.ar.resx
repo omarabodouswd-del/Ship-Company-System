@@ -1,0 +1,3493 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="#new-claim" xml:space="preserve">
+    <value>#new-claim</value>
+  </data>
+  <data name="#voyage-search" xml:space="preserve">
+    <value>#voyage-search</value>
+  </data>
+  <data name="20ft" xml:space="preserve">
+    <value>20 قدمًا</value>
+  </data>
+  <data name="40ft" xml:space="preserve">
+    <value>40 قدمًا</value>
+  </data>
+  <data name="45ft" xml:space="preserve">
+    <value>45 قدمًا</value>
+  </data>
+  <data name="A company name is required for a company account." xml:space="preserve">
+    <value>اسم الشركة مطلوب لحساب الشركة.</value>
+  </data>
+  <data name="A company name is required for a company customer." xml:space="preserve">
+    <value>اسم الشركة مطلوب لعميل من نوع شركة.</value>
+  </data>
+  <data name="A completion date is required to close the maintenance record." xml:space="preserve">
+    <value>يلزم تحديد تاريخ الإكمال لإغلاق سجل الصيانة.</value>
+  </data>
+  <data name="A container cannot be assigned to a cancelled booking or voyage." xml:space="preserve">
+    <value>لا يمكن إسناد حاوية إلى حجز أو رحلة ملغاة.</value>
+  </data>
+  <data name="A container linked to a cancelled booking or voyage cannot be changed." xml:space="preserve">
+    <value>لا يمكن تغيير حاوية مرتبطة بحجز أو رحلة ملغاة.</value>
+  </data>
+  <data name="A crew member cannot be assigned to overlapping voyages." xml:space="preserve">
+    <value>لا يمكن إسناد فرد الطاقم إلى رحلات متداخلة.</value>
+  </data>
+  <data name="A customer can file a claim only for their own shipment." xml:space="preserve">
+    <value>يمكن للعميل تقديم مطالبة بشأن شحنته فقط.</value>
+  </data>
+  <data name="A database relationship or integrity rule rejected the change." xml:space="preserve">
+    <value>رفضت علاقة في قاعدة البيانات أو قاعدة تكامل هذا التغيير.</value>
+  </data>
+  <data name="A hire date is required." xml:space="preserve">
+    <value>تاريخ التعيين مطلوب.</value>
+  </data>
+  <data name="A maintenance request date is required." xml:space="preserve">
+    <value>تاريخ طلب الصيانة مطلوب.</value>
+  </data>
+  <data name="A paid booking cannot be cancelled because the documented schema has no refund transaction record." xml:space="preserve">
+    <value>لا يمكن إلغاء حجز مدفوع لأن المخطط الموثق لا يتضمن سجلًا لمعاملة استرداد.</value>
+  </data>
+  <data name="A paid booking cannot be modified. Submit a claim if the cargo needs review." xml:space="preserve">
+    <value>لا يمكن تعديل الحجز المدفوع. قدّم مطالبة إذا كانت الشحنة بحاجة إلى مراجعة.</value>
+  </data>
+  <data name="A password of at least 12 characters is required for a new account." xml:space="preserve">
+    <value>تتطلب الحسابات الجديدة كلمة مرور لا تقل عن 12 حرفًا.</value>
+  </data>
+  <data name="A port agent can handle shipments only on routes that include the assigned port." xml:space="preserve">
+    <value>يمكن لوكيل الميناء مناولة الشحنات على المسارات التي تشمل الميناء المعيّن له فقط.</value>
+  </data>
+  <data name="A record with the same primary key or unique value already exists. Use a different value and try again." xml:space="preserve">
+    <value>يوجد سجل بالمفتاح الأساسي أو القيمة الفريدة نفسها. استخدم قيمة أخرى وحاول مجددًا.</value>
+  </data>
+  <data name="A requested booking date is required." xml:space="preserve">
+    <value>تاريخ الحجز المطلوب إلزامي.</value>
+  </data>
+  <data name="A required database field was missing. Complete all required values and try again." xml:space="preserve">
+    <value>هناك حقل مطلوب في قاعدة البيانات غير مكتمل. أدخل جميع القيم المطلوبة وحاول مجددًا.</value>
+  </data>
+  <data name="A resolution note is required for Approved, Rejected, or Resolved decisions." xml:space="preserve">
+    <value>تتطلب قرارات الاعتماد أو الرفض أو التسوية إدخال ملاحظة تسوية.</value>
+  </data>
+  <data name="A resolution note is required for the {0} decision. No claim fields were changed. Return to claims, reselect this decision, enter a note, and resubmit." xml:space="preserve">
+    <value>يتطلب قرار {0} ملاحظة تسوية. لم تتغير حقول المطالبة. عُد إلى المطالبات، واختر القرار مجددًا، وأدخل ملاحظة ثم أعد الإرسال.</value>
+  </data>
+  <data name="A resolution note is required for this decision." xml:space="preserve">
+    <value>يلزم إدخال ملاحظة تسوية لهذا القرار.</value>
+  </data>
+  <data name="A scheduled date is required for this maintenance decision." xml:space="preserve">
+    <value>يلزم تحديد تاريخ مجدول لقرار الصيانة هذا.</value>
+  </data>
+  <data name="A selected record is invalid or the record is still referenced by related data." xml:space="preserve">
+    <value>السجل المحدد غير صالح أو لا تزال هناك بيانات مرتبطة تشير إليه.</value>
+  </data>
+  <data name="A shipment is needed to file a claim" xml:space="preserve">
+    <value>يلزم وجود شحنة لتقديم مطالبة</value>
+  </data>
+  <data name="A user can have only one account role." xml:space="preserve">
+    <value>لا يمكن تعيين أكثر من دور واحد للمستخدم.</value>
+  </data>
+  <data name="A valid departure and a later arrival date are required." xml:space="preserve">
+    <value>يلزم إدخال تاريخ مغادرة صالح وتاريخ وصول لاحق له.</value>
+  </data>
+  <data name="A value is required." xml:space="preserve">
+    <value>القيمة مطلوبة.</value>
+  </data>
+  <data name="Able Seafarer" xml:space="preserve">
+    <value>بحّار ماهر</value>
+  </data>
+  <data name="ACCESS CONTROL" xml:space="preserve">
+    <value>إدارة الوصول</value>
+  </data>
+  <data name="Access denied" xml:space="preserve">
+    <value>تم رفض الوصول</value>
+  </data>
+  <data name="AccessDenied" xml:space="preserve">
+    <value>تم رفض الوصول</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>حساب</value>
+  </data>
+  <data name="Account directory" xml:space="preserve">
+    <value>دليل الحسابات</value>
+  </data>
+  <data name="Account removed" xml:space="preserve">
+    <value>تمت إزالة الحساب</value>
+  </data>
+  <data name="Account role was not changed" xml:space="preserve">
+    <value>لم يتغير دور الحساب</value>
+  </data>
+  <data name="Account roles cannot be changed after creation. Create a new account with the required role." xml:space="preserve">
+    <value>لا يمكن تغيير أدوار الحسابات بعد إنشائها. أنشئ حسابًا جديدًا بالدور المطلوب.</value>
+  </data>
+  <data name="Account saved" xml:space="preserve">
+    <value>تم حفظ الحساب</value>
+  </data>
+  <data name="Account security" xml:space="preserve">
+    <value>أمان الحساب</value>
+  </data>
+  <data name="Account type" xml:space="preserve">
+    <value>نوع الحساب</value>
+  </data>
+  <data name="Account was not created" xml:space="preserve">
+    <value>لم يتم إنشاء الحساب</value>
+  </data>
+  <data name="Account was not deleted" xml:space="preserve">
+    <value>لم يتم حذف الحساب</value>
+  </data>
+  <data name="Account was not removed" xml:space="preserve">
+    <value>لم تتم إزالة الحساب</value>
+  </data>
+  <data name="Account was not saved" xml:space="preserve">
+    <value>لم يتم حفظ الحساب</value>
+  </data>
+  <data name="Accounts &amp; access" xml:space="preserve">
+    <value>الحسابات والصلاحيات</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشط</value>
+  </data>
+  <data name="Active crew salary records" xml:space="preserve">
+    <value>سجلات رواتب الطاقم النشط</value>
+  </data>
+  <data name="Active monthly salary total" xml:space="preserve">
+    <value>إجمالي الرواتب الشهرية للطاقم النشط</value>
+  </data>
+  <data name="Active vessels" xml:space="preserve">
+    <value>السفن النشطة</value>
+  </data>
+  <data name="Add certificate" xml:space="preserve">
+    <value>إضافة شهادة</value>
+  </data>
+  <data name="Add certification" xml:space="preserve">
+    <value>إضافة مؤهل</value>
+  </data>
+  <data name="Add or change route stop" xml:space="preserve">
+    <value>إضافة محطة وسيطة أو تغييرها</value>
+  </data>
+  <data name="Add port" xml:space="preserve">
+    <value>إضافة ميناء</value>
+  </data>
+  <data name="Add vessel type" xml:space="preserve">
+    <value>إضافة نوع سفينة</value>
+  </data>
+  <data name="Additional facility" xml:space="preserve">
+    <value>مرفق إضافي</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>مدير النظام</value>
+  </data>
+  <data name="ADMINISTRATION" xml:space="preserve">
+    <value>الإدارة</value>
+  </data>
+  <data name="Administration" xml:space="preserve">
+    <value>الإدارة</value>
+  </data>
+  <data name="Agent start date" xml:space="preserve">
+    <value>تاريخ بدء عمل الوكيل</value>
+  </data>
+  <data name="Agreed invoice amount" xml:space="preserve">
+    <value>قيمة الفاتورة المتفق عليها</value>
+  </data>
+  <data name="AHTS Offshore Supply" xml:space="preserve">
+    <value>سفينة دعم بحري وإمداد</value>
+  </data>
+  <data name="All recorded maintenance jobs in the database." xml:space="preserve">
+    <value>جميع أعمال الصيانة المسجلة في قاعدة البيانات.</value>
+  </data>
+  <data name="Already registered?" xml:space="preserve">
+    <value>هل لديك حساب بالفعل؟</value>
+  </data>
+  <data name="amber" xml:space="preserve">
+    <value>amber</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="An assignment date is required." xml:space="preserve">
+    <value>تاريخ الإسناد مطلوب.</value>
+  </data>
+  <data name="An incident can be linked only to a shipment using that port." xml:space="preserve">
+    <value>يمكن ربط الحادث بشحنة تستخدم ذلك الميناء فقط.</value>
+  </data>
+  <data name="An incident date cannot be in the future." xml:space="preserve">
+    <value>لا يجوز أن يكون تاريخ الحادث في المستقبل.</value>
+  </data>
+  <data name="An incident date is required." xml:space="preserve">
+    <value>تاريخ الحادث مطلوب.</value>
+  </data>
+  <data name="An incident must be reported at the agent's assigned port." xml:space="preserve">
+    <value>يجب الإبلاغ عن الحادث في الميناء المعيّن للوكيل.</value>
+  </data>
+  <data name="An invoice is created in the same SQL transaction as a new booking." xml:space="preserve">
+    <value>تُنشأ الفاتورة ضمن معاملة SQL نفسها التي تنشئ الحجز.</value>
+  </data>
+  <data name="An origin or destination port cannot also be an intermediate stop." xml:space="preserve">
+    <value>لا يمكن أن يكون ميناء الانطلاق أو الوصول محطة وسيطة أيضًا.</value>
+  </data>
+  <data name="An unassigned container has no port ownership in the documented schema." xml:space="preserve">
+    <value>لا ترتبط الحاوية غير المسندة بميناء في المخطط الموثق.</value>
+  </data>
+  <data name="Any destination" xml:space="preserve">
+    <value>أي وجهة</value>
+  </data>
+  <data name="Any origin" xml:space="preserve">
+    <value>أي نقطة انطلاق</value>
+  </data>
+  <data name="Approve, reject, reschedule, and record costs." xml:space="preserve">
+    <value>اعتمد الطلبات أو ارفضها أو أعد جدولتها وسجّل التكاليف.</value>
+  </data>
+  <data name="Approved" xml:space="preserve">
+    <value>معتمد</value>
+  </data>
+  <data name="Arrival" xml:space="preserve">
+    <value>الوصول</value>
+  </data>
+  <data name="Arrived" xml:space="preserve">
+    <value>وصلت</value>
+  </data>
+  <data name="Assign crew to voyage" xml:space="preserve">
+    <value>إسناد طاقم إلى رحلة</value>
+  </data>
+  <data name="Assigned" xml:space="preserve">
+    <value>مُسنَد</value>
+  </data>
+  <data name="Assignment date" xml:space="preserve">
+    <value>تاريخ الإسناد</value>
+  </data>
+  <data name="Assignments require a current certification and cannot overlap for the same crew member." xml:space="preserve">
+    <value>يتطلب الإسناد مؤهلًا ساريًا، ولا يجوز تداخل رحلتين للموظف نفسه.</value>
+  </data>
+  <data name="At least one certification must be valid on the voyage departure date." xml:space="preserve">
+    <value>يجب أن يكون مؤهل واحد على الأقل ساريًا في تاريخ مغادرة الرحلة.</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>متاح</value>
+  </data>
+  <data name="Average cargo capacity used (%)" xml:space="preserve">
+    <value>متوسط سعة الشحن المستخدمة (%)</value>
+  </data>
+  <data name="Average cargo weight or volume usage across recorded voyages." xml:space="preserve">
+    <value>متوسط استخدام سعة الوزن أو الحجم للشحنات في الرحلات المسجلة.</value>
+  </data>
+  <data name="Average vessel utilization" xml:space="preserve">
+    <value>متوسط استغلال سعة السفن</value>
+  </data>
+  <data name="Awaiting a final decision" xml:space="preserve">
+    <value>بانتظار القرار النهائي</value>
+  </data>
+  <data name="Awaiting verification" xml:space="preserve">
+    <value>بانتظار التحقق</value>
+  </data>
+  <data name="Bank transfer" xml:space="preserve">
+    <value>تحويل بنكي</value>
+  </data>
+  <data name="BankTransfer" xml:space="preserve">
+    <value>تحويل بنكي</value>
+  </data>
+  <data name="Boarding" xml:space="preserve">
+    <value>صعود الركاب</value>
+  </data>
+  <data name="Book cargo" xml:space="preserve">
+    <value>حجز شحنة</value>
+  </data>
+  <data name="Booked" xml:space="preserve">
+    <value>محجوز</value>
+  </data>
+  <data name="Booking" xml:space="preserve">
+    <value>حجز</value>
+  </data>
+  <data name="Booking and invoice details below belong to your customer account." xml:space="preserve">
+    <value>تفاصيل الحجوزات والفواتير أدناه تخص حسابك.</value>
+  </data>
+  <data name="Booking cancelled" xml:space="preserve">
+    <value>الحجز ملغى</value>
+  </data>
+  <data name="Booking details unavailable" xml:space="preserve">
+    <value>تفاصيل الحجز غير متاحة</value>
+  </data>
+  <data name="Booking exceeds vessel capacity" xml:space="preserve">
+    <value>يتجاوز الحجز سعة السفينة</value>
+  </data>
+  <data name="Booking request submitted" xml:space="preserve">
+    <value>تم تقديم طلب الحجز</value>
+  </data>
+  <data name="Booking state" xml:space="preserve">
+    <value>حالة الحجز</value>
+  </data>
+  <data name="Booking updated" xml:space="preserve">
+    <value>تم تحديث الحجز</value>
+  </data>
+  <data name="Booking was not cancelled" xml:space="preserve">
+    <value>لم يتم إلغاء الحجز</value>
+  </data>
+  <data name="Booking was not changed" xml:space="preserve">
+    <value>لم يتغير الحجز</value>
+  </data>
+  <data name="Booking was not saved" xml:space="preserve">
+    <value>لم يتم حفظ الحجز</value>
+  </data>
+  <data name="Booking was saved but not fully confirmed" xml:space="preserve">
+    <value>تم حفظ الحجز لكن لم يتم تأكيده بالكامل</value>
+  </data>
+  <data name="Booking, shipment, and invoice details were committed and reloaded from SQL Server." xml:space="preserve">
+    <value>حُفظت تفاصيل الحجز والشحنة والفاتورة وأُعيد تحميلها من SQL Server.</value>
+  </data>
+  <data name="Bosun" xml:space="preserve">
+    <value>رئيس البحّارة</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>مسار التنقل</value>
+  </data>
+  <data name="Built" xml:space="preserve">
+    <value>سنة البناء</value>
+  </data>
+  <data name="Bulk Carrier" xml:space="preserve">
+    <value>سفينة بضائع سائبة</value>
+  </data>
+  <data name="Bunkering" xml:space="preserve">
+    <value>التزوّد بالوقود</value>
+  </data>
+  <data name="Cancel booking" xml:space="preserve">
+    <value>إلغاء الحجز</value>
+  </data>
+  <data name="Cancel this booking request? The change will be saved in SQL Server." xml:space="preserve">
+    <value>هل تريد إلغاء طلب الحجز؟ سيُحفظ التغيير في SQL Server.</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="Capacity" xml:space="preserve">
+    <value>السعة</value>
+  </data>
+  <data name="Card" xml:space="preserve">
+    <value>بطاقة</value>
+  </data>
+  <data name="Cargo" xml:space="preserve">
+    <value>الشحنة</value>
+  </data>
+  <data name="Cargo assignments become available after a customer creates a booking." xml:space="preserve">
+    <value>تتوفر إسنادات الشحن بعد إنشاء العميل حجزًا.</value>
+  </data>
+  <data name="Cargo attached to a cancelled booking or voyage cannot be updated." xml:space="preserve">
+    <value>لا يمكن تحديث شحنة مرتبطة بحجز أو رحلة ملغاة.</value>
+  </data>
+  <data name="Cargo claim" xml:space="preserve">
+    <value>مطالبة شحنة</value>
+  </data>
+  <data name="Cargo claim removed" xml:space="preserve">
+    <value>تمت إزالة مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim submitted" xml:space="preserve">
+    <value>تم تقديم مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim updated" xml:space="preserve">
+    <value>تم تحديث مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim was not changed" xml:space="preserve">
+    <value>لم تتغير مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim was not removed" xml:space="preserve">
+    <value>لم تتم إزالة مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim was not saved" xml:space="preserve">
+    <value>لم يتم حفظ مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim was not updated" xml:space="preserve">
+    <value>لم يتم تحديث مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim was not withdrawn" xml:space="preserve">
+    <value>لم يتم سحب مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claim withdrawn" xml:space="preserve">
+    <value>تم سحب مطالبة الشحنة</value>
+  </data>
+  <data name="Cargo claims" xml:space="preserve">
+    <value>مطالبات الشحنات</value>
+  </data>
+  <data name="Cargo contamination" xml:space="preserve">
+    <value>تلوث الشحنة</value>
+  </data>
+  <data name="Cargo details unavailable" xml:space="preserve">
+    <value>تفاصيل الشحنة غير متاحة</value>
+  </data>
+  <data name="Cargo not approved for departure" xml:space="preserve">
+    <value>لم تتم الموافقة على مغادرة الشحنة</value>
+  </data>
+  <data name="Cargo operation recorded" xml:space="preserve">
+    <value>تم تسجيل عملية الشحنة</value>
+  </data>
+  <data name="Cargo status" xml:space="preserve">
+    <value>حالة الشحنة</value>
+  </data>
+  <data name="Cargo type" xml:space="preserve">
+    <value>نوع الشحنة</value>
+  </data>
+  <data name="Cargo volume (m³)" xml:space="preserve">
+    <value>حجم الشحنة (م³)</value>
+  </data>
+  <data name="Cargo weight (tonnes)" xml:space="preserve">
+    <value>وزن الشحنة (طن)</value>
+  </data>
+  <data name="Case distribution across vessel-operating companies." xml:space="preserve">
+    <value>توزيع الحالات حسب الشركات المشغلة للسفن.</value>
+  </data>
+  <data name="Cases" xml:space="preserve">
+    <value>الحالات</value>
+  </data>
+  <data name="Cash" xml:space="preserve">
+    <value>نقدًا</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Certificate" xml:space="preserve">
+    <value>الشهادة</value>
+  </data>
+  <data name="Certificate issue and expiry dates are required." xml:space="preserve">
+    <value>تاريخا إصدار الشهادة وانتهائها مطلوبان.</value>
+  </data>
+  <data name="Certificate type" xml:space="preserve">
+    <value>نوع الشهادة</value>
+  </data>
+  <data name="Certification" xml:space="preserve">
+    <value>المؤهل</value>
+  </data>
+  <data name="Certification expiry is checked when crew are assigned to a voyage." xml:space="preserve">
+    <value>يُتحقق من صلاحية المؤهل عند إسناد أفراد الطاقم إلى الرحلات.</value>
+  </data>
+  <data name="Certification issue and expiry dates are required." xml:space="preserve">
+    <value>تاريخا إصدار المؤهل وانتهائه مطلوبان.</value>
+  </data>
+  <data name="Certification name" xml:space="preserve">
+    <value>اسم المؤهل</value>
+  </data>
+  <data name="Certification was not removed" xml:space="preserve">
+    <value>لم تتم إزالة المؤهل</value>
+  </data>
+  <data name="Certification was not saved" xml:space="preserve">
+    <value>لم يتم حفظ المؤهل</value>
+  </data>
+  <data name="Certifications" xml:space="preserve">
+    <value>المؤهلات</value>
+  </data>
+  <data name="Certifications &amp; licenses" xml:space="preserve">
+    <value>المؤهلات والتراخيص</value>
+  </data>
+  <data name="Change password" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Change search" xml:space="preserve">
+    <value>تعديل البحث</value>
+  </data>
+  <data name="Changed" xml:space="preserve">
+    <value>تاريخ التغيير</value>
+  </data>
+  <data name="CHECK constraint" xml:space="preserve">
+    <value>قيد التحقق</value>
+  </data>
+  <data name="Check the listed fields and submit the operation again." xml:space="preserve">
+    <value>راجع الحقول المدرجة وأرسل العملية مجددًا.</value>
+  </data>
+  <data name="Chief Cook" xml:space="preserve">
+    <value>كبير الطهاة</value>
+  </data>
+  <data name="Chief Engineer" xml:space="preserve">
+    <value>كبير المهندسين</value>
+  </data>
+  <data name="Chief Officer" xml:space="preserve">
+    <value>كبير الضباط</value>
+  </data>
+  <data name="Choose a category" xml:space="preserve">
+    <value>اختر فئة</value>
+  </data>
+  <data name="Choose a new password that differs from the current password." xml:space="preserve">
+    <value>اختر كلمة مرور جديدة تختلف عن كلمة المرور الحالية.</value>
+  </data>
+  <data name="Choose a supported cargo status." xml:space="preserve">
+    <value>اختر حالة شحنة مدعومة.</value>
+  </data>
+  <data name="Choose a supported claim state: Submitted, Under review, Approved, Rejected, or Resolved." xml:space="preserve">
+    <value>اختر حالة مطالبة مدعومة: مُقدّمة أو قيد المراجعة أو معتمدة أو مرفوضة أو تمت تسويتها.</value>
+  </data>
+  <data name="Choose a supported container status." xml:space="preserve">
+    <value>اختر حالة حاوية مدعومة.</value>
+  </data>
+  <data name="Choose a supported crew status." xml:space="preserve">
+    <value>اختر حالة طاقم مدعومة.</value>
+  </data>
+  <data name="Choose a supported customs status." xml:space="preserve">
+    <value>اختر حالة جمركية مدعومة.</value>
+  </data>
+  <data name="Choose a supported incident severity." xml:space="preserve">
+    <value>اختر مستوى خطورة مدعومًا للحادث.</value>
+  </data>
+  <data name="Choose an approved, rejected, scheduled, in-progress, completed, or rescheduled state." xml:space="preserve">
+    <value>اختر حالة: معتمد أو مرفوض أو مجدول أو قيد التنفيذ أو مكتمل أو أُعيدت جدولته.</value>
+  </data>
+  <data name="Choose an individual or company account type." xml:space="preserve">
+    <value>اختر نوع الحساب: فرد أو شركة.</value>
+  </data>
+  <data name="Choose an individual or company customer type." xml:space="preserve">
+    <value>اختر نوع العميل: فرد أو شركة.</value>
+  </data>
+  <data name="Choose card, bank transfer, or cash as the recorded payment method." xml:space="preserve">
+    <value>اختر البطاقة أو التحويل البنكي أو النقد كطريقة الدفع المسجلة.</value>
+  </data>
+  <data name="Choose one of the four documented account roles." xml:space="preserve">
+    <value>اختر أحد أدوار الحساب الأربعة المعتمدة.</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+  <data name="Claim" xml:space="preserve">
+    <value>المطالبة</value>
+  </data>
+  <data name="Claim category" xml:space="preserve">
+    <value>فئة المطالبة</value>
+  </data>
+  <data name="Claim details" xml:space="preserve">
+    <value>تفاصيل المطالبة</value>
+  </data>
+  <data name="Claim queue" xml:space="preserve">
+    <value>قائمة المطالبات</value>
+  </data>
+  <data name="Claim type" xml:space="preserve">
+    <value>نوع المطالبة</value>
+  </data>
+  <data name="Claims" xml:space="preserve">
+    <value>المطالبات</value>
+  </data>
+  <data name="Claims by status and operator" xml:space="preserve">
+    <value>المطالبات حسب الحالة والشركة المشغلة</value>
+  </data>
+  <data name="Claims must be linked to cargo from one of your bookings. Search voyages to create a booking and shipment first." xml:space="preserve">
+    <value>يجب ربط المطالبة بشحنة من أحد حجوزاتك. ابحث عن رحلة لإنشاء الحجز والشحنة أولًا.</value>
+  </data>
+  <data name="Claims summary" xml:space="preserve">
+    <value>ملخص المطالبات</value>
+  </data>
+  <data name="Claims you submit will appear here with their latest SQL-backed review status." xml:space="preserve">
+    <value>ستظهر المطالبات التي تقدمها هنا مع أحدث حالة مراجعة من SQL Server.</value>
+  </data>
+  <data name="Classification data is read from the database." xml:space="preserve">
+    <value>تُقرأ بيانات التصنيف من قاعدة البيانات.</value>
+  </data>
+  <data name="Cleared" xml:space="preserve">
+    <value>مُخلّص</value>
+  </data>
+  <data name="Cold storage" xml:space="preserve">
+    <value>مخزن مبرد</value>
+  </data>
+  <data name="Collected revenue" xml:space="preserve">
+    <value>الإيرادات المحصلة</value>
+  </data>
+  <data name="Commercial oversight" xml:space="preserve">
+    <value>الإشراف التجاري</value>
+  </data>
+  <data name="Company" xml:space="preserve">
+    <value>شركة</value>
+  </data>
+  <data name="Company name" xml:space="preserve">
+    <value>اسم الشركة</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="Completion date" xml:space="preserve">
+    <value>تاريخ الإكمال</value>
+  </data>
+  <data name="Confirm new password" xml:space="preserve">
+    <value>تأكيد كلمة المرور الجديدة</value>
+  </data>
+  <data name="Confirm password" xml:space="preserve">
+    <value>تأكيد كلمة المرور</value>
+  </data>
+  <data name="Confirmed" xml:space="preserve">
+    <value>مؤكد</value>
+  </data>
+  <data name="Conflict" xml:space="preserve">
+    <value>تعارض</value>
+  </data>
+  <data name="Conflicts for the same vessel are validated in SQL Server and in the application service." xml:space="preserve">
+    <value>يُتحقق من تعارض رحلات السفينة نفسها في SQL Server وخدمة التطبيق.</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>جهة الاتصال</value>
+  </data>
+  <data name="Container" xml:space="preserve">
+    <value>الحاوية</value>
+  </data>
+  <data name="Container count" xml:space="preserve">
+    <value>عدد الحاويات</value>
+  </data>
+  <data name="Container count: {0}" xml:space="preserve">
+    <value>عدد الحاويات: {0}</value>
+  </data>
+  <data name="Container number" xml:space="preserve">
+    <value>رقم الحاوية</value>
+  </data>
+  <data name="Container removed" xml:space="preserve">
+    <value>تمت إزالة الحاوية</value>
+  </data>
+  <data name="Container saved" xml:space="preserve">
+    <value>تم حفظ الحاوية</value>
+  </data>
+  <data name="Container status" xml:space="preserve">
+    <value>حالة الحاوية</value>
+  </data>
+  <data name="Container terminal" xml:space="preserve">
+    <value>محطة حاويات</value>
+  </data>
+  <data name="Container Terminal" xml:space="preserve">
+    <value>محطة حاويات</value>
+  </data>
+  <data name="Container type" xml:space="preserve">
+    <value>نوع الحاوية</value>
+  </data>
+  <data name="Container Vessel" xml:space="preserve">
+    <value>سفينة حاويات</value>
+  </data>
+  <data name="Container was not assigned" xml:space="preserve">
+    <value>لم يتم إسناد الحاوية</value>
+  </data>
+  <data name="Container was not changed" xml:space="preserve">
+    <value>لم تتغير الحاوية</value>
+  </data>
+  <data name="Container was not removed" xml:space="preserve">
+    <value>لم تتم إزالة الحاوية</value>
+  </data>
+  <data name="Container was not saved" xml:space="preserve">
+    <value>لم يتم حفظ الحاوية</value>
+  </data>
+  <data name="Container yard" xml:space="preserve">
+    <value>ساحة الحاويات</value>
+  </data>
+  <data name="Containers" xml:space="preserve">
+    <value>الحاويات</value>
+  </data>
+  <data name="Containers are scoped through shipments on your assigned port routes; the documented schema has no independent container-port field." xml:space="preserve">
+    <value>تُعرض الحاويات المرتبطة بالشحنات على المسارات التي يخدمها ميناؤك؛ لا يتضمن المخطط المعتمد حقلًا مستقلًا لربط الحاوية بالميناء.</value>
+  </data>
+  <data name="Continue with this database operation?" xml:space="preserve">
+    <value>هل تريد المتابعة في هذه العملية على قاعدة البيانات؟</value>
+  </data>
+  <data name="Cost" xml:space="preserve">
+    <value>التكلفة</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>الدولة</value>
+  </data>
+  <data name="Create a customer profile to search voyages, manage bookings, and track cargo." xml:space="preserve">
+    <value>أنشئ ملفًا للعميل للبحث عن الرحلات وإدارة الحجوزات وتتبع الشحنات.</value>
+  </data>
+  <data name="Create account" xml:space="preserve">
+    <value>إنشاء حساب</value>
+  </data>
+  <data name="Create booking" xml:space="preserve">
+    <value>إنشاء حجز</value>
+  </data>
+  <data name="Create customer account" xml:space="preserve">
+    <value>إنشاء حساب عميل</value>
+  </data>
+  <data name="Create role-specific accounts and manage profile details. Passwords are stored as BCrypt hashes." xml:space="preserve">
+    <value>أنشئ حسابات بحسب الدور وأدر تفاصيل الملفات الشخصية. تُخزّن كلمات المرور بصيغة تجزئة BCrypt.</value>
+  </data>
+  <data name="Create role-specific accounts and update account records through the application." xml:space="preserve">
+    <value>أنشئ حسابات مخصصة للأدوار وحدّث سجلاتها من خلال التطبيق.</value>
+  </data>
+  <data name="Create your account" xml:space="preserve">
+    <value>أنشئ حسابك</value>
+  </data>
+  <data name="Crew assignment was not removed" xml:space="preserve">
+    <value>لم تتم إزالة إسناد الطاقم</value>
+  </data>
+  <data name="Crew assignment was not saved" xml:space="preserve">
+    <value>لم يتم حفظ إسناد الطاقم</value>
+  </data>
+  <data name="Crew certification removed" xml:space="preserve">
+    <value>تمت إزالة مؤهل الطاقم</value>
+  </data>
+  <data name="Crew certification saved" xml:space="preserve">
+    <value>تم حفظ مؤهل الطاقم</value>
+  </data>
+  <data name="Crew directory" xml:space="preserve">
+    <value>دليل الطاقم</value>
+  </data>
+  <data name="CREW MANAGEMENT" xml:space="preserve">
+    <value>إدارة الطاقم</value>
+  </data>
+  <data name="Crew Manager" xml:space="preserve">
+    <value>مدير الطاقم</value>
+  </data>
+  <data name="Crew manager details" xml:space="preserve">
+    <value>تفاصيل مدير الطاقم</value>
+  </data>
+  <data name="Crew member" xml:space="preserve">
+    <value>فرد الطاقم</value>
+  </data>
+  <data name="Crew member removed" xml:space="preserve">
+    <value>تمت إزالة فرد الطاقم</value>
+  </data>
+  <data name="Crew member saved" xml:space="preserve">
+    <value>تم حفظ فرد الطاقم</value>
+  </data>
+  <data name="Crew member was not assigned" xml:space="preserve">
+    <value>لم يتم إسناد فرد الطاقم</value>
+  </data>
+  <data name="Crew member was not removed" xml:space="preserve">
+    <value>لم تتم إزالة فرد الطاقم</value>
+  </data>
+  <data name="Crew member was not saved" xml:space="preserve">
+    <value>لم يتم حفظ فرد الطاقم</value>
+  </data>
+  <data name="CREW OPERATIONS" xml:space="preserve">
+    <value>عمليات الطاقم</value>
+  </data>
+  <data name="Crew operations" xml:space="preserve">
+    <value>عمليات الطاقم</value>
+  </data>
+  <data name="Crew Operations" xml:space="preserve">
+    <value>عمليات الطاقم</value>
+  </data>
+  <data name="Crew profiles" xml:space="preserve">
+    <value>ملفات أفراد الطاقم</value>
+  </data>
+  <data name="Crew roster" xml:space="preserve">
+    <value>قائمة الطاقم</value>
+  </data>
+  <data name="Crew, rosters &amp; payroll" xml:space="preserve">
+    <value>الطاقم وقوائم الرحلات والرواتب</value>
+  </data>
+  <data name="CrewManager" xml:space="preserve">
+    <value>مدير الطاقم</value>
+  </data>
+  <data name="Critical" xml:space="preserve">
+    <value>حرج</value>
+  </data>
+  <data name="Crude Oil Tanker" xml:space="preserve">
+    <value>ناقلة نفط خام</value>
+  </data>
+  <data name="Current fleet state" xml:space="preserve">
+    <value>حالة الأسطول الحالية</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="Current status counts." xml:space="preserve">
+    <value>أعداد الحالات الحالية.</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="Customer / shipment" xml:space="preserve">
+    <value>العميل / الشحنة</value>
+  </data>
+  <data name="CUSTOMER ACCESS" xml:space="preserve">
+    <value>دخول العملاء</value>
+  </data>
+  <data name="Customer account created" xml:space="preserve">
+    <value>تم إنشاء حساب العميل</value>
+  </data>
+  <data name="Customer account created. Your saved profile and workspace are ready." xml:space="preserve">
+    <value>تم إنشاء حساب العميل. أصبح ملفك الشخصي ومساحة العمل جاهزين.</value>
+  </data>
+  <data name="Customer account was not created" xml:space="preserve">
+    <value>لم يتم إنشاء حساب العميل</value>
+  </data>
+  <data name="Customer account?" xml:space="preserve">
+    <value>هل لديك حساب عميل؟</value>
+  </data>
+  <data name="CUSTOMER CARE" xml:space="preserve">
+    <value>خدمة العملاء</value>
+  </data>
+  <data name="Customer claims will appear here after submission." xml:space="preserve">
+    <value>ستظهر مطالبات العملاء هنا بعد تقديمها.</value>
+  </data>
+  <data name="Customer details" xml:space="preserve">
+    <value>تفاصيل العميل</value>
+  </data>
+  <data name="Customer onboarding" xml:space="preserve">
+    <value>تسجيل العملاء</value>
+  </data>
+  <data name="Customer profile" xml:space="preserve">
+    <value>الملف الشخصي للعميل</value>
+  </data>
+  <data name="CUSTOMER SERVICES" xml:space="preserve">
+    <value>خدمات العملاء</value>
+  </data>
+  <data name="Customer services" xml:space="preserve">
+    <value>خدمات العملاء</value>
+  </data>
+  <data name="Customer type" xml:space="preserve">
+    <value>نوع العميل</value>
+  </data>
+  <data name="CUSTOMER WORKSPACE" xml:space="preserve">
+    <value>مساحة عمل العميل</value>
+  </data>
+  <data name="Customer workspace" xml:space="preserve">
+    <value>مساحة عمل العميل</value>
+  </data>
+  <data name="Customs" xml:space="preserve">
+    <value>الجمارك</value>
+  </data>
+  <data name="Customs discrepancy" xml:space="preserve">
+    <value>اختلاف جمركي</value>
+  </data>
+  <data name="Customs document reference" xml:space="preserve">
+    <value>مرجع المستند الجمركي</value>
+  </data>
+  <data name="Customs office" xml:space="preserve">
+    <value>مكتب الجمارك</value>
+  </data>
+  <data name="Customs state" xml:space="preserve">
+    <value>الحالة الجمركية</value>
+  </data>
+  <data name="Customs status" xml:space="preserve">
+    <value>الحالة الجمركية</value>
+  </data>
+  <data name="Damage" xml:space="preserve">
+    <value>تلف</value>
+  </data>
+  <data name="Damaged" xml:space="preserve">
+    <value>تالف</value>
+  </data>
+  <data name="Database report" xml:space="preserve">
+    <value>تقرير قاعدة البيانات</value>
+  </data>
+  <data name="DATABASE RESULT" xml:space="preserve">
+    <value>نتيجة قاعدة البيانات</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Date unavailable" xml:space="preserve">
+    <value>التاريخ غير متاح</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>نهاري</value>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>الأيام</value>
+  </data>
+  <data name="Decision" xml:space="preserve">
+    <value>القرار</value>
+  </data>
+  <data name="Decision state" xml:space="preserve">
+    <value>حالة القرار</value>
+  </data>
+  <data name="Deck Cadet" xml:space="preserve">
+    <value>ضابط متدرب على السطح</value>
+  </data>
+  <data name="Define route" xml:space="preserve">
+    <value>تعريف مسار</value>
+  </data>
+  <data name="Delay" xml:space="preserve">
+    <value>تأخير</value>
+  </data>
+  <data name="Delayed" xml:space="preserve">
+    <value>متأخر</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Delete account" xml:space="preserve">
+    <value>حذف الحساب</value>
+  </data>
+  <data name="Delete this account? Linked operational records may prevent removal." xml:space="preserve">
+    <value>هل تريد حذف هذا الحساب؟ قد تمنع السجلات التشغيلية المرتبطة إزالته.</value>
+  </data>
+  <data name="Delete this cargo claim record?" xml:space="preserve">
+    <value>هل تريد حذف سجل مطالبة الشحنة؟</value>
+  </data>
+  <data name="Delete this certificate record?" xml:space="preserve">
+    <value>هل تريد حذف سجل الشهادة؟</value>
+  </data>
+  <data name="Delete this certification record?" xml:space="preserve">
+    <value>هل تريد حذف سجل المؤهل؟</value>
+  </data>
+  <data name="Delete this container record?" xml:space="preserve">
+    <value>هل تريد حذف سجل الحاوية؟</value>
+  </data>
+  <data name="Delete this crew member? Remove certifications and voyage assignments first." xml:space="preserve">
+    <value>هل تريد حذف فرد الطاقم؟ أزل المؤهلات وإسنادات الرحلات أولًا.</value>
+  </data>
+  <data name="Delete this maintenance record?" xml:space="preserve">
+    <value>هل تريد حذف سجل الصيانة؟</value>
+  </data>
+  <data name="Delete this port incident record?" xml:space="preserve">
+    <value>هل تريد حذف سجل حادث الميناء؟</value>
+  </data>
+  <data name="Delete this port? Linked routes, agents, and incidents prevent removal." xml:space="preserve">
+    <value>هل تريد حذف هذا الميناء؟ تمنع المسارات والوكلاء والحوادث المرتبطة إزالته.</value>
+  </data>
+  <data name="Delete this route? Scheduled voyages and route stops prevent removal." xml:space="preserve">
+    <value>هل تريد حذف هذا المسار؟ تمنع الرحلات المجدولة ومحطات المسار إزالته.</value>
+  </data>
+  <data name="Delete this vessel type? This is blocked while vessels use it." xml:space="preserve">
+    <value>هل تريد حذف نوع السفينة؟ لا يمكن ذلك ما دامت هناك سفن تستخدمه.</value>
+  </data>
+  <data name="Delete this vessel? Vessels with voyages or records cannot be deleted." xml:space="preserve">
+    <value>هل تريد حذف هذه السفينة؟ لا يمكن حذف السفن المرتبطة برحلات أو سجلات.</value>
+  </data>
+  <data name="Delete this voyage? Voyages with bookings or crew assignments must be cancelled instead." xml:space="preserve">
+    <value>هل تريد حذف هذه الرحلة؟ يجب إلغاء الرحلات المرتبطة بحجوزات أو إسنادات طاقم بدلًا من حذفها.</value>
+  </data>
+  <data name="Delivered" xml:space="preserve">
+    <value>تم التسليم</value>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>القسم</value>
+  </data>
+  <data name="Departure" xml:space="preserve">
+    <value>المغادرة</value>
+  </data>
+  <data name="Departure clearance" xml:space="preserve">
+    <value>تصريح المغادرة</value>
+  </data>
+  <data name="Departure date" xml:space="preserve">
+    <value>تاريخ المغادرة</value>
+  </data>
+  <data name="Departure date unavailable" xml:space="preserve">
+    <value>تاريخ المغادرة غير متاح</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Destination" xml:space="preserve">
+    <value>الوجهة</value>
+  </data>
+  <data name="Destination not recorded" xml:space="preserve">
+    <value>لم تُسجل الوجهة</value>
+  </data>
+  <data name="Destination port" xml:space="preserve">
+    <value>ميناء الوصول</value>
+  </data>
+  <data name="Dismiss notification" xml:space="preserve">
+    <value>إغلاق الإشعار</value>
+  </data>
+  <data name="Distance" xml:space="preserve">
+    <value>المسافة</value>
+  </data>
+  <data name="Distance (nautical miles)" xml:space="preserve">
+    <value>المسافة (ميل بحري)</value>
+  </data>
+  <data name="Document reference or secure storage path" xml:space="preserve">
+    <value>مرجع المستند أو مسار تخزين آمن</value>
+  </data>
+  <data name="Dredger" xml:space="preserve">
+    <value>سفينة تجريف</value>
+  </data>
+  <data name="Dry" xml:space="preserve">
+    <value>جافة</value>
+  </data>
+  <data name="Dry Bulk" xml:space="preserve">
+    <value>شحنات جافة سائبة</value>
+  </data>
+  <data name="Due" xml:space="preserve">
+    <value>تاريخ الاستحقاق</value>
+  </data>
+  <data name="Due {0}" xml:space="preserve">
+    <value>الاستحقاق: {0}</value>
+  </data>
+  <data name="Each port facility must be 100 characters or fewer." xml:space="preserve">
+    <value>يجب ألا يتجاوز طول كل مرفق في الميناء 100 حرف.</value>
+  </data>
+  <data name="Each update is validated and stored in the claims database." xml:space="preserve">
+    <value>يُتحقق من كل تحديث ويُحفظ في قاعدة بيانات المطالبات.</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Edit account" xml:space="preserve">
+    <value>تعديل الحساب</value>
+  </data>
+  <data name="Edit booking" xml:space="preserve">
+    <value>تعديل الحجز</value>
+  </data>
+  <data name="Edit claim" xml:space="preserve">
+    <value>تعديل المطالبة</value>
+  </data>
+  <data name="Edit classification" xml:space="preserve">
+    <value>تعديل التصنيف</value>
+  </data>
+  <data name="Edit container" xml:space="preserve">
+    <value>تعديل الحاوية</value>
+  </data>
+  <data name="Edit cutoff {0}" xml:space="preserve">
+    <value>آخر موعد للتعديل: {0}</value>
+  </data>
+  <data name="Edit incident" xml:space="preserve">
+    <value>تعديل الحادث</value>
+  </data>
+  <data name="Edit port" xml:space="preserve">
+    <value>تعديل الميناء</value>
+  </data>
+  <data name="Edit profile" xml:space="preserve">
+    <value>تعديل الملف الشخصي</value>
+  </data>
+  <data name="Edit route" xml:space="preserve">
+    <value>تعديل المسار</value>
+  </data>
+  <data name="Edit schedule" xml:space="preserve">
+    <value>تعديل الجدول</value>
+  </data>
+  <data name="Edit stop" xml:space="preserve">
+    <value>تعديل المحطة</value>
+  </data>
+  <data name="Edit vessel" xml:space="preserve">
+    <value>تعديل السفينة</value>
+  </data>
+  <data name="Electrician" xml:space="preserve">
+    <value>كهربائي</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Estimated amount" xml:space="preserve">
+    <value>المبلغ التقديري</value>
+  </data>
+  <data name="Executive overview" xml:space="preserve">
+    <value>نظرة تنفيذية عامة</value>
+  </data>
+  <data name="Existing cargo exceeds the capacity of the assigned vessel." xml:space="preserve">
+    <value>تتجاوز الشحنة الحالية سعة السفينة المعيّنة.</value>
+  </data>
+  <data name="Expires" xml:space="preserve">
+    <value>ينتهي في</value>
+  </data>
+  <data name="Expiring certificates" xml:space="preserve">
+    <value>الشهادات التي توشك على الانتهاء</value>
+  </data>
+  <data name="Expiry" xml:space="preserve">
+    <value>تاريخ الانتهاء</value>
+  </data>
+  <data name="Expiry date" xml:space="preserve">
+    <value>تاريخ الانتهاء</value>
+  </data>
+  <data name="Expiry date must be on or after the issue date." xml:space="preserve">
+    <value>يجب أن يكون تاريخ الانتهاء في يوم الإصدار أو بعده.</value>
+  </data>
+  <data name="Expiry dates drive the renewal report." xml:space="preserve">
+    <value>تُستخدم تواريخ الانتهاء في تقرير التجديد.</value>
+  </data>
+  <data name="Facilities" xml:space="preserve">
+    <value>المرافق</value>
+  </data>
+  <data name="Facility" xml:space="preserve">
+    <value>مرفق</value>
+  </data>
+  <data name="Failure" xml:space="preserve">
+    <value>فشل</value>
+  </data>
+  <data name="Filed" xml:space="preserve">
+    <value>تاريخ التقديم</value>
+  </data>
+  <data name="First administrator" xml:space="preserve">
+    <value>المسؤول الأول</value>
+  </data>
+  <data name="FlatRack" xml:space="preserve">
+    <value>مسطحة الرفوف</value>
+  </data>
+  <data name="FLEET COMMAND" xml:space="preserve">
+    <value>إدارة الأسطول</value>
+  </data>
+  <data name="Fleet operations" xml:space="preserve">
+    <value>عمليات الأسطول</value>
+  </data>
+  <data name="FLEET OPERATIONS" xml:space="preserve">
+    <value>عمليات الأسطول</value>
+  </data>
+  <data name="Fleet registry" xml:space="preserve">
+    <value>سجل الأسطول</value>
+  </data>
+  <data name="Fleet reports" xml:space="preserve">
+    <value>تقارير الأسطول</value>
+  </data>
+  <data name="FOREIGN KEY" xml:space="preserve">
+    <value>مفتاح خارجي</value>
+  </data>
+  <data name="from active crew profiles" xml:space="preserve">
+    <value>من ملفات أفراد الطاقم النشطين</value>
+  </data>
+  <data name="Full name" xml:space="preserve">
+    <value>الاسم الكامل</value>
+  </data>
+  <data name="Full name and email are required." xml:space="preserve">
+    <value>الاسم الكامل والبريد الإلكتروني مطلوبان.</value>
+  </data>
+  <data name="General Cargo" xml:space="preserve">
+    <value>سفينة بضائع عامة</value>
+  </data>
+  <data name="GMDSS Radio Officer" xml:space="preserve">
+    <value>ضابط اتصالات GMDSS</value>
+  </data>
+  <data name="Grouped by route from invoice payment records." xml:space="preserve">
+    <value>مجمعة حسب المسار استنادًا إلى سجلات دفع الفواتير.</value>
+  </data>
+  <data name="Guest" xml:space="preserve">
+    <value>زائر</value>
+  </data>
+  <data name="Handling update" xml:space="preserve">
+    <value>تحديث مناولة الشحنة</value>
+  </data>
+  <data name="Held" xml:space="preserve">
+    <value>محتجزة</value>
+  </data>
+  <data name="High" xml:space="preserve">
+    <value>مرتفع</value>
+  </data>
+  <data name="Hire date" xml:space="preserve">
+    <value>تاريخ التعيين</value>
+  </data>
+  <data name="Hire date cannot be in the future." xml:space="preserve">
+    <value>لا يجوز أن يكون تاريخ التعيين في المستقبل.</value>
+  </data>
+  <data name="Hired {0}" xml:space="preserve">
+    <value>تاريخ التعيين: {0}</value>
+  </data>
+  <data name="Holder" xml:space="preserve">
+    <value>الجهة الحاملة</value>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>الساعات</value>
+  </data>
+  <data name="Hours &amp; payroll" xml:space="preserve">
+    <value>الساعات والرواتب</value>
+  </data>
+  <data name="Hours worked were updated on the crew assignment in SQL Server." xml:space="preserve">
+    <value>تم تحديث ساعات العمل على إسناد الطاقم في SQL Server.</value>
+  </data>
+  <data name="IDENTITY &amp; ACCESS" xml:space="preserve">
+    <value>الهوية والوصول</value>
+  </data>
+  <data name="Identity and access" xml:space="preserve">
+    <value>الهوية والوصول</value>
+  </data>
+  <data name="IMO / synthetic ID" xml:space="preserve">
+    <value>رقم IMO / معرّف اصطناعي</value>
+  </data>
+  <data name="IMO or synthetic ID" xml:space="preserve">
+    <value>رقم IMO أو معرّف اصطناعي</value>
+  </data>
+  <data name="Incident" xml:space="preserve">
+    <value>الحادث</value>
+  </data>
+  <data name="Incident date" xml:space="preserve">
+    <value>تاريخ الحادث</value>
+  </data>
+  <data name="Incident type" xml:space="preserve">
+    <value>نوع الحادث</value>
+  </data>
+  <data name="Incident was not saved" xml:space="preserve">
+    <value>لم يتم حفظ الحادث</value>
+  </data>
+  <data name="Individual" xml:space="preserve">
+    <value>فرد</value>
+  </data>
+  <data name="Initial administrator provisioning could not be confirmed from SQL Server." xml:space="preserve">
+    <value>تعذر تأكيد إنشاء المسؤول الأول من SQL Server.</value>
+  </data>
+  <data name="Initial password" xml:space="preserve">
+    <value>كلمة المرور الأولية</value>
+  </data>
+  <data name="Initial work hours" xml:space="preserve">
+    <value>ساعات العمل الأولية</value>
+  </data>
+  <data name="INITIAL_ADMIN_PASSWORD must contain at least 12 characters." xml:space="preserve">
+    <value>يجب ألا تقل كلمة مرور المسؤول الأول عن 12 حرفًا.</value>
+  </data>
+  <data name="InProgress" xml:space="preserve">
+    <value>قيد التنفيذ</value>
+  </data>
+  <data name="Insurer" xml:space="preserve">
+    <value>شركة التأمين</value>
+  </data>
+  <data name="Intermediate port" xml:space="preserve">
+    <value>ميناء وسيط</value>
+  </data>
+  <data name="InTransit" xml:space="preserve">
+    <value>قيد النقل</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>فاتورة</value>
+  </data>
+  <data name="Invoice amount" xml:space="preserve">
+    <value>قيمة الفاتورة</value>
+  </data>
+  <data name="Invoice payment was not recorded" xml:space="preserve">
+    <value>لم يتم تسجيل دفع الفاتورة</value>
+  </data>
+  <data name="Invoice pending" xml:space="preserve">
+    <value>الفاتورة قيد الانتظار</value>
+  </data>
+  <data name="Invoice state" xml:space="preserve">
+    <value>حالة الفاتورة</value>
+  </data>
+  <data name="Invoice was not changed" xml:space="preserve">
+    <value>لم تتغير الفاتورة</value>
+  </data>
+  <data name="Issue date" xml:space="preserve">
+    <value>تاريخ الإصدار</value>
+  </data>
+  <data name="Issued" xml:space="preserve">
+    <value>صادر</value>
+  </data>
+  <data name="Issued and due" xml:space="preserve">
+    <value>تاريخ الإصدار والاستحقاق</value>
+  </data>
+  <data name="Job title" xml:space="preserve">
+    <value>المسمى الوظيفي</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Latitude" xml:space="preserve">
+    <value>خط العرض</value>
+  </data>
+  <data name="Linked to shipments on your routes" xml:space="preserve">
+    <value>مرتبطة بالشحنات على مساراتك</value>
+  </data>
+  <data name="Live utilization, invoice revenue, maintenance exposure, certificates, overdue invoices, claims, and crew roster data." xml:space="preserve">
+    <value>بيانات مباشرة عن استغلال السعة وإيرادات الفواتير ومصاريف الصيانة والشهادات والفواتير المتأخرة والمطالبات وقوائم الطاقم.</value>
+  </data>
+  <data name="Load" xml:space="preserve">
+    <value>الحمولة</value>
+  </data>
+  <data name="Loaded" xml:space="preserve">
+    <value>تم التحميل</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>جارٍ التحميل</value>
+  </data>
+  <data name="Loading &amp; customs" xml:space="preserve">
+    <value>التحميل والجمارك</value>
+  </data>
+  <data name="Loading, unloading &amp; customs" xml:space="preserve">
+    <value>التحميل والتفريغ والجمارك</value>
+  </data>
+  <data name="Local first Admin password recovery could not be confirmed from SQL Server." xml:space="preserve">
+    <value>تعذر تأكيد استعادة كلمة مرور المسؤول الأول محليًا من SQL Server.</value>
+  </data>
+  <data name="Longitude" xml:space="preserve">
+    <value>خط الطول</value>
+  </data>
+  <data name="Low" xml:space="preserve">
+    <value>منخفض</value>
+  </data>
+  <data name="Maintain crew profiles and certifications, assign qualified crew to voyages, and record hours against each assignment." xml:space="preserve">
+    <value>أدر ملفات الطاقم ومؤهلاتهم، وأسند المؤهلين إلى الرحلات، وسجّل ساعات كل إسناد.</value>
+  </data>
+  <data name="Maintain port calls, ordered intermediate stops, and conflict-checked vessel schedules." xml:space="preserve">
+    <value>أدر زيارات الموانئ والمحطات الوسيطة المرتبة وجداول السفن بعد التحقق من التعارضات.</value>
+  </data>
+  <data name="Maintain vessel classifications, fleet records, statutory certificates, and reviewed maintenance work." xml:space="preserve">
+    <value>أدر تصنيفات السفن وسجلات الأسطول والشهادات النظامية وأعمال الصيانة التي تمت مراجعتها.</value>
+  </data>
+  <data name="Maintain vessel readiness and voyage schedules." xml:space="preserve">
+    <value>حافظ على جاهزية السفن وجداول الرحلات.</value>
+  </data>
+  <data name="Maintenance" xml:space="preserve">
+    <value>صيانة</value>
+  </data>
+  <data name="Maintenance cost" xml:space="preserve">
+    <value>تكلفة الصيانة</value>
+  </data>
+  <data name="Maintenance cost by vessel" xml:space="preserve">
+    <value>تكاليف الصيانة حسب السفينة</value>
+  </data>
+  <data name="Maintenance decision saved" xml:space="preserve">
+    <value>تم حفظ قرار الصيانة</value>
+  </data>
+  <data name="Maintenance decision was not saved" xml:space="preserve">
+    <value>لم يتم حفظ قرار الصيانة</value>
+  </data>
+  <data name="Maintenance record" xml:space="preserve">
+    <value>سجل الصيانة</value>
+  </data>
+  <data name="Maintenance record removed" xml:space="preserve">
+    <value>تمت إزالة سجل الصيانة</value>
+  </data>
+  <data name="Maintenance record saved" xml:space="preserve">
+    <value>تم حفظ سجل الصيانة</value>
+  </data>
+  <data name="Maintenance record was not removed" xml:space="preserve">
+    <value>لم تتم إزالة سجل الصيانة</value>
+  </data>
+  <data name="Maintenance record was not saved" xml:space="preserve">
+    <value>لم يتم حفظ سجل الصيانة</value>
+  </data>
+  <data name="Maintenance status is not supported." xml:space="preserve">
+    <value>حالة الصيانة غير مدعومة.</value>
+  </data>
+  <data name="Maintenance work" xml:space="preserve">
+    <value>أعمال الصيانة</value>
+  </data>
+  <data name="Manage accounts" xml:space="preserve">
+    <value>إدارة الحسابات</value>
+  </data>
+  <data name="MANAGEMENT REPORTING" xml:space="preserve">
+    <value>التقارير الإدارية</value>
+  </data>
+  <data name="Management system" xml:space="preserve">
+    <value>نظام الإدارة</value>
+  </data>
+  <data name="Master" xml:space="preserve">
+    <value>الربان</value>
+  </data>
+  <data name="Medium" xml:space="preserve">
+    <value>متوسط</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Monitor fleet readiness, scheduled voyages, customer claims, and financial exposure from live SQL Server records." xml:space="preserve">
+    <value>تابع جاهزية الأسطول والرحلات المجدولة ومطالبات العملاء والمخاطر المالية عبر سجلات SQL Server المباشرة.</value>
+  </data>
+  <data name="Monthly salary" xml:space="preserve">
+    <value>الراتب الشهري</value>
+  </data>
+  <data name="Monthly salary total" xml:space="preserve">
+    <value>إجمالي الرواتب الشهرية</value>
+  </data>
+  <data name="Motorman" xml:space="preserve">
+    <value>فني محركات</value>
+  </data>
+  <data name="My bookings" xml:space="preserve">
+    <value>حجوزاتي</value>
+  </data>
+  <data name="My Bookings" xml:space="preserve">
+    <value>حجوزاتي</value>
+  </data>
+  <data name="My Cargo Claims" xml:space="preserve">
+    <value>مطالبات الشحن الخاصة بي</value>
+  </data>
+  <data name="My cargo claims" xml:space="preserve">
+    <value>مطالبات الشحن الخاصة بي</value>
+  </data>
+  <data name="My invoices and payments" xml:space="preserve">
+    <value>فواتيري ومدفوعاتي</value>
+  </data>
+  <data name="My Invoices and Payments" xml:space="preserve">
+    <value>فواتيري ومدفوعاتي</value>
+  </data>
+  <data name="My profile" xml:space="preserve">
+    <value>ملفي الشخصي</value>
+  </data>
+  <data name="My shipments" xml:space="preserve">
+    <value>شحناتي</value>
+  </data>
+  <data name="My Shipments" xml:space="preserve">
+    <value>شحناتي</value>
+  </data>
+  <data name="N0" xml:space="preserve">
+    <value>N0</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="navy" xml:space="preserve">
+    <value>navy</value>
+  </data>
+  <data name="Network operations" xml:space="preserve">
+    <value>عمليات الشبكة</value>
+  </data>
+  <data name="NETWORK OPERATIONS" xml:space="preserve">
+    <value>عمليات الشبكة</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>كلمة مرور جديدة</value>
+  </data>
+  <data name="Night" xml:space="preserve">
+    <value>ليلي</value>
+  </data>
+  <data name="No account records" xml:space="preserve">
+    <value>لا توجد حسابات</value>
+  </data>
+  <data name="No bookings yet" xml:space="preserve">
+    <value>لا توجد حجوزات بعد</value>
+  </data>
+  <data name="No certificates are expiring in the selected window." xml:space="preserve">
+    <value>لا توجد شهادات تنتهي صلاحيتها ضمن الفترة المحددة.</value>
+  </data>
+  <data name="No certificates are registered." xml:space="preserve">
+    <value>لا توجد شهادات مسجلة.</value>
+  </data>
+  <data name="No claims filed" xml:space="preserve">
+    <value>لم تُقدّم مطالبات</value>
+  </data>
+  <data name="No claims have been filed." xml:space="preserve">
+    <value>لم تُقدّم أي مطالبات.</value>
+  </data>
+  <data name="No claims to review" xml:space="preserve">
+    <value>لا توجد مطالبات للمراجعة</value>
+  </data>
+  <data name="No container records are assigned to this port." xml:space="preserve">
+    <value>لا توجد سجلات حاويات مرتبطة بهذا الميناء.</value>
+  </data>
+  <data name="No crew assignments are recorded." xml:space="preserve">
+    <value>لا توجد إسنادات للطاقم مسجلة.</value>
+  </data>
+  <data name="No crew certifications are registered." xml:space="preserve">
+    <value>لا توجد مؤهلات للطاقم مسجلة.</value>
+  </data>
+  <data name="No crew profiles" xml:space="preserve">
+    <value>لا توجد ملفات للطاقم</value>
+  </data>
+  <data name="No description" xml:space="preserve">
+    <value>لا يوجد وصف</value>
+  </data>
+  <data name="No further payment action is available." xml:space="preserve">
+    <value>لا توجد إجراءات دفع أخرى متاحة.</value>
+  </data>
+  <data name="No incidents are recorded for this port." xml:space="preserve">
+    <value>لا توجد حوادث مسجلة لهذا الميناء.</value>
+  </data>
+  <data name="No intermediate stops are registered." xml:space="preserve">
+    <value>لا توجد محطات وسيطة مسجلة.</value>
+  </data>
+  <data name="No invoices" xml:space="preserve">
+    <value>لا توجد فواتير</value>
+  </data>
+  <data name="No maintenance records are registered." xml:space="preserve">
+    <value>لا توجد سجلات صيانة.</value>
+  </data>
+  <data name="No operator scheduled" xml:space="preserve">
+    <value>لا توجد شركة مشغلة مجدولة</value>
+  </data>
+  <data name="No payment date" xml:space="preserve">
+    <value>لا يوجد تاريخ دفع</value>
+  </data>
+  <data name="No port calls in the schedule" xml:space="preserve">
+    <value>لا توجد زيارات موانئ في الجدول</value>
+  </data>
+  <data name="No ports are registered." xml:space="preserve">
+    <value>لا توجد موانئ مسجلة.</value>
+  </data>
+  <data name="No resolution note recorded yet." xml:space="preserve">
+    <value>لم تُسجل ملاحظة تسوية بعد.</value>
+  </data>
+  <data name="No routes are defined." xml:space="preserve">
+    <value>لم يتم تعريف أي مسارات.</value>
+  </data>
+  <data name="No sailings match" xml:space="preserve">
+    <value>لا توجد رحلات مطابقة</value>
+  </data>
+  <data name="No shipment linked" xml:space="preserve">
+    <value>لا توجد شحنة مرتبطة</value>
+  </data>
+  <data name="No shipments in scope" xml:space="preserve">
+    <value>لا توجد شحنات ضمن النطاق</value>
+  </data>
+  <data name="No shipments to track" xml:space="preserve">
+    <value>لا توجد شحنات للتتبع</value>
+  </data>
+  <data name="No vessel types are registered." xml:space="preserve">
+    <value>لا توجد أنواع سفن مسجلة.</value>
+  </data>
+  <data name="No vessels are registered." xml:space="preserve">
+    <value>لا توجد سفن مسجلة.</value>
+  </data>
+  <data name="No voyage financial records are available." xml:space="preserve">
+    <value>لا تتوفر سجلات مالية للرحلات.</value>
+  </data>
+  <data name="No voyages are scheduled." xml:space="preserve">
+    <value>لا توجد رحلات مجدولة.</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>لا يوجد</value>
+  </data>
+  <data name="Not applicable" xml:space="preserve">
+    <value>لا ينطبق</value>
+  </data>
+  <data name="Not assigned" xml:space="preserve">
+    <value>غير معيّن</value>
+  </data>
+  <data name="Not recorded" xml:space="preserve">
+    <value>غير مسجل</value>
+  </data>
+  <data name="Not resolved" xml:space="preserve">
+    <value>لم تتم التسوية</value>
+  </data>
+  <data name="Not supplied" xml:space="preserve">
+    <value>غير مقدم</value>
+  </data>
+  <data name="Office location" xml:space="preserve">
+    <value>موقع المكتب</value>
+  </data>
+  <data name="Oil Tanker" xml:space="preserve">
+    <value>ناقلة نفط</value>
+  </data>
+  <data name="Oil Terminal" xml:space="preserve">
+    <value>محطة نفطية</value>
+  </data>
+  <data name="Oiler" xml:space="preserve">
+    <value>فني زيوت</value>
+  </data>
+  <data name="on voyage assignments" xml:space="preserve">
+    <value>على إسنادات الرحلات</value>
+  </data>
+  <data name="Onboard role" xml:space="preserve">
+    <value>الدور على متن السفينة</value>
+  </data>
+  <data name="One or more submitted values exceed the maximum length allowed by the database." xml:space="preserve">
+    <value>تتجاوز قيمة واحدة أو أكثر الحد الأقصى للطول المسموح به في قاعدة البيانات.</value>
+  </data>
+  <data name="OnLeave" xml:space="preserve">
+    <value>في إجازة</value>
+  </data>
+  <data name="Only a submitted claim can be edited." xml:space="preserve">
+    <value>يمكن تعديل المطالبة المقدمة فقط.</value>
+  </data>
+  <data name="Only a submitted claim can be withdrawn." xml:space="preserve">
+    <value>يمكن سحب المطالبة المقدمة فقط.</value>
+  </data>
+  <data name="Only active crew members can be assigned to upcoming voyages." xml:space="preserve">
+    <value>يمكن إسناد أفراد الطاقم النشطين فقط إلى الرحلات القادمة.</value>
+  </data>
+  <data name="Only active crew members can be assigned to voyages." xml:space="preserve">
+    <value>يمكن إسناد أفراد الطاقم النشطين فقط إلى الرحلات.</value>
+  </data>
+  <data name="Only active crew members can hold upcoming voyage assignments." xml:space="preserve">
+    <value>يمكن لأفراد الطاقم النشطين فقط شغل إسنادات الرحلات القادمة.</value>
+  </data>
+  <data name="Only an agent assigned to a port on the voyage route can verify it." xml:space="preserve">
+    <value>يمكن للوكيل المعيّن إلى ميناء على مسار الرحلة فقط التحقق منها.</value>
+  </data>
+  <data name="Only fields belonging to the selected role are saved." xml:space="preserve">
+    <value>لا تُحفظ إلا الحقول الخاصة بالدور المحدد.</value>
+  </data>
+  <data name="Only future, bookable voyages on active vessels are listed." xml:space="preserve">
+    <value>تُعرض الرحلات المستقبلية القابلة للحجز على السفن النشطة فقط.</value>
+  </data>
+  <data name="Only submitted claims can be edited or withdrawn." xml:space="preserve">
+    <value>يمكن تعديل المطالبات المقدمة أو سحبها فقط.</value>
+  </data>
+  <data name="Open cargo claims" xml:space="preserve">
+    <value>مطالبات الشحن المفتوحة</value>
+  </data>
+  <data name="Open claims" xml:space="preserve">
+    <value>المطالبات المفتوحة</value>
+  </data>
+  <data name="Open dashboard" xml:space="preserve">
+    <value>فتح لوحة المعلومات</value>
+  </data>
+  <data name="Open reports" xml:space="preserve">
+    <value>فتح التقارير</value>
+  </data>
+  <data name="OpenTop" xml:space="preserve">
+    <value>مفتوحة من الأعلى</value>
+  </data>
+  <data name="Operating company" xml:space="preserve">
+    <value>الشركة المشغلة</value>
+  </data>
+  <data name="Operating status" xml:space="preserve">
+    <value>الحالة التشغيلية</value>
+  </data>
+  <data name="Operational data is served from SQL Server" xml:space="preserve">
+    <value>تُعرض البيانات التشغيلية من SQL Server</value>
+  </data>
+  <data name="Operational fleet" xml:space="preserve">
+    <value>الأسطول التشغيلي</value>
+  </data>
+  <data name="Operations platform" xml:space="preserve">
+    <value>منصة العمليات</value>
+  </data>
+  <data name="Operator" xml:space="preserve">
+    <value>الشركة المشغلة</value>
+  </data>
+  <data name="Operator not listed" xml:space="preserve">
+    <value>الشركة المشغلة غير مدرجة</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>الترتيب</value>
+  </data>
+  <data name="Ordered intermediate stops" xml:space="preserve">
+    <value>المحطات الوسيطة المرتبة</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>نقطة الانطلاق</value>
+  </data>
+  <data name="Origin and destination must be different ports." xml:space="preserve">
+    <value>يجب أن يكون ميناء الانطلاق مختلفًا عن ميناء الوصول.</value>
+  </data>
+  <data name="Origin not recorded" xml:space="preserve">
+    <value>لم تُسجل نقطة الانطلاق</value>
+  </data>
+  <data name="Origin port" xml:space="preserve">
+    <value>ميناء المغادرة</value>
+  </data>
+  <data name="Overdue" xml:space="preserve">
+    <value>متأخر</value>
+  </data>
+  <data name="Overdue invoices" xml:space="preserve">
+    <value>الفواتير المتأخرة</value>
+  </data>
+  <data name="OVERVIEW" xml:space="preserve">
+    <value>نظرة عامة</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>نظرة عامة</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>مدفوع</value>
+  </data>
+  <data name="Paid bookings cannot be edited or cancelled." xml:space="preserve">
+    <value>لا يمكن تعديل الحجوزات المدفوعة أو إلغاؤها.</value>
+  </data>
+  <data name="Paid invoice amount" xml:space="preserve">
+    <value>قيمة الفواتير المدفوعة</value>
+  </data>
+  <data name="Paid invoice revenue less maintenance scheduled or requested during the voyage dates." xml:space="preserve">
+    <value>إيرادات الفواتير المدفوعة مطروحًا منها الصيانة المجدولة أو المطلوبة خلال فترة الرحلة.</value>
+  </data>
+  <data name="Paid invoices in the database" xml:space="preserve">
+    <value>الفواتير المدفوعة في قاعدة البيانات</value>
+  </data>
+  <data name="Paid on" xml:space="preserve">
+    <value>تاريخ الدفع</value>
+  </data>
+  <data name="Paid revenue" xml:space="preserve">
+    <value>الإيرادات المدفوعة</value>
+  </data>
+  <data name="Paid revenue by route" xml:space="preserve">
+    <value>الإيرادات المحصلة حسب المسار</value>
+  </data>
+  <data name="Partial" xml:space="preserve">
+    <value>جزئي</value>
+  </data>
+  <data name="Passenger Terminal" xml:space="preserve">
+    <value>محطة ركاب</value>
+  </data>
+  <data name="Passenger Vessel" xml:space="preserve">
+    <value>سفينة ركاب</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Password reset" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Password reset was not confirmed" xml:space="preserve">
+    <value>لم يتم تأكيد إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="PASSWORD SECURITY" xml:space="preserve">
+    <value>أمان كلمات المرور</value>
+  </data>
+  <data name="Password updated" xml:space="preserve">
+    <value>تم تحديث كلمة المرور</value>
+  </data>
+  <data name="Password was not changed" xml:space="preserve">
+    <value>لم يتم تغيير كلمة المرور</value>
+  </data>
+  <data name="Password was not reset" xml:space="preserve">
+    <value>لم تتم إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Passwords must contain at least 12 characters." xml:space="preserve">
+    <value>يجب ألا تقل كلمات المرور عن 12 حرفًا.</value>
+  </data>
+  <data name="Past due and unpaid" xml:space="preserve">
+    <value>متأخرة وغير مدفوعة</value>
+  </data>
+  <data name="Payment action" xml:space="preserve">
+    <value>إجراء الدفع</value>
+  </data>
+  <data name="Payment cannot be recorded on a cancelled booking." xml:space="preserve">
+    <value>لا يمكن تسجيل الدفع على حجز ملغى.</value>
+  </data>
+  <data name="Payment is disabled because the booking was cancelled." xml:space="preserve">
+    <value>تم تعطيل الدفع لأن الحجز أُلغي.</value>
+  </data>
+  <data name="Payment method" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="Payment method and date" xml:space="preserve">
+    <value>طريقة الدفع وتاريخه</value>
+  </data>
+  <data name="Payment recorded" xml:space="preserve">
+    <value>تم تسجيل الدفع</value>
+  </data>
+  <data name="Payment state" xml:space="preserve">
+    <value>حالة الدفع</value>
+  </data>
+  <data name="Payments record the selected method on the invoice; no external payment gateway is connected." xml:space="preserve">
+    <value>تُسجل طريقة الدفع المحددة على الفاتورة؛ لا توجد بوابة دفع خارجية متصلة.</value>
+  </data>
+  <data name="Payroll &amp; work-hour snapshot" xml:space="preserve">
+    <value>ملخص الرواتب وساعات العمل</value>
+  </data>
+  <data name="Payroll is a summary of the monthly salary values in the documented schema. The final schema does not define a separate payroll or hourly-rate entity." xml:space="preserve">
+    <value>الرواتب هنا ملخص لقيم الرواتب الشهرية في المخطط المعتمد. لا يعرّف المخطط النهائي كيانًا مستقلًا للرواتب أو لأجر الساعة.</value>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Port" xml:space="preserve">
+    <value>الميناء</value>
+  </data>
+  <data name="Port Agent" xml:space="preserve">
+    <value>وكيل الميناء</value>
+  </data>
+  <data name="Port agent details" xml:space="preserve">
+    <value>تفاصيل وكيل الميناء</value>
+  </data>
+  <data name="Port assignment" xml:space="preserve">
+    <value>الميناء المعيّن</value>
+  </data>
+  <data name="Port call schedule" xml:space="preserve">
+    <value>جدول زيارات الميناء</value>
+  </data>
+  <data name="Port coordinates and facilities are read from the database." xml:space="preserve">
+    <value>تُقرأ إحداثيات الميناء ومرافقه من قاعدة البيانات.</value>
+  </data>
+  <data name="Port directory" xml:space="preserve">
+    <value>دليل الموانئ</value>
+  </data>
+  <data name="Port incident" xml:space="preserve">
+    <value>حادث ميناء</value>
+  </data>
+  <data name="Port incident recorded" xml:space="preserve">
+    <value>تم تسجيل حادث الميناء</value>
+  </data>
+  <data name="Port incident removed" xml:space="preserve">
+    <value>تمت إزالة حادث الميناء</value>
+  </data>
+  <data name="Port incident was not removed" xml:space="preserve">
+    <value>لم تتم إزالة حادث الميناء</value>
+  </data>
+  <data name="Port incident was not saved" xml:space="preserve">
+    <value>لم يتم حفظ حادث الميناء</value>
+  </data>
+  <data name="Port incidents" xml:space="preserve">
+    <value>حوادث الميناء</value>
+  </data>
+  <data name="PORT OPERATIONS" xml:space="preserve">
+    <value>عمليات الموانئ</value>
+  </data>
+  <data name="Port operations" xml:space="preserve">
+    <value>عمليات الموانئ</value>
+  </data>
+  <data name="Port removed" xml:space="preserve">
+    <value>تمت إزالة الميناء</value>
+  </data>
+  <data name="Port saved" xml:space="preserve">
+    <value>تم حفظ الميناء</value>
+  </data>
+  <data name="Port schedule" xml:space="preserve">
+    <value>جدول الميناء</value>
+  </data>
+  <data name="Port was not removed" xml:space="preserve">
+    <value>لم تتم إزالة الميناء</value>
+  </data>
+  <data name="Port was not saved" xml:space="preserve">
+    <value>لم يتم حفظ الميناء</value>
+  </data>
+  <data name="PortAgent" xml:space="preserve">
+    <value>وكيل الميناء</value>
+  </data>
+  <data name="Ports, routes &amp; voyages" xml:space="preserve">
+    <value>الموانئ والمسارات والرحلات</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>الموقع</value>
+  </data>
+  <data name="Primary navigation" xml:space="preserve">
+    <value>التنقل الرئيسي</value>
+  </data>
+  <data name="Print result" xml:space="preserve">
+    <value>طباعة النتيجة</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>الملف الشخصي</value>
+  </data>
+  <data name="Profile details are unavailable" xml:space="preserve">
+    <value>تفاصيل الملف الشخصي غير متاحة</value>
+  </data>
+  <data name="Profile updated" xml:space="preserve">
+    <value>تم تحديث الملف الشخصي</value>
+  </data>
+  <data name="Profile was not saved" xml:space="preserve">
+    <value>لم يتم حفظ الملف الشخصي</value>
+  </data>
+  <data name="Profile was saved but not confirmed" xml:space="preserve">
+    <value>تم حفظ الملف الشخصي لكن لم يتم تأكيده</value>
+  </data>
+  <data name="Profiles are owned by the crew manager who registered them." xml:space="preserve">
+    <value>تتبع الملفات مدير الطاقم الذي سجّلها.</value>
+  </data>
+  <data name="Provision the initial administrator through environment variables to begin account management." xml:space="preserve">
+    <value>هيئ حساب المسؤول الأول عبر متغيرات البيئة لبدء إدارة الحسابات.</value>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>الرتبة</value>
+  </data>
+  <data name="ReadyForLoading" xml:space="preserve">
+    <value>جاهز للتحميل</value>
+  </data>
+  <data name="Record hours" xml:space="preserve">
+    <value>تسجيل الساعات</value>
+  </data>
+  <data name="Record maintenance" xml:space="preserve">
+    <value>تسجيل الصيانة</value>
+  </data>
+  <data name="Record payment" xml:space="preserve">
+    <value>تسجيل الدفع</value>
+  </data>
+  <data name="Record this invoice as paid using the selected method?" xml:space="preserve">
+    <value>هل تريد تسجيل هذه الفاتورة كمدفوعة بالطريقة المحددة؟</value>
+  </data>
+  <data name="Recorded" xml:space="preserve">
+    <value>تم التسجيل</value>
+  </data>
+  <data name="Recorded hours this month" xml:space="preserve">
+    <value>ساعات العمل المسجلة هذا الشهر</value>
+  </data>
+  <data name="Recorded maintenance" xml:space="preserve">
+    <value>الصيانة المسجلة</value>
+  </data>
+  <data name="Recorded on assignments" xml:space="preserve">
+    <value>مسجلة على الإسنادات</value>
+  </data>
+  <data name="Recorded payment method" xml:space="preserve">
+    <value>طريقة الدفع المسجلة</value>
+  </data>
+  <data name="Recorded vessel costs" xml:space="preserve">
+    <value>تكاليف السفن المسجلة</value>
+  </data>
+  <data name="red" xml:space="preserve">
+    <value>red</value>
+  </data>
+  <data name="Reefer" xml:space="preserve">
+    <value>مبردة</value>
+  </data>
+  <data name="REFERENCE constraint" xml:space="preserve">
+    <value>قيد مرجعي</value>
+  </data>
+  <data name="Register a crew member before adding certifications or voyage assignments." xml:space="preserve">
+    <value>سجّل فردًا من الطاقم قبل إضافة المؤهلات أو إسنادات الرحلات.</value>
+  </data>
+  <data name="Register a vessel" xml:space="preserve">
+    <value>تسجيل سفينة</value>
+  </data>
+  <data name="Register container for a shipment" xml:space="preserve">
+    <value>تسجيل حاوية لشحنة</value>
+  </data>
+  <data name="Register crew member" xml:space="preserve">
+    <value>تسجيل فرد طاقم</value>
+  </data>
+  <data name="Register vessel" xml:space="preserve">
+    <value>تسجيل سفينة</value>
+  </data>
+  <data name="Registered to your team" xml:space="preserve">
+    <value>مسجل ضمن فريقك</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>مرفوض</value>
+  </data>
+  <data name="Related shipment" xml:space="preserve">
+    <value>الشحنة المرتبطة</value>
+  </data>
+  <data name="Related to your assigned port" xml:space="preserve">
+    <value>مرتبطة بالميناء المعيّن لك</value>
+  </data>
+  <data name="Reload accounts list" xml:space="preserve">
+    <value>إعادة تحميل قائمة الحسابات</value>
+  </data>
+  <data name="Reload the workspace and try again." xml:space="preserve">
+    <value>أعد تحميل مساحة العمل وحاول مجددًا.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="Remove this crew member from the voyage roster?" xml:space="preserve">
+    <value>هل تريد إزالة فرد الطاقم هذا من قائمة الرحلة؟</value>
+  </data>
+  <data name="Remove this intermediate port call?" xml:space="preserve">
+    <value>هل تريد إزالة زيارة الميناء الوسيط؟</value>
+  </data>
+  <data name="Removed" xml:space="preserve">
+    <value>تمت إزالته</value>
+  </data>
+  <data name="Renewal dates tracked" xml:space="preserve">
+    <value>تتم متابعة تواريخ التجديد</value>
+  </data>
+  <data name="Report delays, equipment issues, and cargo damage at {0}." xml:space="preserve">
+    <value>أبلغ عن التأخيرات ومشكلات المعدات وتلف الشحنات في {0}.</value>
+  </data>
+  <data name="Report incident" xml:space="preserve">
+    <value>الإبلاغ عن حادث</value>
+  </data>
+  <data name="Reported at this port" xml:space="preserve">
+    <value>تم الإبلاغ عنه في هذا الميناء</value>
+  </data>
+  <data name="Reported event" xml:space="preserve">
+    <value>الحدث المُبلّغ عنه</value>
+  </data>
+  <data name="Reports" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="Request date" xml:space="preserve">
+    <value>تاريخ الطلب</value>
+  </data>
+  <data name="Request space" xml:space="preserve">
+    <value>طلب مساحة</value>
+  </data>
+  <data name="Request state" xml:space="preserve">
+    <value>حالة الطلب</value>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>مطلوب</value>
+  </data>
+  <data name="Requested booking date" xml:space="preserve">
+    <value>تاريخ الحجز المطلوب</value>
+  </data>
+  <data name="Require review" xml:space="preserve">
+    <value>تتطلب المراجعة</value>
+  </data>
+  <data name="Required for Approved, Rejected, or Resolved. Optional for Submitted and Under review." xml:space="preserve">
+    <value>مطلوبة عند الاعتماد أو الرفض أو التسوية، واختيارية عند التقديم أو قيد المراجعة.</value>
+  </data>
+  <data name="Required for company accounts." xml:space="preserve">
+    <value>مطلوب لحسابات الشركات.</value>
+  </data>
+  <data name="Rescheduled" xml:space="preserve">
+    <value>أُعيدت جدولته</value>
+  </data>
+  <data name="Reset password" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Reset the password for this account? The new password will not be shown again." xml:space="preserve">
+    <value>هل تريد إعادة تعيين كلمة مرور هذا الحساب؟ لن تُعرض كلمة المرور الجديدة مرة أخرى.</value>
+  </data>
+  <data name="Resolution note" xml:space="preserve">
+    <value>ملاحظة التسوية</value>
+  </data>
+  <data name="Resolve cargo issues and review performance." xml:space="preserve">
+    <value>عالج مشكلات الشحن وراجع الأداء.</value>
+  </data>
+  <data name="Resolved" xml:space="preserve">
+    <value>تمت التسوية</value>
+  </data>
+  <data name="Resolved on" xml:space="preserve">
+    <value>تاريخ التسوية</value>
+  </data>
+  <data name="Resolved {0}" xml:space="preserve">
+    <value>تمت التسوية: {0}</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>النتيجة</value>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>متقاعد</value>
+  </data>
+  <data name="Return to accounts" xml:space="preserve">
+    <value>العودة إلى الحسابات</value>
+  </data>
+  <data name="Return to claims" xml:space="preserve">
+    <value>العودة إلى المطالبات</value>
+  </data>
+  <data name="Return to crew workspace" xml:space="preserve">
+    <value>العودة إلى مساحة عمل الطاقم</value>
+  </data>
+  <data name="Return to fleet operations" xml:space="preserve">
+    <value>العودة إلى عمليات الأسطول</value>
+  </data>
+  <data name="Return to invoices and payments" xml:space="preserve">
+    <value>العودة إلى الفواتير والمدفوعات</value>
+  </data>
+  <data name="Return to my bookings" xml:space="preserve">
+    <value>العودة إلى حجوزاتي</value>
+  </data>
+  <data name="Return to my claims" xml:space="preserve">
+    <value>العودة إلى مطالباتي</value>
+  </data>
+  <data name="Return to my profile" xml:space="preserve">
+    <value>العودة إلى ملفي الشخصي</value>
+  </data>
+  <data name="Return to network operations" xml:space="preserve">
+    <value>العودة إلى عمليات الشبكة</value>
+  </data>
+  <data name="Return to password change" xml:space="preserve">
+    <value>العودة إلى تغيير كلمة المرور</value>
+  </data>
+  <data name="Return to port schedule" xml:space="preserve">
+    <value>العودة إلى جدول الميناء</value>
+  </data>
+  <data name="Return to sign up" xml:space="preserve">
+    <value>العودة إلى التسجيل</value>
+  </data>
+  <data name="Return to workspace" xml:space="preserve">
+    <value>العودة إلى مساحة العمل</value>
+  </data>
+  <data name="Returned" xml:space="preserve">
+    <value>مُعاد</value>
+  </data>
+  <data name="revenue less recorded maintenance" xml:space="preserve">
+    <value>الإيرادات بعد خصم الصيانة المسجلة</value>
+  </data>
+  <data name="Review" xml:space="preserve">
+    <value>مراجعة</value>
+  </data>
+  <data name="Review / edit" xml:space="preserve">
+    <value>مراجعة / تعديل</value>
+  </data>
+  <data name="Review claim" xml:space="preserve">
+    <value>مراجعة المطالبة</value>
+  </data>
+  <data name="Review claims" xml:space="preserve">
+    <value>مراجعة المطالبات</value>
+  </data>
+  <data name="Review date" xml:space="preserve">
+    <value>تاريخ المراجعة</value>
+  </data>
+  <data name="Review shipment incidents and record a resolution directly against the customer's claim." xml:space="preserve">
+    <value>راجع حوادث الشحن وسجّل التسوية مباشرةً على مطالبة العميل.</value>
+  </data>
+  <data name="Review these issues" xml:space="preserve">
+    <value>راجع هذه المشكلات</value>
+  </data>
+  <data name="Reviewed by" xml:space="preserve">
+    <value>تمت المراجعة بواسطة</value>
+  </data>
+  <data name="Ro-Ro" xml:space="preserve">
+    <value>مناولة الدحرجة</value>
+  </data>
+  <data name="Ro-Ro Ferry" xml:space="preserve">
+    <value>عبّارة دحرجة</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="Role and contact details are queried from user super-entity and sub-entity tables." xml:space="preserve">
+    <value>تُستعلم بيانات الدور والاتصال من جداول الكيان الأساسي والكيانات الفرعية للمستخدم.</value>
+  </data>
+  <data name="Rotating" xml:space="preserve">
+    <value>متناوب</value>
+  </data>
+  <data name="Route" xml:space="preserve">
+    <value>المسار</value>
+  </data>
+  <data name="Route / vessel" xml:space="preserve">
+    <value>المسار / السفينة</value>
+  </data>
+  <data name="Route and cargo" xml:space="preserve">
+    <value>المسار والشحنة</value>
+  </data>
+  <data name="Route and vessel" xml:space="preserve">
+    <value>المسار والسفينة</value>
+  </data>
+  <data name="Route details unavailable" xml:space="preserve">
+    <value>تفاصيل المسار غير متاحة</value>
+  </data>
+  <data name="Route endpoints and nautical distance." xml:space="preserve">
+    <value>نقطتا بداية المسار ونهايته والمسافة البحرية.</value>
+  </data>
+  <data name="Route name" xml:space="preserve">
+    <value>اسم المسار</value>
+  </data>
+  <data name="Route removed" xml:space="preserve">
+    <value>تمت إزالة المسار</value>
+  </data>
+  <data name="Route saved" xml:space="preserve">
+    <value>تم حفظ المسار</value>
+  </data>
+  <data name="Route stop" xml:space="preserve">
+    <value>محطة المسار</value>
+  </data>
+  <data name="Route stop removed" xml:space="preserve">
+    <value>تمت إزالة محطة المسار</value>
+  </data>
+  <data name="Route stop saved" xml:space="preserve">
+    <value>تم حفظ محطة المسار</value>
+  </data>
+  <data name="Route stop was not removed" xml:space="preserve">
+    <value>لم تتم إزالة محطة المسار</value>
+  </data>
+  <data name="Route stop was not saved" xml:space="preserve">
+    <value>لم يتم حفظ محطة المسار</value>
+  </data>
+  <data name="Route was not removed" xml:space="preserve">
+    <value>لم تتم إزالة المسار</value>
+  </data>
+  <data name="Route was not saved" xml:space="preserve">
+    <value>لم يتم حفظ المسار</value>
+  </data>
+  <data name="Salary" xml:space="preserve">
+    <value>الراتب</value>
+  </data>
+  <data name="Salary is stored on crew profiles. Work hours are stored in the documented crew assignment relation." xml:space="preserve">
+    <value>يُحفظ الراتب ضمن ملف الطاقم، وتُحفظ ساعات العمل في علاقة إسناد الطاقم الموثقة.</value>
+  </data>
+  <data name="Save account" xml:space="preserve">
+    <value>حفظ الحساب</value>
+  </data>
+  <data name="Save assignment" xml:space="preserve">
+    <value>حفظ الإسناد</value>
+  </data>
+  <data name="Save booking" xml:space="preserve">
+    <value>حفظ الحجز</value>
+  </data>
+  <data name="Save certificate" xml:space="preserve">
+    <value>حفظ الشهادة</value>
+  </data>
+  <data name="Save certification" xml:space="preserve">
+    <value>حفظ المؤهل</value>
+  </data>
+  <data name="Save changes" xml:space="preserve">
+    <value>حفظ التغييرات</value>
+  </data>
+  <data name="Save claim" xml:space="preserve">
+    <value>حفظ المطالبة</value>
+  </data>
+  <data name="Save container" xml:space="preserve">
+    <value>حفظ الحاوية</value>
+  </data>
+  <data name="Save crew member" xml:space="preserve">
+    <value>حفظ فرد الطاقم</value>
+  </data>
+  <data name="Save decision" xml:space="preserve">
+    <value>حفظ القرار</value>
+  </data>
+  <data name="Save handling" xml:space="preserve">
+    <value>حفظ المناولة</value>
+  </data>
+  <data name="Save hours" xml:space="preserve">
+    <value>حفظ الساعات</value>
+  </data>
+  <data name="Save incident" xml:space="preserve">
+    <value>حفظ الحادث</value>
+  </data>
+  <data name="Save maintenance" xml:space="preserve">
+    <value>حفظ الصيانة</value>
+  </data>
+  <data name="Save new password" xml:space="preserve">
+    <value>حفظ كلمة المرور الجديدة</value>
+  </data>
+  <data name="Save port" xml:space="preserve">
+    <value>حفظ الميناء</value>
+  </data>
+  <data name="Save profile" xml:space="preserve">
+    <value>حفظ الملف الشخصي</value>
+  </data>
+  <data name="Save record" xml:space="preserve">
+    <value>حفظ السجل</value>
+  </data>
+  <data name="Save route" xml:space="preserve">
+    <value>حفظ المسار</value>
+  </data>
+  <data name="Save route stop" xml:space="preserve">
+    <value>حفظ محطة المسار</value>
+  </data>
+  <data name="Save stop" xml:space="preserve">
+    <value>حفظ المحطة</value>
+  </data>
+  <data name="Save type" xml:space="preserve">
+    <value>حفظ النوع</value>
+  </data>
+  <data name="Save vessel" xml:space="preserve">
+    <value>حفظ السفينة</value>
+  </data>
+  <data name="Save voyage" xml:space="preserve">
+    <value>حفظ الرحلة</value>
+  </data>
+  <data name="SC" xml:space="preserve">
+    <value>SC</value>
+  </data>
+  <data name="Schedule a voyage" xml:space="preserve">
+    <value>جدولة رحلة</value>
+  </data>
+  <data name="Schedule voyage" xml:space="preserve">
+    <value>جدولة الرحلة</value>
+  </data>
+  <data name="Scheduled" xml:space="preserve">
+    <value>مجدول</value>
+  </data>
+  <data name="Scheduled and completion dates cannot precede the request date or scheduled work." xml:space="preserve">
+    <value>لا يجوز أن يسبق تاريخ الجدولة أو الإكمال تاريخ الطلب أو العمل المجدول.</value>
+  </data>
+  <data name="Scheduled date" xml:space="preserve">
+    <value>التاريخ المجدول</value>
+  </data>
+  <data name="Scheduled or boarding" xml:space="preserve">
+    <value>مجدولة أو في مرحلة الصعود</value>
+  </data>
+  <data name="Scheduled port calls" xml:space="preserve">
+    <value>زيارات الميناء المجدولة</value>
+  </data>
+  <data name="Scheduled voyages" xml:space="preserve">
+    <value>الرحلات المجدولة</value>
+  </data>
+  <data name="Sea routes" xml:space="preserve">
+    <value>المسارات البحرية</value>
+  </data>
+  <data name="Search live SQL Server sailings by route and departure date." xml:space="preserve">
+    <value>ابحث عن الرحلات المباشرة في SQL Server حسب المسار وتاريخ المغادرة.</value>
+  </data>
+  <data name="Search upcoming sailings and request cargo space to create your first booking." xml:space="preserve">
+    <value>ابحث عن الرحلات القادمة واطلب مساحة للشحن لإنشاء أول حجز لك.</value>
+  </data>
+  <data name="Search upcoming sailings, manage your bookings, track cargo, review invoices and claims, and keep your profile up to date." xml:space="preserve">
+    <value>ابحث عن الرحلات القادمة، وأدر حجوزاتك، وتتبع شحناتك، وراجع الفواتير والمطالبات، وحدّث ملفك الشخصي.</value>
+  </data>
+  <data name="Search voyages" xml:space="preserve">
+    <value>البحث عن الرحلات</value>
+  </data>
+  <data name="Search Voyages" xml:space="preserve">
+    <value>البحث عن الرحلات</value>
+  </data>
+  <data name="Second Engineer" xml:space="preserve">
+    <value>مهندس ثانٍ</value>
+  </data>
+  <data name="Second Officer" xml:space="preserve">
+    <value>ضابط ثانٍ</value>
+  </data>
+  <data name="SECURE OPERATIONS ACCESS" xml:space="preserve">
+    <value>دخول آمن إلى العمليات</value>
+  </data>
+  <data name="Select a shipment on your assigned port route. The documented schema has no standalone container-port assignment." xml:space="preserve">
+    <value>اختر شحنة على مسار الميناء المعيّن لك. لا يتضمن المخطط الموثق إسنادًا مستقلًا للحاوية إلى ميناء.</value>
+  </data>
+  <data name="Select a type" xml:space="preserve">
+    <value>اختر نوعًا</value>
+  </data>
+  <data name="Select a vessel" xml:space="preserve">
+    <value>اختر سفينة</value>
+  </data>
+  <data name="Select crew member" xml:space="preserve">
+    <value>اختر فرد الطاقم</value>
+  </data>
+  <data name="Select destination" xml:space="preserve">
+    <value>اختر الوجهة</value>
+  </data>
+  <data name="Select one of your shipments" xml:space="preserve">
+    <value>اختر إحدى شحناتك</value>
+  </data>
+  <data name="Select origin" xml:space="preserve">
+    <value>اختر نقطة الانطلاق</value>
+  </data>
+  <data name="Select port" xml:space="preserve">
+    <value>اختر ميناءً</value>
+  </data>
+  <data name="Select port for port agent" xml:space="preserve">
+    <value>اختر ميناء وكيل الميناء</value>
+  </data>
+  <data name="Select route" xml:space="preserve">
+    <value>اختر مسارًا</value>
+  </data>
+  <data name="Select shipment on an assigned route" xml:space="preserve">
+    <value>اختر شحنة على مسار معيّن للميناء</value>
+  </data>
+  <data name="Select vessel" xml:space="preserve">
+    <value>اختر سفينة</value>
+  </data>
+  <data name="Select voyage" xml:space="preserve">
+    <value>اختر رحلة</value>
+  </data>
+  <data name="Set INITIAL_ADMIN_USERNAME, INITIAL_ADMIN_PASSWORD, and INITIAL_ADMIN_EMAIL before provisioning the first administrator." xml:space="preserve">
+    <value>عيّن INITIAL_ADMIN_USERNAME وINITIAL_ADMIN_PASSWORD وINITIAL_ADMIN_EMAIL قبل إنشاء المسؤول الأول.</value>
+  </data>
+  <data name="Severity" xml:space="preserve">
+    <value>الخطورة</value>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>الوردية</value>
+  </data>
+  <data name="Ship Company" xml:space="preserve">
+    <value>Ship Company</value>
+  </data>
+  <data name="Ship Company Management System" xml:space="preserve">
+    <value>نظام إدارة شركة الشحن</value>
+  </data>
+  <data name="Shipment" xml:space="preserve">
+    <value>الشحنة</value>
+  </data>
+  <data name="Shipment and route" xml:space="preserve">
+    <value>الشحنة والمسار</value>
+  </data>
+  <data name="Shipment details appear here after a booking is submitted." xml:space="preserve">
+    <value>ستظهر تفاصيل الشحنة هنا بعد تقديم الحجز.</value>
+  </data>
+  <data name="Shipment details unavailable" xml:space="preserve">
+    <value>تفاصيل الشحنة غير متاحة</value>
+  </data>
+  <data name="Shipment operation was not saved" xml:space="preserve">
+    <value>لم يتم حفظ عملية الشحنة</value>
+  </data>
+  <data name="Shipment was not changed" xml:space="preserve">
+    <value>لم تتغير الشحنة</value>
+  </data>
+  <data name="Shipment, handling agent, and customs state were refreshed from SQL Server." xml:space="preserve">
+    <value>تم تحديث الشحنة ووكيل المناولة والحالة الجمركية من SQL Server.</value>
+  </data>
+  <data name="Shipments in scope" xml:space="preserve">
+    <value>الشحنات ضمن النطاق</value>
+  </data>
+  <data name="Shortage" xml:space="preserve">
+    <value>نقص</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Sign in to continue to your role-based shipping workspace." xml:space="preserve">
+    <value>سجّل الدخول للمتابعة إلى مساحة الشحن المخصصة لدورك.</value>
+  </data>
+  <data name="Sign in to your account" xml:space="preserve">
+    <value>تسجيل الدخول إلى حسابك</value>
+  </data>
+  <data name="Sign out" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>الحجم</value>
+  </data>
+  <data name="SQL Server connected by application" xml:space="preserve">
+    <value>اتصال التطبيق بـ SQL Server</value>
+  </data>
+  <data name="SQL Server could not complete the operation. Review the submitted values, reload the workspace, and retry if the change is still needed." xml:space="preserve">
+    <value>تعذر على SQL Server إكمال العملية. راجع القيم المدخلة وأعد تحميل مساحة العمل وحاول مجددًا إذا ظل التغيير مطلوبًا.</value>
+  </data>
+  <data name="SQL Server could not complete the operation. Verify the database connection and retry; no change was confirmed." xml:space="preserve">
+    <value>تعذر على SQL Server إكمال العملية. تحقق من اتصال قاعدة البيانات وحاول مجددًا؛ لم يتم تأكيد أي تغيير.</value>
+  </data>
+  <data name="SQL Server did not return a valid password hash for the account. Reload the accounts list before retrying." xml:space="preserve">
+    <value>لم يُرجع SQL Server تجزئة كلمة مرور صالحة للحساب. أعد تحميل قائمة الحسابات قبل المحاولة مجددًا.</value>
+  </data>
+  <data name="SQL Server did not return the linked customer profile after saving. Reload the workspace before retrying." xml:space="preserve">
+    <value>لم يُرجع SQL Server ملف العميل المرتبط بعد الحفظ. أعد تحميل مساحة العمل قبل المحاولة مجددًا.</value>
+  </data>
+  <data name="SQL Server did not return the related shipment and invoice after commit. Reload the workspace before retrying." xml:space="preserve">
+    <value>لم يُرجع SQL Server الشحنة والفاتورة المرتبطتين بعد الإتمام. أعد تحميل مساحة العمل قبل المحاولة مجددًا.</value>
+  </data>
+  <data name="SQL Server rolled back this change because of a concurrent operation. Reload the workspace and retry." xml:space="preserve">
+    <value>تراجع SQL Server عن هذا التغيير بسبب عملية متزامنة. أعد تحميل مساحة العمل وحاول مجددًا.</value>
+  </data>
+  <data name="SQL Server still returns this record after the delete request. Reload the workspace and retry." xml:space="preserve">
+    <value>لا يزال SQL Server يعرض هذا السجل بعد طلب الحذف. أعد تحميل مساحة العمل وحاول مجددًا.</value>
+  </data>
+  <data name="Start date" xml:space="preserve">
+    <value>تاريخ البدء</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Status / yard" xml:space="preserve">
+    <value>الحالة / الساحة</value>
+  </data>
+  <data name="Stop order" xml:space="preserve">
+    <value>ترتيب المحطة</value>
+  </data>
+  <data name="Stops are stored in the route stop junction table." xml:space="preserve">
+    <value>تُحفظ المحطات في جدول الربط الخاص بمحطات المسارات.</value>
+  </data>
+  <data name="Street" xml:space="preserve">
+    <value>الشارع</value>
+  </data>
+  <data name="Submit a cargo claim" xml:space="preserve">
+    <value>تقديم مطالبة شحنة</value>
+  </data>
+  <data name="Submit a claim against one of your shipments and follow its review status." xml:space="preserve">
+    <value>قدّم مطالبة بشأن إحدى شحناتك وتابع حالة مراجعتها.</value>
+  </data>
+  <data name="Submit booking" xml:space="preserve">
+    <value>إرسال الحجز</value>
+  </data>
+  <data name="Submit claim" xml:space="preserve">
+    <value>تقديم المطالبة</value>
+  </data>
+  <data name="Submit your first claim" xml:space="preserve">
+    <value>قدّم مطالبتك الأولى</value>
+  </data>
+  <data name="Submitted" xml:space="preserve">
+    <value>مُقدّم</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>نجاح</value>
+  </data>
+  <data name="Supplied IMO numbers are preserved; identifiers prefixed with GEN are synthetic seed IDs, not registered IMO numbers." xml:space="preserve">
+    <value>تُحفظ أرقام IMO المقدمة كما هي؛ المعرّفات التي تبدأ بـ GEN هي معرّفات تجريبية وليست أرقام IMO مسجلة.</value>
+  </data>
+  <data name="Tank" xml:space="preserve">
+    <value>صهريج</value>
+  </data>
+  <data name="Tax number" xml:space="preserve">
+    <value>الرقم الضريبي</value>
+  </data>
+  <data name="teal" xml:space="preserve">
+    <value>teal</value>
+  </data>
+  <data name="Temperature excursion" xml:space="preserve">
+    <value>انحراف درجة الحرارة</value>
+  </data>
+  <data name="The account could not be found." xml:space="preserve">
+    <value>تعذر العثور على الحساب.</value>
+  </data>
+  <data name="The active bookings exceed the capacity of the assigned voyage vessel." xml:space="preserve">
+    <value>تتجاوز الحجوزات النشطة سعة السفينة المعيّنة للرحلة.</value>
+  </data>
+  <data name="The active cargo exceeds the capacity of the voyage vessel." xml:space="preserve">
+    <value>تتجاوز الشحنة النشطة سعة سفينة الرحلة.</value>
+  </data>
+  <data name="The assignment date must be on or before the voyage departure." xml:space="preserve">
+    <value>يجب أن يكون تاريخ الإسناد في يوم مغادرة الرحلة أو قبله.</value>
+  </data>
+  <data name="The booking change cutoff has passed." xml:space="preserve">
+    <value>انتهت المهلة المحددة لتعديل الحجز.</value>
+  </data>
+  <data name="The booking cutoff has passed." xml:space="preserve">
+    <value>انتهت مهلة الحجز.</value>
+  </data>
+  <data name="The booking is cancelled or has passed its modification cutoff." xml:space="preserve">
+    <value>الحجز ملغى أو انتهت مهلة تعديله.</value>
+  </data>
+  <data name="The booking status was updated in SQL Server." xml:space="preserve">
+    <value>تم تحديث حالة الحجز في SQL Server.</value>
+  </data>
+  <data name="The booking window has closed for the selected voyage." xml:space="preserve">
+    <value>أُغلقت فترة الحجز للرحلة المحددة.</value>
+  </data>
+  <data name="The certification change would invalidate an existing crew assignment." xml:space="preserve">
+    <value>سيؤدي تغيير المؤهل إلى إبطال إسناد طاقم قائم.</value>
+  </data>
+  <data name="The certification record was removed from SQL Server." xml:space="preserve">
+    <value>تمت إزالة سجل المؤهل من SQL Server.</value>
+  </data>
+  <data name="The change was not saved" xml:space="preserve">
+    <value>لم يتم حفظ التغيير</value>
+  </data>
+  <data name="The completion date cannot precede the request date." xml:space="preserve">
+    <value>لا يجوز أن يسبق تاريخ الإكمال تاريخ الطلب.</value>
+  </data>
+  <data name="The completion date cannot precede the scheduled date." xml:space="preserve">
+    <value>لا يجوز أن يسبق تاريخ الإكمال التاريخ المجدول.</value>
+  </data>
+  <data name="The container assignment and yard location were stored in SQL Server." xml:space="preserve">
+    <value>تم حفظ إسناد الحاوية وموقع الساحة في SQL Server.</value>
+  </data>
+  <data name="The container record was removed from SQL Server." xml:space="preserve">
+    <value>تمت إزالة سجل الحاوية من SQL Server.</value>
+  </data>
+  <data name="The crew assignment requires a certification valid on the voyage departure date." xml:space="preserve">
+    <value>يتطلب إسناد الطاقم مؤهلًا ساريًا في تاريخ مغادرة الرحلة.</value>
+  </data>
+  <data name="The crew assignment was removed from SQL Server." xml:space="preserve">
+    <value>تمت إزالة إسناد الطاقم من SQL Server.</value>
+  </data>
+  <data name="The crew member was removed from SQL Server." xml:space="preserve">
+    <value>تمت إزالة فرد الطاقم من SQL Server.</value>
+  </data>
+  <data name="The current password is incorrect." xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="The customer account could not be loaded. Contact the system administrator before submitting changes." xml:space="preserve">
+    <value>تعذر تحميل حساب العميل. تواصل مع مسؤول النظام قبل إرسال التغييرات.</value>
+  </data>
+  <data name="The customer account is missing its linked user record. Contact the system administrator." xml:space="preserve">
+    <value>يفتقد حساب العميل سجل المستخدم المرتبط به. تواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="The database did not confirm the requested change. Reload the workspace to verify its current state before retrying." xml:space="preserve">
+    <value>لم تؤكد قاعدة البيانات التغيير المطلوب. أعد تحميل مساحة العمل للتحقق من الحالة الحالية قبل المحاولة مجددًا.</value>
+  </data>
+  <data name="The documented schema has no tariff table. Enter the amount agreed for this booking; payment is recorded against its invoice." xml:space="preserve">
+    <value>لا يتضمن المخطط الموثق جدولًا للتعرفة. أدخل المبلغ المتفق عليه لهذا الحجز؛ ويُسجل الدفع على فاتورته.</value>
+  </data>
+  <data name="The documented schema stores invoice revenue and maintenance cost, but no fuel, port, or operating expense ledger. This is an estimate based only on those persisted amounts." xml:space="preserve">
+    <value>يخزن المخطط الموثق إيرادات الفواتير وتكاليف الصيانة، لكنه لا يتضمن سجلًا للوقود أو الموانئ أو المصاريف التشغيلية. هذا تقدير يستند فقط إلى المبالغ المحفوظة.</value>
+  </data>
+  <data name="The expiry date must be on or after the issue date." xml:space="preserve">
+    <value>يجب أن يكون تاريخ الانتهاء في يوم الإصدار أو بعده.</value>
+  </data>
+  <data name="The field {0} must be a number." xml:space="preserve">
+    <value>يجب أن تكون قيمة {0} رقمًا.</value>
+  </data>
+  <data name="The field {0} must be a string with a maximum length of {1}." xml:space="preserve">
+    <value>يجب ألا يتجاوز طول {0} عدد {1} حرفًا.</value>
+  </data>
+  <data name="The field {0} must be a string with a minimum length of {2} and a maximum length of {1}." xml:space="preserve">
+    <value>يجب أن يتراوح طول {0} بين {2} و{1} حرفًا.</value>
+  </data>
+  <data name="The field {0} must be between {1} and {2}." xml:space="preserve">
+    <value>يجب أن تكون قيمة {0} بين {1} و{2}.</value>
+  </data>
+  <data name="The first administrator is protected from deletion." xml:space="preserve">
+    <value>حساب المسؤول الأول محمي من الحذف.</value>
+  </data>
+  <data name="The incident and reporter were saved to SQL Server." xml:space="preserve">
+    <value>تم حفظ الحادث والمُبلّغ عنه في SQL Server.</value>
+  </data>
+  <data name="The incident record was removed from SQL Server." xml:space="preserve">
+    <value>تمت إزالة سجل الحادث من SQL Server.</value>
+  </data>
+  <data name="The initial administrator is provisioned only from environment variables." xml:space="preserve">
+    <value>يُنشأ حساب المسؤول الأول من متغيرات البيئة فقط.</value>
+  </data>
+  <data name="The invoice payment status and method were updated in SQL Server." xml:space="preserve">
+    <value>تم تحديث حالة دفع الفاتورة وطريقته في SQL Server.</value>
+  </data>
+  <data name="The new password hash is stored in SQL Server." xml:space="preserve">
+    <value>تم حفظ تجزئة كلمة المرور الجديدة في SQL Server.</value>
+  </data>
+  <data name="The password change was saved and verified from SQL Server." xml:space="preserve">
+    <value>تم حفظ تغيير كلمة المرور والتحقق منه في SQL Server.</value>
+  </data>
+  <data name="The password confirmation does not match." xml:space="preserve">
+    <value>تأكيد كلمة المرور غير مطابق.</value>
+  </data>
+  <data name="The Phone field is not a valid phone number." xml:space="preserve">
+    <value>رقم الهاتف غير صالح.</value>
+  </data>
+  <data name="The port agent has no assigned port." xml:space="preserve">
+    <value>ليس لوكيل الميناء ميناء معيّن.</value>
+  </data>
+  <data name="The requested booking date cannot be in the future." xml:space="preserve">
+    <value>لا يجوز أن يكون تاريخ الحجز المطلوب في المستقبل.</value>
+  </data>
+  <data name="The requested booking date is after the voyage booking cutoff." xml:space="preserve">
+    <value>يقع تاريخ الحجز المطلوب بعد انتهاء مهلة الحجز للرحلة.</value>
+  </data>
+  <data name="The requested cargo weight or volume exceeds the remaining capacity on this voyage." xml:space="preserve">
+    <value>يتجاوز وزن الشحنة أو حجمها السعة المتبقية في هذه الرحلة.</value>
+  </data>
+  <data name="The schedule refreshes from the voyage and route records." xml:space="preserve">
+    <value>يُحدّث الجدول من سجلات الرحلات والمسارات.</value>
+  </data>
+  <data name="The scheduled date cannot precede the request date." xml:space="preserve">
+    <value>لا يجوز أن يسبق التاريخ المجدول تاريخ الطلب.</value>
+  </data>
+  <data name="The selected shipment is not scheduled through your assigned port." xml:space="preserve">
+    <value>لم تتم جدولة الشحنة المحددة عبر الميناء المعيّن لك.</value>
+  </data>
+  <data name="The selected vessel cannot carry the cargo currently booked on this voyage." xml:space="preserve">
+    <value>لا تستطيع السفينة المحددة نقل الشحنة المحجوزة حاليًا على هذه الرحلة.</value>
+  </data>
+  <data name="The selected voyage is missing its route or vessel details. Choose another sailing or contact the system administrator." xml:space="preserve">
+    <value>تفتقد الرحلة المحددة تفاصيل المسار أو السفينة. اختر رحلة أخرى أو تواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="The selected voyage is no longer available for booking." xml:space="preserve">
+    <value>لم تعد الرحلة المحددة متاحة للحجز.</value>
+  </data>
+  <data name="The signed-in account is not assigned to a port." xml:space="preserve">
+    <value>الحساب الذي سجل الدخول غير معيّن إلى ميناء.</value>
+  </data>
+  <data name="The submitted claim was removed from SQL Server." xml:space="preserve">
+    <value>تمت إزالة المطالبة المقدمة من SQL Server.</value>
+  </data>
+  <data name="The submitted value is invalid." xml:space="preserve">
+    <value>القيمة المدخلة غير صالحة.</value>
+  </data>
+  <data name="The submitted values violate a database check constraint. Verify status values, dates, amounts, and numeric ranges." xml:space="preserve">
+    <value>تخالف القيم المدخلة أحد قيود التحقق في قاعدة البيانات. تحقق من الحالات والتواريخ والمبالغ والنطاقات الرقمية.</value>
+  </data>
+  <data name="The total cargo weight or volume exceeds this vessel's capacity." xml:space="preserve">
+    <value>يتجاوز الوزن أو الحجم الإجمالي للشحنة سعة هذه السفينة.</value>
+  </data>
+  <data name="The username or password is not valid." xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور غير صحيح.</value>
+  </data>
+  <data name="The value '{0}' is invalid." xml:space="preserve">
+    <value>القيمة '{0}' غير صالحة.</value>
+  </data>
+  <data name="The value '{0}' is not valid for {1}." xml:space="preserve">
+    <value>القيمة '{0}' غير صالحة للحقل {1}.</value>
+  </data>
+  <data name="The value '{0}' is not valid." xml:space="preserve">
+    <value>القيمة '{0}' غير صالحة.</value>
+  </data>
+  <data name="The {0} and {1} do not match." xml:space="preserve">
+    <value>قيمة {0} لا تطابق {1}.</value>
+  </data>
+  <data name="The {0} decision was committed and reloaded from SQL Server." xml:space="preserve">
+    <value>تم اعتماد قرار {0} وإعادة تحميله من SQL Server.</value>
+  </data>
+  <data name="The {0} field is invalid." xml:space="preserve">
+    <value>قيمة {0} غير صالحة.</value>
+  </data>
+  <data name="The {0} field is not a valid e-mail address." xml:space="preserve">
+    <value>عنوان البريد الإلكتروني في حقل {0} غير صالح.</value>
+  </data>
+  <data name="The {0} field is not a valid phone number." xml:space="preserve">
+    <value>رقم الهاتف في حقل {0} غير صالح.</value>
+  </data>
+  <data name="The {0} field is required." xml:space="preserve">
+    <value>حقل {0} مطلوب.</value>
+  </data>
+  <data name="There are no overdue invoices." xml:space="preserve">
+    <value>لا توجد فواتير متأخرة.</value>
+  </data>
+  <data name="This booking has been cancelled." xml:space="preserve">
+    <value>تم إلغاء هذا الحجز.</value>
+  </data>
+  <data name="This booking is already cancelled." xml:space="preserve">
+    <value>هذا الحجز ملغى بالفعل.</value>
+  </data>
+  <data name="This container belongs to another port." xml:space="preserve">
+    <value>تتبع هذه الحاوية ميناءً آخر.</value>
+  </data>
+  <data name="This container is assigned to another port's shipment." xml:space="preserve">
+    <value>هذه الحاوية مسندة إلى شحنة تابعة لميناء آخر.</value>
+  </data>
+  <data name="This crew member already has an overlapping voyage assignment." xml:space="preserve">
+    <value>لدى فرد الطاقم هذا إسناد رحلة متداخل بالفعل.</value>
+  </data>
+  <data name="This invoice is already marked as paid." xml:space="preserve">
+    <value>هذه الفاتورة مسجلة كمدفوعة بالفعل.</value>
+  </data>
+  <data name="This shipment is not scheduled through your assigned port." xml:space="preserve">
+    <value>لم تتم جدولة هذه الشحنة عبر الميناء المعيّن لك.</value>
+  </data>
+  <data name="This vessel already has a voyage during the selected dates." xml:space="preserve">
+    <value>لدى هذه السفينة رحلة خلال التواريخ المحددة بالفعل.</value>
+  </data>
+  <data name="This vessel already has an overlapping voyage." xml:space="preserve">
+    <value>لدى هذه السفينة رحلة متداخلة بالفعل.</value>
+  </data>
+  <data name="This workspace is not available to your assigned role." xml:space="preserve">
+    <value>مساحة العمل هذه غير متاحة للدور المعيّن لك.</value>
+  </data>
+  <data name="to" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="Toggle navigation" xml:space="preserve">
+    <value>تبديل التنقل</value>
+  </data>
+  <data name="Tracking and customs updates for your bookings are read from SQL Server." xml:space="preserve">
+    <value>تُقرأ تحديثات التتبع والجمارك لحجوزاتك من SQL Server.</value>
+  </data>
+  <data name="Tracking status" xml:space="preserve">
+    <value>حالة التتبع</value>
+  </data>
+  <data name="Try another port pair or departure date. New sailings appear here when they are scheduled and available for booking." xml:space="preserve">
+    <value>جرّب زوجًا آخر من الموانئ أو تاريخ مغادرة مختلفًا. ستظهر الرحلات الجديدة هنا عند جدولتها وإتاحتها للحجز.</value>
+  </data>
+  <data name="Tug" xml:space="preserve">
+    <value>قاطرة</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Type name" xml:space="preserve">
+    <value>اسم النوع</value>
+  </data>
+  <data name="Unassigned" xml:space="preserve">
+    <value>غير معيّن</value>
+  </data>
+  <data name="Under review" xml:space="preserve">
+    <value>قيد المراجعة</value>
+  </data>
+  <data name="UnderReview" xml:space="preserve">
+    <value>قيد المراجعة</value>
+  </data>
+  <data name="Unloaded" xml:space="preserve">
+    <value>تم التفريغ</value>
+  </data>
+  <data name="Unloading" xml:space="preserve">
+    <value>جارٍ التفريغ</value>
+  </data>
+  <data name="Unpaid" xml:space="preserve">
+    <value>غير مدفوع</value>
+  </data>
+  <data name="Unpaid invoices past their due date." xml:space="preserve">
+    <value>الفواتير غير المدفوعة التي تجاوزت تاريخ استحقاقها.</value>
+  </data>
+  <data name="Upcoming sailings" xml:space="preserve">
+    <value>الرحلات القادمة</value>
+  </data>
+  <data name="Update cargo status" xml:space="preserve">
+    <value>تحديث حالة الشحنة</value>
+  </data>
+  <data name="Update shipment handling for voyages using your assigned port." xml:space="preserve">
+    <value>حدّث مناولة الشحنات للرحلات التي تستخدم الميناء المعيّن لك.</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>تم التحديث</value>
+  </data>
+  <data name="Use at least twelve characters. Passwords are stored as BCrypt hashes." xml:space="preserve">
+    <value>استخدم اثني عشر حرفًا على الأقل. تُخزّن كلمات المرور بصيغة تجزئة BCrypt.</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="Validation" xml:space="preserve">
+    <value>التحقق من صحة البيانات</value>
+  </data>
+  <data name="Vessel" xml:space="preserve">
+    <value>السفينة</value>
+  </data>
+  <data name="Vessel / work" xml:space="preserve">
+    <value>السفينة / العمل</value>
+  </data>
+  <data name="Vessel capacity cannot be reduced below the active booked cargo." xml:space="preserve">
+    <value>لا يمكن خفض سعة السفينة إلى أقل من الشحنات المحجوزة النشطة.</value>
+  </data>
+  <data name="Vessel certificate" xml:space="preserve">
+    <value>شهادة السفينة</value>
+  </data>
+  <data name="Vessel certificate removed" xml:space="preserve">
+    <value>تمت إزالة شهادة السفينة</value>
+  </data>
+  <data name="Vessel certificate saved" xml:space="preserve">
+    <value>تم حفظ شهادة السفينة</value>
+  </data>
+  <data name="Vessel certificate was not removed" xml:space="preserve">
+    <value>لم تتم إزالة شهادة السفينة</value>
+  </data>
+  <data name="Vessel certificate was not saved" xml:space="preserve">
+    <value>لم يتم حفظ شهادة السفينة</value>
+  </data>
+  <data name="Vessel certificates" xml:space="preserve">
+    <value>شهادات السفينة</value>
+  </data>
+  <data name="Vessel certificates and crew certifications expiring within ninety days, including expired records." xml:space="preserve">
+    <value>شهادات السفن ومؤهلات الطاقم التي تنتهي خلال تسعين يومًا، بما فيها السجلات المنتهية.</value>
+  </data>
+  <data name="Vessel detail" xml:space="preserve">
+    <value>تفاصيل السفينة</value>
+  </data>
+  <data name="Vessel details unavailable" xml:space="preserve">
+    <value>تفاصيل السفينة غير متاحة</value>
+  </data>
+  <data name="Vessel maintenance records" xml:space="preserve">
+    <value>سجلات صيانة السفن</value>
+  </data>
+  <data name="Vessel name" xml:space="preserve">
+    <value>اسم السفينة</value>
+  </data>
+  <data name="Vessel not recorded" xml:space="preserve">
+    <value>لم تُسجل السفينة</value>
+  </data>
+  <data name="Vessel removed" xml:space="preserve">
+    <value>تمت إزالة السفينة</value>
+  </data>
+  <data name="Vessel saved" xml:space="preserve">
+    <value>تم حفظ السفينة</value>
+  </data>
+  <data name="Vessel status is not supported." xml:space="preserve">
+    <value>حالة السفينة غير مدعومة.</value>
+  </data>
+  <data name="Vessel type" xml:space="preserve">
+    <value>نوع السفينة</value>
+  </data>
+  <data name="Vessel type removed" xml:space="preserve">
+    <value>تمت إزالة نوع السفينة</value>
+  </data>
+  <data name="Vessel type saved" xml:space="preserve">
+    <value>تم حفظ نوع السفينة</value>
+  </data>
+  <data name="Vessel type was not removed" xml:space="preserve">
+    <value>لم تتم إزالة نوع السفينة</value>
+  </data>
+  <data name="Vessel type was not saved" xml:space="preserve">
+    <value>لم يتم حفظ نوع السفينة</value>
+  </data>
+  <data name="Vessel types" xml:space="preserve">
+    <value>أنواع السفن</value>
+  </data>
+  <data name="Vessel was not removed" xml:space="preserve">
+    <value>لم تتم إزالة السفينة</value>
+  </data>
+  <data name="Vessel was not saved" xml:space="preserve">
+    <value>لم يتم حفظ السفينة</value>
+  </data>
+  <data name="Vessels &amp; maintenance" xml:space="preserve">
+    <value>السفن والصيانة</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>الحجم</value>
+  </data>
+  <data name="Volume capacity" xml:space="preserve">
+    <value>سعة الحجم</value>
+  </data>
+  <data name="Volume capacity (m³)" xml:space="preserve">
+    <value>سعة الحجم (م³)</value>
+  </data>
+  <data name="Voyage" xml:space="preserve">
+    <value>الرحلة</value>
+  </data>
+  <data name="Voyage assignment" xml:space="preserve">
+    <value>إسناد الرحلة</value>
+  </data>
+  <data name="Voyage assignment removed" xml:space="preserve">
+    <value>تمت إزالة إسناد الرحلة</value>
+  </data>
+  <data name="Voyage assignment saved" xml:space="preserve">
+    <value>تم حفظ إسناد الرحلة</value>
+  </data>
+  <data name="Voyage assignments" xml:space="preserve">
+    <value>إسنادات الرحلات</value>
+  </data>
+  <data name="Voyage assignments and recorded hours." xml:space="preserve">
+    <value>إسنادات الرحلات وساعات العمل المسجلة.</value>
+  </data>
+  <data name="Voyage dates" xml:space="preserve">
+    <value>تواريخ الرحلة</value>
+  </data>
+  <data name="Voyage not scheduled" xml:space="preserve">
+    <value>لم تتم جدولة الرحلة</value>
+  </data>
+  <data name="Voyage not updated" xml:space="preserve">
+    <value>لم يتم تحديث الرحلة</value>
+  </data>
+  <data name="Voyage profitability estimate" xml:space="preserve">
+    <value>تقدير ربحية الرحلة</value>
+  </data>
+  <data name="Voyage removed" xml:space="preserve">
+    <value>تمت إزالة الرحلة</value>
+  </data>
+  <data name="Voyage role" xml:space="preserve">
+    <value>دور الرحلة</value>
+  </data>
+  <data name="Voyage rosters" xml:space="preserve">
+    <value>قوائم طواقم الرحلات</value>
+  </data>
+  <data name="Voyage route" xml:space="preserve">
+    <value>مسار الرحلة</value>
+  </data>
+  <data name="Voyage saved" xml:space="preserve">
+    <value>تم حفظ الرحلة</value>
+  </data>
+  <data name="Voyage schedule" xml:space="preserve">
+    <value>جدول الرحلات</value>
+  </data>
+  <data name="Voyage status" xml:space="preserve">
+    <value>حالة الرحلة</value>
+  </data>
+  <data name="Voyage status is not supported." xml:space="preserve">
+    <value>حالة الرحلة غير مدعومة.</value>
+  </data>
+  <data name="Voyage was not removed" xml:space="preserve">
+    <value>لم تتم إزالة الرحلة</value>
+  </data>
+  <data name="Voyage was not saved" xml:space="preserve">
+    <value>لم يتم حفظ الرحلة</value>
+  </data>
+  <data name="Voyages are limited to routes passing through {0}." xml:space="preserve">
+    <value>تقتصر الرحلات على المسارات المارة عبر {0}.</value>
+  </data>
+  <data name="Voyages using this port" xml:space="preserve">
+    <value>رحلات تستخدم هذا الميناء</value>
+  </data>
+  <data name="Warehouses" xml:space="preserve">
+    <value>المستودعات</value>
+  </data>
+  <data name="Weight" xml:space="preserve">
+    <value>الوزن</value>
+  </data>
+  <data name="Weight capacity" xml:space="preserve">
+    <value>سعة الوزن</value>
+  </data>
+  <data name="Weight capacity (t)" xml:space="preserve">
+    <value>سعة الوزن (طن)</value>
+  </data>
+  <data name="Welcome back" xml:space="preserve">
+    <value>مرحبًا بعودتك</value>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>سحب</value>
+  </data>
+  <data name="Withdraw this submitted claim?" xml:space="preserve">
+    <value>هل تريد سحب هذه المطالبة المقدمة؟</value>
+  </data>
+  <data name="Work hours" xml:space="preserve">
+    <value>ساعات العمل</value>
+  </data>
+  <data name="Work hours saved" xml:space="preserve">
+    <value>تم حفظ ساعات العمل</value>
+  </data>
+  <data name="Work hours this month" xml:space="preserve">
+    <value>ساعات العمل هذا الشهر</value>
+  </data>
+  <data name="Work hours were not saved" xml:space="preserve">
+    <value>لم يتم حفظ ساعات العمل</value>
+  </data>
+  <data name="Work log" xml:space="preserve">
+    <value>سجل العمل</value>
+  </data>
+  <data name="Workspace" xml:space="preserve">
+    <value>مساحة العمل</value>
+  </data>
+  <data name="WORKSPACE" xml:space="preserve">
+    <value>مساحة العمل</value>
+  </data>
+  <data name="workspace" xml:space="preserve">
+    <value>مساحة العمل</value>
+  </data>
+  <data name="Yard" xml:space="preserve">
+    <value>الساحة</value>
+  </data>
+  <data name="Yard containers" xml:space="preserve">
+    <value>حاويات الساحة</value>
+  </data>
+  <data name="Yard location" xml:space="preserve">
+    <value>موقع الساحة</value>
+  </data>
+  <data name="Year built" xml:space="preserve">
+    <value>سنة البناء</value>
+  </data>
+  <data name="You cannot delete the account currently in use." xml:space="preserve">
+    <value>لا يمكنك حذف الحساب المستخدم حاليًا.</value>
+  </data>
+  <data name="Your account and customer details are stored with your SQL Server customer record." xml:space="preserve">
+    <value>تُخزّن بيانات حسابك وتفاصيل العميل في سجل العميل على SQL Server.</value>
+  </data>
+  <data name="Your account was saved to the shipping database." xml:space="preserve">
+    <value>تم حفظ حسابك في قاعدة بيانات الشحن.</value>
+  </data>
+  <data name="Your claim was saved and is visible to the fleet administrator." xml:space="preserve">
+    <value>تم حفظ مطالبتك وأصبحت مرئية لمسؤول الأسطول.</value>
+  </data>
+  <data name="Your customer and contact details were saved and reloaded from SQL Server." xml:space="preserve">
+    <value>تم حفظ تفاصيل العميل والاتصال وإعادة تحميلها من SQL Server.</value>
+  </data>
+  <data name="Your shipping workspace" xml:space="preserve">
+    <value>مساحة الشحن الخاصة بك</value>
+  </data>
+  <data name="Your username is used to sign in and cannot be changed here." xml:space="preserve">
+    <value>يُستخدم اسم المستخدم لتسجيل الدخول ولا يمكن تغييره هنا.</value>
+  </data>
+  <data name="Zone B · Row 14" xml:space="preserve">
+    <value>المنطقة ب · الصف 14</value>
+  </data>
+  <data name="{0} accounts" xml:space="preserve">
+    <value>{0} حسابات</value>
+  </data>
+  <data name="{0} bookings" xml:space="preserve">
+    <value>{0} حجوزات</value>
+  </data>
+  <data name="{0} change was not saved" xml:space="preserve">
+    <value>لم يتم حفظ التغيير على {0}</value>
+  </data>
+  <data name="{0} claims" xml:space="preserve">
+    <value>{0} مطالبات</value>
+  </data>
+  <data name="{0} invoices" xml:space="preserve">
+    <value>{0} فواتير</value>
+  </data>
+  <data name="{0} nautical miles" xml:space="preserve">
+    <value>{0} ميلًا بحريًا</value>
+  </data>
+  <data name="{0} overdue" xml:space="preserve">
+    <value>متأخر منذ {0}</value>
+  </data>
+  <data name="{0} ports" xml:space="preserve">
+    <value>{0} موانئ</value>
+  </data>
+  <data name="{0} records" xml:space="preserve">
+    <value>{0} سجلات</value>
+  </data>
+  <data name="{0} remaining" xml:space="preserve">
+    <value>متبقٍ {0}</value>
+  </data>
+  <data name="{0} results" xml:space="preserve">
+    <value>{0} نتائج</value>
+  </data>
+  <data name="{0} schedule" xml:space="preserve">
+    <value>جدول {0}</value>
+  </data>
+  <data name="{0} shipments" xml:space="preserve">
+    <value>{0} شحنات</value>
+  </data>
+  <data name="{0} vessels" xml:space="preserve">
+    <value>{0} سفن</value>
+  </data>
+  <data name="{0} voyages" xml:space="preserve">
+    <value>{0} رحلات</value>
+  </data>
+  <data name="{0} was not found" xml:space="preserve">
+    <value>لم يتم العثور على {0}</value>
+  </data>
+  <data name="{0}, {1} · arrivals, cargo handling, customs, container yard, and incidents for your assigned port." xml:space="preserve">
+    <value>{0}، {1} · الوصول ومناولة الشحنات والجمارك وساحة الحاويات والحوادث في الميناء المعيّن لك.</value>
+  </data>
+
+  <data name="Anchor-handling tug supply and offshore support vessel." xml:space="preserve">
+    <value>سفينة إمداد ودعم للأعمال البحرية ومناولة مراسي التثبيت.</value>
+  </data>
+  <data name="Cellular vessel for containerized cargo." xml:space="preserve">
+    <value>سفينة ذات خلايا مخصصة لنقل الحاويات.</value>
+  </data>
+  <data name="Dredging vessel supporting canal and harbor works." xml:space="preserve">
+    <value>سفينة تجريف لدعم أعمال القنوات والموانئ.</value>
+  </data>
+  <data name="Dry bulk vessel for grain, minerals, and raw materials." xml:space="preserve">
+    <value>سفينة بضائع سائبة جافة لنقل الحبوب والمعادن والمواد الخام.</value>
+  </data>
+  <data name="Harbor and coastal towing vessel." xml:space="preserve">
+    <value>قاطرة بحرية لأعمال السحب في الموانئ والمناطق الساحلية.</value>
+  </data>
+  <data name="Large tanker designed for crude petroleum cargo." xml:space="preserve">
+    <value>ناقلة كبيرة مصممة لنقل النفط الخام.</value>
+  </data>
+  <data name="Multipurpose vessel for breakbulk and project cargo." xml:space="preserve">
+    <value>سفينة متعددة الأغراض لنقل البضائع العامة وبضائع المشروعات.</value>
+  </data>
+  <data name="Oil products vessel with segregated liquid cargo tanks." xml:space="preserve">
+    <value>سفينة لنقل المنتجات النفطية مزودة بخزانات شحن سائلة مستقلة.</value>
+  </data>
+  <data name="Passenger vessel operating regional maritime services." xml:space="preserve">
+    <value>سفينة ركاب تُشغّل خدمات بحرية إقليمية.</value>
+  </data>
+  <data name="Roll-on roll-off vessel for vehicles and wheeled cargo." xml:space="preserve">
+    <value>عبّارة دحرجة لنقل المركبات والبضائع ذات العجلات.</value>
+  </data>
+  <data name="The field {0} is required." xml:space="preserve">
+    <value>الحقل {0} مطلوب.</value>
+  </data>
+  <data name="The field {0} must be at least {1}." xml:space="preserve">
+    <value>يجب ألا تقل قيمة الحقل {0} عن {1}.</value>
+  </data>
+  <data name="The field {0} must be no more than {1}." xml:space="preserve">
+    <value>يجب ألا تتجاوز قيمة الحقل {0} {1}.</value>
+  </data>
+  <data name="The field {0} must use increments of {1}." xml:space="preserve">
+    <value>يجب أن تكون قيمة الحقل {0} من مضاعفات {1}.</value>
+  </data>
+  <data name="Use a period or comma as the decimal separator." xml:space="preserve">
+    <value>استخدم النقطة أو الفاصلة للفصل العشري.</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Back to accounts" xml:space="preserve">
+    <value>العودة إلى الحسابات</value>
+  </data>
+  <data name="Back to requests" xml:space="preserve">
+    <value>العودة إلى الطلبات</value>
+  </data>
+  <data name="Booking and voyage" xml:space="preserve">
+    <value>الحجز والرحلة</value>
+  </data>
+  <data name="Booking cutoff" xml:space="preserve">
+    <value>الموعد النهائي للحجز</value>
+  </data>
+  <data name="Booking date" xml:space="preserve">
+    <value>تاريخ الحجز</value>
+  </data>
+  <data name="Booking history" xml:space="preserve">
+    <value>سجل الحجوزات</value>
+  </data>
+  <data name="Booking status" xml:space="preserve">
+    <value>حالة الحجز</value>
+  </data>
+  <data name="CUSTOMER OPERATIONS" xml:space="preserve">
+    <value>عمليات العملاء</value>
+  </data>
+  <data name="Cancellation fee" xml:space="preserve">
+    <value>رسوم الإلغاء</value>
+  </data>
+  <data name="Cargo and shipments" xml:space="preserve">
+    <value>البضائع والشحنات</value>
+  </data>
+  <data name="Cargo, dimensions, handling, and customs state linked to the customer's bookings." xml:space="preserve">
+    <value>البضائع والأبعاد والمعالجة والحالة الجمركية المرتبطة بحجوزات العميل.</value>
+  </data>
+  <data name="Claim descriptions and decisions are displayed as entered and stored." xml:space="preserve">
+    <value>تُعرض أوصاف المطالبات وقراراتها كما أُدخلت وخُزنت.</value>
+  </data>
+  <data name="Customer and company details linked to this request." xml:space="preserve">
+    <value>بيانات العميل والشركة المرتبطة بهذا الطلب.</value>
+  </data>
+  <data name="Customer booking requests will appear here after they are saved." xml:space="preserve">
+    <value>ستظهر طلبات حجز العملاء هنا بعد حفظها.</value>
+  </data>
+  <data name="Customs document" xml:space="preserve">
+    <value>مستند الجمارك</value>
+  </data>
+  <data name="Dated status history" xml:space="preserve">
+    <value>سجل الحالات المؤرّخة</value>
+  </data>
+  <data name="Due date" xml:space="preserve">
+    <value>تاريخ الاستحقاق</value>
+  </data>
+  <data name="Handled by" xml:space="preserve">
+    <value>تمت المعالجة بواسطة</value>
+  </data>
+  <data name="Incidents reported for cargo associated with this booking." xml:space="preserve">
+    <value>الحوادث المُبلّغ عنها للبضائع المرتبطة بهذا الحجز.</value>
+  </data>
+  <data name="Invoice amount, due dates, payment method, and recorded payment date." xml:space="preserve">
+    <value>مبلغ الفاتورة وتواريخ الاستحقاق وطريقة الدفع وتاريخ الدفع المسجل.</value>
+  </data>
+  <data name="Invoice and payment" xml:space="preserve">
+    <value>الفاتورة والدفع</value>
+  </data>
+  <data name="Invoice and recorded payment information for this booking." xml:space="preserve">
+    <value>الفاتورة ومعلومات الدفع المسجلة لهذا الحجز.</value>
+  </data>
+  <data name="Invoice status" xml:space="preserve">
+    <value>حالة الفاتورة</value>
+  </data>
+  <data name="Invoice unavailable" xml:space="preserve">
+    <value>الفاتورة غير متاحة</value>
+  </data>
+  <data name="Invoices and payments" xml:space="preserve">
+    <value>الفواتير والمدفوعات</value>
+  </data>
+  <data name="Last handled" xml:space="preserve">
+    <value>تاريخ آخر معالجة</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="No cargo claims" xml:space="preserve">
+    <value>لا توجد مطالبات بضائع</value>
+  </data>
+  <data name="No cargo details" xml:space="preserve">
+    <value>لا توجد تفاصيل للبضائع</value>
+  </data>
+  <data name="No cargo shipment is linked to this booking." xml:space="preserve">
+    <value>لا توجد شحنة بضائع مرتبطة بهذا الحجز.</value>
+  </data>
+  <data name="No claim is linked to this request." xml:space="preserve">
+    <value>لا توجد مطالبة مرتبطة بهذا الطلب.</value>
+  </data>
+  <data name="No customer bookings" xml:space="preserve">
+    <value>لا توجد حجوزات للعميل</value>
+  </data>
+  <data name="No customer claims" xml:space="preserve">
+    <value>لا توجد مطالبات للعميل</value>
+  </data>
+  <data name="No customer incidents" xml:space="preserve">
+    <value>لا توجد حوادث للعميل</value>
+  </data>
+  <data name="No customer invoices" xml:space="preserve">
+    <value>لا توجد فواتير للعميل</value>
+  </data>
+  <data name="No customer shipments" xml:space="preserve">
+    <value>لا توجد شحنات للعميل</value>
+  </data>
+  <data name="No dated activity" xml:space="preserve">
+    <value>لا يوجد نشاط مؤرّخ</value>
+  </data>
+  <data name="No dated status milestone is available for this customer." xml:space="preserve">
+    <value>لا تتوفر للعميل مراحل حالة مؤرّخة.</value>
+  </data>
+  <data name="No dated status milestone is available for this request." xml:space="preserve">
+    <value>لا تتوفر لهذا الطلب مراحل حالة مؤرّخة.</value>
+  </data>
+  <data name="No invoice record" xml:space="preserve">
+    <value>لا يوجد سجل فاتورة</value>
+  </data>
+  <data name="No invoice records are linked to this customer's bookings." xml:space="preserve">
+    <value>لا توجد فواتير مرتبطة بحجوزات هذا العميل.</value>
+  </data>
+  <data name="No port incident is linked to this request's shipments." xml:space="preserve">
+    <value>لا توجد حادثة ميناء مرتبطة بشحنات هذا الطلب.</value>
+  </data>
+  <data name="No requests yet" xml:space="preserve">
+    <value>لا توجد طلبات حتى الآن</value>
+  </data>
+  <data name="No resolution note" xml:space="preserve">
+    <value>لا توجد ملاحظة تسوية</value>
+  </data>
+  <data name="No shipment incidents" xml:space="preserve">
+    <value>لا توجد حوادث شحن</value>
+  </data>
+  <data name="No shipment records" xml:space="preserve">
+    <value>لا توجد سجلات شحن</value>
+  </data>
+  <data name="No shipment records are linked to this customer's bookings." xml:space="preserve">
+    <value>لا توجد سجلات شحن مرتبطة بحجوزات هذا العميل.</value>
+  </data>
+  <data name="No shipment-linked incidents are recorded for this customer." xml:space="preserve">
+    <value>لا توجد حوادث مرتبطة بشحنات هذا العميل.</value>
+  </data>
+  <data name="Not provided" xml:space="preserve">
+    <value>غير متوفر</value>
+  </data>
+  <data name="Open customer profile" xml:space="preserve">
+    <value>فتح ملف العميل</value>
+  </data>
+  <data name="Open request" xml:space="preserve">
+    <value>فتح الطلب</value>
+  </data>
+  <data name="Pagination" xml:space="preserve">
+    <value>ترقيم الصفحات</value>
+  </data>
+  <data name="Payment date" xml:space="preserve">
+    <value>تاريخ الدفع</value>
+  </data>
+  <data name="Payment status" xml:space="preserve">
+    <value>حالة الدفع</value>
+  </data>
+  <data name="Port incidents linked to the customer's shipment records." xml:space="preserve">
+    <value>حوادث الميناء المرتبطة بسجلات شحن العميل.</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Read-only customer contact, booking, shipment, invoice, claim, and incident history." xml:space="preserve">
+    <value>بيانات اتصال العميل وسجل الحجوزات والشحنات والفواتير والمطالبات والحوادث للقراءة فقط.</value>
+  </data>
+  <data name="Ready for loading" xml:space="preserve">
+    <value>جاهز للتحميل</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>تاريخ الاستلام</value>
+  </data>
+  <data name="Recorded operational milestones across this customer's bookings." xml:space="preserve">
+    <value>المراحل التشغيلية المسجلة عبر حجوزات هذا العميل.</value>
+  </data>
+  <data name="Recorded operational milestones related to this booking." xml:space="preserve">
+    <value>المراحل التشغيلية المسجلة المرتبطة بهذا الحجز.</value>
+  </data>
+  <data name="Reported by" xml:space="preserve">
+    <value>أُبلغ عنه بواسطة</value>
+  </data>
+  <data name="Request dates, route, vessel, and current status." xml:space="preserve">
+    <value>تواريخ الطلب والمسار والسفينة والحالة الحالية.</value>
+  </data>
+  <data name="Request details" xml:space="preserve">
+    <value>تفاصيل الطلب</value>
+  </data>
+  <data name="Request queue" xml:space="preserve">
+    <value>قائمة الطلبات</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>الطلبات</value>
+  </data>
+  <data name="Requests and account details are loaded live from SQL Server." xml:space="preserve">
+    <value>تُحمّل الطلبات وبيانات الحساب مباشرةً من SQL Server.</value>
+  </data>
+  <data name="Resolution" xml:space="preserve">
+    <value>التسوية</value>
+  </data>
+  <data name="Review cargo claims" xml:space="preserve">
+    <value>مراجعة مطالبات البضائع</value>
+  </data>
+  <data name="Review every customer booking and its linked cargo, invoice, and claim records." xml:space="preserve">
+    <value>راجع حجوزات العملاء وسجلات البضائع والفواتير والمطالبات المرتبطة بها.</value>
+  </data>
+  <data name="Save booking status" xml:space="preserve">
+    <value>حفظ حالة الحجز</value>
+  </data>
+  <data name="Save shipment status" xml:space="preserve">
+    <value>حفظ حالة الشحنة</value>
+  </data>
+  <data name="Shipment details and customs status are read from the request records." xml:space="preserve">
+    <value>تُقرأ تفاصيل الشحنة وحالتها الجمركية من سجلات الطلب.</value>
+  </data>
+  <data name="Shipment history" xml:space="preserve">
+    <value>سجل الشحنات</value>
+  </data>
+  <data name="Shipment not linked" xml:space="preserve">
+    <value>الشحنة غير مرتبطة</value>
+  </data>
+  <data name="Shipment status" xml:space="preserve">
+    <value>حالة الشحنة</value>
+  </data>
+  <data name="Shipment-linked incidents" xml:space="preserve">
+    <value>الحوادث المرتبطة بالشحنات</value>
+  </data>
+  <data name="Submitted descriptions, current claim states, and recorded resolution details." xml:space="preserve">
+    <value>الأوصاف المقدمة وحالات المطالبات الحالية وتفاصيل التسوية المسجلة.</value>
+  </data>
+  <data name="The existing 20-table schema stores current statuses and selected event dates; it does not retain every status transition. This timeline shows only dated milestones available in SQL Server." xml:space="preserve">
+    <value>يخزن المخطط الحالي المكوّن من 20 جدولاً الحالات الراهنة وتواريخ أحداث محددة، ولا يحتفظ بكل تغيّر للحالة. يعرض هذا التسلسل الزمني المراحل المؤرّخة المتاحة في SQL Server فقط.</value>
+  </data>
+  <data name="This customer does not have any booking records." xml:space="preserve">
+    <value>لا توجد سجلات حجز لهذا العميل.</value>
+  </data>
+  <data name="This customer does not have any cargo claim records." xml:space="preserve">
+    <value>لا توجد سجلات مطالبات بضائع لهذا العميل.</value>
+  </data>
+  <data name="This profile is read-only. User-entered names, addresses, descriptions, and notes are shown as stored." xml:space="preserve">
+    <value>هذا الملف للقراءة فقط. تُعرض الأسماء والعناوين والأوصاف والملاحظات التي أدخلها المستخدم كما خُزنت.</value>
+  </data>
+  <data name="Update booking status" xml:space="preserve">
+    <value>تحديث حالة الحجز</value>
+  </data>
+  <data name="View profile" xml:space="preserve">
+    <value>عرض الملف الشخصي</value>
+  </data>
+  <data name="View requests" xml:space="preserve">
+    <value>عرض الطلبات</value>
+  </data>
+  <data name="Voyage and vessel" xml:space="preserve">
+    <value>الرحلة والسفينة</value>
+  </data>
+  <data name="Voyage selections, cargo summaries, and current booking state." xml:space="preserve">
+    <value>اختيارات الرحلة وملخصات البضائع وحالة الحجز الحالية.</value>
+  </data>
+  <data name="tonnes" xml:space="preserve">
+    <value>طن</value>
+  </data>
+  <data name="An invoice is not linked to this booking." xml:space="preserve">
+    <value>لا توجد فاتورة مرتبطة بهذا الحجز.</value>
+  </data>
+  <data name="Review the customer, voyage, cargo, invoice, claims, and persisted activity for this booking." xml:space="preserve">
+    <value>راجع العميل والرحلة والبضائع والفاتورة والمطالبات والنشاط المحفوظ لهذا الحجز.</value>
+  </data>
+  <data name="A paid booking cannot be cancelled because the schema has no refund transaction record." xml:space="preserve">
+    <value>لا يمكن إلغاء حجز مدفوع لأن المخطط لا يتضمن سجلاً لعملية استرداد.</value>
+  </data>
+  <data name="Booking status updated" xml:space="preserve">
+    <value>تم تحديث حالة الحجز</value>
+  </data>
+  <data name="Booking status was not updated" xml:space="preserve">
+    <value>لم يتم تحديث حالة الحجز</value>
+  </data>
+  <data name="Choose a supported booking state." xml:space="preserve">
+    <value>اختر حالة حجز مدعومة.</value>
+  </data>
+  <data name="Choose a supported customs state." xml:space="preserve">
+    <value>اختر حالة جمركية مدعومة.</value>
+  </data>
+  <data name="Choose a supported shipment state." xml:space="preserve">
+    <value>اختر حالة شحنة مدعومة.</value>
+  </data>
+  <data name="Customer account was not confirmed" xml:space="preserve">
+    <value>لم يتم تأكيد حساب العميل</value>
+  </data>
+  <data name="Return to request details" xml:space="preserve">
+    <value>العودة إلى تفاصيل الطلب</value>
+  </data>
+  <data name="Shipment status updated" xml:space="preserve">
+    <value>تم تحديث حالة الشحنة</value>
+  </data>
+  <data name="Shipment status was not saved" xml:space="preserve">
+    <value>لم يتم حفظ حالة الشحنة</value>
+  </data>
+  <data name="Shipment status was not updated" xml:space="preserve">
+    <value>لم يتم تحديث حالة الشحنة</value>
+  </data>
+  <data name="SQL Server did not return the linked customer and user profile after saving. Reload the workspace before retrying." xml:space="preserve">
+    <value>لم يُعِد SQL Server ملف العميل والمستخدم المرتبطين بعد الحفظ. أعد تحميل مساحة العمل قبل إعادة المحاولة.</value>
+  </data>
+  <data name="SQL Server returned an unlinked Customer and User record. Reload the account list before retrying." xml:space="preserve">
+    <value>أعاد SQL Server سجلَي عميل ومستخدم غير مرتبطين. أعد تحميل قائمة الحسابات قبل إعادة المحاولة.</value>
+  </data>
+  <data name="The booking status was committed and reloaded from SQL Server." xml:space="preserve">
+    <value>تم تثبيت حالة الحجز وإعادة تحميلها من SQL Server.</value>
+  </data>
+  <data name="The linked User and Customer records were committed and reloaded from SQL Server." xml:space="preserve">
+    <value>تم تثبيت سجلَي المستخدم والعميل المرتبطين وإعادة تحميلهما من SQL Server.</value>
+  </data>
+  <data name="The shipment and customs statuses were committed and reloaded from SQL Server." xml:space="preserve">
+    <value>تم تثبيت حالتي الشحنة والجمارك وإعادة تحميلهما من SQL Server.</value>
+  </data>
+  <data name="Your customer and contact details were committed and reloaded from SQL Server." xml:space="preserve">
+    <value>تم تثبيت بيانات العميل والاتصال وإعادة تحميلها من SQL Server.</value>
+  </data>
+  <data name="Booking request received" xml:space="preserve">
+    <value>تم استلام طلب الحجز</value>
+  </data>
+  <data name="Invoice issued" xml:space="preserve">
+    <value>تم إصدار الفاتورة</value>
+  </data>
+  <data name="Shipment status recorded" xml:space="preserve">
+    <value>تم تسجيل حالة الشحنة</value>
+  </data>
+  <data name="Claim decision recorded" xml:space="preserve">
+    <value>تم تسجيل قرار المطالبة</value>
+  </data>
+  <data name="Shipment incident reported" xml:space="preserve">
+    <value>تم الإبلاغ عن حادثة شحن</value>
+  </data>
+  <data name="Alexandria" xml:space="preserve">
+    <value>الإسكندرية</value>
+  </data>
+  <data name="Damietta" xml:space="preserve">
+    <value>دمياط</value>
+  </data>
+  <data name="East Port Said" xml:space="preserve">
+    <value>شرق بورسعيد</value>
+  </data>
+  <data name="Dekheila" xml:space="preserve">
+    <value>الدخيلة</value>
+  </data>
+  <data name="Abu Qir" xml:space="preserve">
+    <value>أبو قير</value>
+  </data>
+  <data name="Port Said" xml:space="preserve">
+    <value>بورسعيد</value>
+  </data>
+  <data name="Safaga" xml:space="preserve">
+    <value>سفاجا</value>
+  </data>
+  <data name="Sokhna" xml:space="preserve">
+    <value>السخنة</value>
+  </data>
+  <data name="Arish" xml:space="preserve">
+    <value>العريش</value>
+  </data>
+  <data name="Adabiya" xml:space="preserve">
+    <value>الأدبية</value>
+  </data>
+  <data name="Suez" xml:space="preserve">
+    <value>السويس</value>
+  </data>
+  <data name="Hurghada" xml:space="preserve">
+    <value>الغردقة</value>
+  </data>
+  <data name="Sharm El Sheikh" xml:space="preserve">
+    <value>شرم الشيخ</value>
+  </data>
+  <data name="Petroleum Basin" xml:space="preserve">
+    <value>حوض البترول</value>
+  </data>
+  <data name="Piraeus" xml:space="preserve">
+    <value>بيرايوس</value>
+  </data>
+  <data name="Rotterdam" xml:space="preserve">
+    <value>روتردام</value>
+  </data>
+  <data name="Jeddah" xml:space="preserve">
+    <value>جدة</value>
+  </data>
+  <data name="Alexandria to Piraeus" xml:space="preserve">
+    <value>الإسكندرية إلى بيرايوس</value>
+  </data>
+  <data name="Damietta to Rotterdam" xml:space="preserve">
+    <value>دمياط إلى روتردام</value>
+  </data>
+  <data name="Port Said to Jeddah" xml:space="preserve">
+    <value>بورسعيد إلى جدة</value>
+  </data>
+  <data name="Alexandria to Damietta" xml:space="preserve">
+    <value>الإسكندرية إلى دمياط</value>
+  </data>
+  <data name="Port Said to Suez" xml:space="preserve">
+    <value>بورسعيد إلى السويس</value>
+  </data>
+  <data name="Sokhna to Safaga" xml:space="preserve">
+    <value>السخنة إلى سفاجا</value>
+  </data>
+  <data name="Damietta to Sokhna" xml:space="preserve">
+    <value>دمياط إلى السخنة</value>
+  </data>
+  <data name="Alexandria to Port Said" xml:space="preserve">
+    <value>الإسكندرية إلى بورسعيد</value>
+  </data>
+  <data name="{0} requests" xml:space="preserve">
+    <value>عدد الطلبات: {0}</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>الصفحة {0} من {1}</value>
+  </data>
+  <data name="{0} incidents" xml:space="preserve">
+    <value>عدد الحوادث: {0}</value>
+  </data>
+  <data name="{0} containers" xml:space="preserve">
+    <value>عدد الحاويات: {0}</value>
+  </data>
+</root>
