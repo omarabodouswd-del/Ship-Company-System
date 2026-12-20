@@ -1,0 +1,6 @@
+@model KpiCardViewModel
+<article class="kpi-card tone-@Model.Tone">
+    <span class="kpi-label">@T[Model.Label]</span>
+    <strong class="kpi-value">@Model.Value</strong>
+    <span class="kpi-detail">@T[Model.Detail]</span>
+</article>
