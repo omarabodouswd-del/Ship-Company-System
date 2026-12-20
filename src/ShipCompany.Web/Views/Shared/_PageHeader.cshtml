@@ -1,0 +1,13 @@
+@model PageHeaderViewModel
+<div class="page-header">
+    @if (!string.IsNullOrWhiteSpace(Model.Eyebrow))
+    {
+        <span class="eyebrow">@T[Model.Eyebrow]</span>
+    }
+    <div class="page-header-row">
+        <div>
+            <h2>@T[Model.Title]</h2>
+            <p>@T[Model.Subtitle]</p>
+        </div>
+    </div>
+</div>
