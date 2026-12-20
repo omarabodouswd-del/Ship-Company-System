@@ -1,0 +1,140 @@
+@model AccountsWorkspace
+@{
+    ViewData["Title"] = "Accounts & access";
+    ViewData["Breadcrumb"] = "Administration";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "IDENTITY & ACCESS", Title = "Accounts & access", Subtitle = "Create role-specific accounts and manage profile details. Passwords are stored as BCrypt hashes." })
+<div class="content-grid">
+    <section class="surface-card span-5">
+        <div class="section-heading"><div><h3>@T["Create account"]</h3><p>@T["The initial administrator is provisioned only from environment variables."]</p></div></div>
+        <form asp-action="SaveAccount" method="post">
+            <div class="form-grid">
+                <div class="form-field"><label>@T["Role"]</label><select name="Role" class="form-select" required><option value="Admin">@T["Admin"]</option><option value="Customer">@T["Customer"]</option><option value="PortAgent">@T["Port Agent"]</option><option value="CrewManager">@T["Crew Manager"]</option></select></div>
+                <div class="form-field"><label>@T["Username"]</label><input name="Username" class="form-control" maxlength="80" required dir="auto"></div>
+                <div class="form-field"><label>@T["Full name"]</label><input name="FullName" class="form-control" maxlength="150" required dir="auto"></div>
+                <div class="form-field"><label>@T["Email"]</label><input name="Email" type="email" class="form-control" maxlength="254" required dir="auto"></div>
+                <div class="form-field"><label>@T["Phone"]</label><input name="Phone" type="tel" class="form-control" maxlength="30" dir="auto"></div>
+                <div class="form-field"><label>@T["Initial password"]</label><input name="Password" type="password" class="form-control" minlength="12" autocomplete="new-password" required></div>
+                <div class="form-field"><label>@T["Customer type"]</label><select name="CustomerType" class="form-select"><option value="Individual">@T["Individual"]</option><option value="Company">@T["Company"]</option></select></div>
+                <div class="form-field"><label>@T["Company name"]</label><input name="CompanyName" class="form-control" maxlength="150" dir="auto"></div>
+                <div class="form-field"><label>@T["Tax number"]</label><input name="TaxNumber" class="form-control" maxlength="40" dir="auto"></div>
+                <div class="form-field"><label>@T["Street"]</label><input name="Street" class="form-control" maxlength="120" dir="auto"></div>
+                <div class="form-field"><label>@T["City"]</label><input name="City" class="form-control" maxlength="80" dir="auto"></div>
+                <div class="form-field"><label>@T["Country"]</label><input name="Country" class="form-control" maxlength="80" dir="auto"></div>
+                <div class="form-field"><label>@T["Port assignment"]</label><select name="PortID" class="form-select"><option value="">@T["Select port for port agent"]</option>@foreach (var port in Model.Ports){<option value="@port.PortID">@port.Name · @port.Country</option>}</select></div>
+                <div class="form-field"><label>@T["Job title"]</label><input name="JobTitle" class="form-control" maxlength="80" dir="auto"></div>
+                <div class="form-field"><label>@T["Shift"]</label><select name="ShiftType" class="form-select"><option value="Day">@T["Day"]</option><option value="Night">@T["Night"]</option><option value="Rotating">@T["Rotating"]</option></select></div>
+                <div class="form-field"><label>@T["Agent start date"]</label><input name="StartDate" type="date" class="form-control"></div>
+                <div class="form-field"><label>@T["Department"]</label><input name="Department" class="form-control" maxlength="100" dir="auto"></div>
+                <div class="form-field"><label>@T["Office location"]</label><input name="OfficeLocation" class="form-control" maxlength="120" dir="auto"></div>
+            </div>
+            <p class="form-text mt-3">@T["Only fields belonging to the selected role are saved."]</p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">@T["Create account"]</button></div>
+        </form>
+    </section>
+    <section class="surface-card span-7">
+        <div class="section-heading"><div><h3>@T["Account directory"]</h3><p>@T["Role and contact details are queried from user super-entity and sub-entity tables."]</p></div><span class="status-pill info">@T["{0} accounts", Model.Accounts.Count]</span></div>
+        @if (Model.Accounts.Count == 0)
+        {
+            @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No account records", Message = "Provision the initial administrator through environment variables to begin account management." })
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table align-middle">
+                <thead><tr><th>@T["Account"]</th><th>@T["Role"]</th><th>@T["Contact"]</th><th>@T["Actions"]</th></tr></thead>
+                <tbody>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <tr>
+                            <td><strong>@account.FullName</strong><span class="table-subtext">@account.Username</span></td>
+                            <td><span class="status-pill info">@T[account.Role]</span>@if (account.IsFirstAdmin){<span class="table-subtext">@T["First administrator"]</span>}</td>
+                            <td>@account.Email<span class="table-subtext">@account.Phone</span></td>
+                            <td>
+                                <div class="table-actions account-directory-actions">
+                                    @if (account.Role == "Customer")
+                                    {
+                                        <a class="btn btn-outline-primary btn-sm" asp-action="CustomerProfile" asp-route-customerId="@account.UserID">@T["View profile"]</a>
+                                    }
+                                    <details class="inline-edit account-edit-details">
+                                        <summary>@T["Edit account"]</summary>
+                                        <form asp-action="SaveAccount" method="post" id="account-edit-@account.UserID" class="account-edit-form">
+                                            <input type="hidden" name="UserID" value="@account.UserID">
+                                            <input type="hidden" name="Role" value="@account.Role">
+                                            <div class="account-edit-grid">
+                                                <div class="form-field"><label for="account-username-@account.UserID">@T["Username"]</label><input id="account-username-@account.UserID" name="Username" value="@account.Username" class="form-control" required dir="auto"></div>
+                                                <div class="form-field"><label for="account-full-name-@account.UserID">@T["Full name"]</label><input id="account-full-name-@account.UserID" name="FullName" value="@account.FullName" class="form-control" required dir="auto"></div>
+                                                <div class="form-field"><label for="account-email-@account.UserID">@T["Email"]</label><input id="account-email-@account.UserID" name="Email" type="email" value="@account.Email" class="form-control" required dir="auto"></div>
+                                                <div class="form-field"><label for="account-phone-@account.UserID">@T["Phone"]</label><input id="account-phone-@account.UserID" name="Phone" value="@account.Phone" class="form-control" dir="auto"></div>
+                                            </div>
+                                            @if (account.Role == "Customer")
+                                            {
+                                                <fieldset class="account-role-fields">
+                                                    <legend>@T["Customer details"]</legend>
+                                                    <div class="account-edit-grid">
+                                                        <div class="form-field"><label for="account-customer-type-@account.UserID">@T["Customer type"]</label><select id="account-customer-type-@account.UserID" name="CustomerType" class="form-select"><option value="Individual" selected="@(account.CustomerType == "Individual" ? "selected" : null)">@T["Individual"]</option><option value="Company" selected="@(account.CustomerType == "Company" ? "selected" : null)">@T["Company"]</option></select></div>
+                                                        <div class="form-field"><label for="account-company-name-@account.UserID">@T["Company name"]</label><input id="account-company-name-@account.UserID" name="CompanyName" value="@account.CompanyName" class="form-control" dir="auto"></div>
+                                                        <div class="form-field"><label for="account-tax-number-@account.UserID">@T["Tax number"]</label><input id="account-tax-number-@account.UserID" name="TaxNumber" value="@account.TaxNumber" class="form-control" dir="auto"></div>
+                                                        <div class="form-field"><label for="account-street-@account.UserID">@T["Street"]</label><input id="account-street-@account.UserID" name="Street" value="@account.Street" class="form-control" dir="auto"></div>
+                                                        <div class="form-field"><label for="account-city-@account.UserID">@T["City"]</label><input id="account-city-@account.UserID" name="City" value="@account.City" class="form-control" dir="auto"></div>
+                                                        <div class="form-field"><label for="account-country-@account.UserID">@T["Country"]</label><input id="account-country-@account.UserID" name="Country" value="@account.Country" class="form-control" dir="auto"></div>
+                                                    </div>
+                                                </fieldset>
+                                            }
+                                            @if (account.Role == "PortAgent")
+                                            {
+                                                <fieldset class="account-role-fields">
+                                                    <legend>@T["Port agent details"]</legend>
+                                                    <div class="account-edit-grid">
+                                                        <div class="form-field"><label for="account-port-@account.UserID">@T["Port assignment"]</label><select id="account-port-@account.UserID" name="PortID" class="form-select">@foreach (var port in Model.Ports){<option value="@port.PortID" selected="@(port.PortID == account.PortID ? "selected" : null)">@port.Name · @port.Country</option>}</select></div>
+                                                        <div class="form-field"><label for="account-job-title-@account.UserID">@T["Job title"]</label><input id="account-job-title-@account.UserID" name="JobTitle" value="@account.JobTitle" class="form-control" dir="auto"></div>
+                                                        <div class="form-field"><label for="account-shift-@account.UserID">@T["Shift"]</label><select id="account-shift-@account.UserID" name="ShiftType" class="form-select"><option selected="@(account.ShiftType == "Day" ? "selected" : null)" value="Day">@T["Day"]</option><option selected="@(account.ShiftType == "Night" ? "selected" : null)" value="Night">@T["Night"]</option><option selected="@(account.ShiftType == "Rotating" ? "selected" : null)" value="Rotating">@T["Rotating"]</option></select></div>
+                                                        <div class="form-field"><label for="account-start-date-@account.UserID">@T["Start date"]</label><input id="account-start-date-@account.UserID" name="StartDate" type="date" value="@(account.StartDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" class="form-control"></div>
+                                                    </div>
+                                                </fieldset>
+                                            }
+                                            @if (account.Role == "CrewManager")
+                                            {
+                                                <fieldset class="account-role-fields">
+                                                    <legend>@T["Crew manager details"]</legend>
+                                                    <div class="account-edit-grid">
+                                                        <div class="form-field"><label for="account-department-@account.UserID">@T["Department"]</label><input id="account-department-@account.UserID" name="Department" value="@account.Department" class="form-control" dir="auto"></div>
+                                                        <div class="form-field"><label for="account-office-location-@account.UserID">@T["Office location"]</label><input id="account-office-location-@account.UserID" name="OfficeLocation" value="@account.OfficeLocation" class="form-control" dir="auto"></div>
+                                                    </div>
+                                                </fieldset>
+                                            }
+                                        </form>
+                                        <div class="account-edit-actions">
+                                            <button class="btn btn-primary btn-sm" type="submit" form="account-edit-@account.UserID">@T["Save account"]</button>
+                                            @if (!account.IsFirstAdmin)
+                                            {
+                                                <form asp-action="DeleteAccount" method="post" class="account-delete-form" data-confirm="@T["Delete this account? Linked operational records may prevent removal."]">
+                                                    <input type="hidden" name="userId" value="@account.UserID">
+                                                    <button class="btn btn-danger btn-sm" type="submit">@T["Delete account"]</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </details>
+                                    <details class="inline-edit account-reset-details">
+                                        <summary>@T["Reset password"]</summary>
+                                        <form asp-action="ResetAccountPassword" method="post" class="stack-16" data-confirm="@T["Reset the password for this account? The new password will not be shown again."]">
+                                            <input type="hidden" name="UserID" value="@account.UserID">
+                                            <div class="form-field">
+                                                <label for="reset-password-@account.UserID">@T["New password"]</label>
+                                                <input id="reset-password-@account.UserID" name="NewPassword" type="password" class="form-control" minlength="12" maxlength="100" autocomplete="new-password" required>
+                                            </div>
+                                            <div class="form-field">
+                                                <label for="reset-password-confirm-@account.UserID">@T["Confirm new password"]</label>
+                                                <input id="reset-password-confirm-@account.UserID" name="ConfirmPassword" type="password" class="form-control" minlength="12" maxlength="100" autocomplete="new-password" required>
+                                            </div>
+                                            <button class="btn btn-primary btn-sm" type="submit">@T["Reset password"]</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table></div>
+        }
+    </section>
+</div>
