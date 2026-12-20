@@ -1,0 +1,179 @@
+@model AdminCustomerProfileViewModel
+@{
+    ViewData["Title"] = "Customer profile";
+    ViewData["Breadcrumb"] = "Customer profile";
+}
+@await Html.PartialAsync("_PageHeader", new PageHeaderViewModel { Eyebrow = "CUSTOMER OPERATIONS", Title = "Customer profile", Subtitle = "Read-only customer contact, booking, shipment, invoice, claim, and incident history." })
+<div class="request-detail-actions">
+    <a class="btn btn-outline-secondary" asp-action="Accounts">@T["Back to accounts"]</a>
+    <a class="btn btn-outline-primary" asp-action="Requests">@T["View requests"]</a>
+</div>
+<section class="surface-card customer-profile-summary mb-4">
+    <div class="section-heading">
+        <div><span class="eyebrow">@T["Customer profile"]</span><h2 dir="auto">@Model.FullName</h2><p dir="auto">@Model.Username · @Model.Email</p></div>
+        <span class="status-pill info">@T[Model.CustomerType]</span>
+    </div>
+    <dl class="record-details">
+        <div><dt>@T["Phone"]</dt><dd dir="auto">@(Model.Phone ?? T["Not provided"].Value)</dd></div>
+        <div><dt>@T["Company name"]</dt><dd dir="auto">@(Model.CompanyName ?? T["Not provided"].Value)</dd></div>
+        <div><dt>@T["Tax number"]</dt><dd dir="auto">@(Model.TaxNumber ?? T["Not provided"].Value)</dd></div>
+        <div><dt>@T["Street"]</dt><dd dir="auto">@(Model.Street ?? T["Not provided"].Value)</dd></div>
+        <div><dt>@T["City"]</dt><dd dir="auto">@(Model.City ?? T["Not provided"].Value)</dd></div>
+        <div><dt>@T["Country"]</dt><dd dir="auto">@(Model.Country ?? T["Not provided"].Value)</dd></div>
+    </dl>
+    <p class="small-note">@T["This profile is read-only. User-entered names, addresses, descriptions, and notes are shown as stored."]</p>
+</section>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Booking history"]</h3><p>@T["Voyage selections, cargo summaries, and current booking state."]</p></div><span class="status-pill info">@T["{0} bookings", Model.Bookings.Count]</span></div>
+    @if (Model.Bookings.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No customer bookings", Message = "This customer does not have any booking records." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Route and vessel"]</th><th>@T["Cargo"]</th><th>@T["Departure"]</th><th>@T["Booking status"]</th><th>@T["Invoice status"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @foreach (var booking in Model.Bookings)
+                {
+                    var bookingTone = booking.BookingStatus is "Confirmed" or "Completed" ? "good" : booking.BookingStatus == "Cancelled" ? "bad" : "info";
+                    <tr>
+                        <td dir="auto"><strong>@T.DisplaySeededRouteName(booking.RouteID, booking.OriginPortID, booking.DestinationPortID, booking.RouteName)</strong><span class="table-subtext">@T.DisplaySeededPortName(booking.OriginPortID, booking.OriginPortName) @T["to"] @T.DisplaySeededPortName(booking.DestinationPortID, booking.DestinationPortName)</span><span class="table-subtext">@booking.VesselName · @booking.OperatorCompany</span></td>
+                        <td dir="auto">@string.Join(", ", booking.CargoTypes)<span class="table-subtext">@T["{0} shipments", booking.ShipmentCount]</span></td>
+                        <td>@booking.DepartureDate.ToString("g")</td>
+                        <td><span class="status-pill @bookingTone">@T[booking.BookingStatus]</span></td>
+                        <td>@if (booking.InvoiceStatus is null){<span class="status-pill warn">@T["Invoice unavailable"]</span>}else{<span class="status-pill @(booking.InvoiceStatus == "Paid" ? "good" : booking.InvoiceStatus == "Overdue" ? "bad" : "warn")">@T[booking.InvoiceStatus]</span>}</td>
+                        <td><a class="btn btn-outline-primary btn-sm" asp-action="RequestDetails" asp-route-bookingId="@booking.BookingID">@T["Open request"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Shipment history"]</h3><p>@T["Cargo, dimensions, handling, and customs state linked to the customer's bookings."]</p></div><span class="status-pill info">@T["{0} shipments", Model.Shipments.Count]</span></div>
+    @if (Model.Shipments.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No customer shipments", Message = "No shipment records are linked to this customer's bookings." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Cargo"]</th><th>@T["Route and vessel"]</th><th>@T["Weight"] / @T["Volume"]</th><th>@T["Shipment status"]</th><th>@T["Customs status"]</th><th>@T["Last handled"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @foreach (var shipment in Model.Shipments)
+                {
+                    var shipmentTone = shipment.Status is "Delivered" or "Unloaded" ? "good" : shipment.Status is "Delayed" or "Damaged" ? "bad" : "info";
+                    <tr>
+                        <td dir="auto"><strong>@shipment.CargoType</strong><span class="table-subtext">@T["{0} containers", shipment.ContainerCount]</span></td>
+                        <td dir="auto"><strong>@T.DisplaySeededRouteName(shipment.RouteID, shipment.OriginPortID, shipment.DestinationPortID, shipment.RouteName)</strong><span class="table-subtext">@T.DisplaySeededPortName(shipment.OriginPortID, shipment.OriginPortName) @T["to"] @T.DisplaySeededPortName(shipment.DestinationPortID, shipment.DestinationPortName)</span><span class="table-subtext">@shipment.VesselName · @shipment.DepartureDate.ToString("d")</span></td>
+                        <td dir="ltr">@shipment.Weight.ToString("N2") t<span class="table-subtext">@shipment.Volume.ToString("N2") m³</span></td>
+                        <td><span class="status-pill @shipmentTone">@T[shipment.Status]</span></td>
+                        <td><span class="status-pill @(shipment.CustomsStatus == "Cleared" ? "good" : shipment.CustomsStatus == "Held" ? "bad" : "warn")">@T[shipment.CustomsStatus]</span></td>
+                        <td>@(shipment.HandledOn?.ToString("d") ?? T["Not recorded"].Value)</td>
+                        <td><a class="btn btn-outline-primary btn-sm" asp-action="RequestDetails" asp-route-bookingId="@shipment.BookingID">@T["Open request"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Invoices and payments"]</h3><p>@T["Invoice amount, due dates, payment method, and recorded payment date."]</p></div><span class="status-pill info">@T["{0} invoices", Model.Invoices.Count]</span></div>
+    @if (Model.Invoices.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No customer invoices", Message = "No invoice records are linked to this customer's bookings." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Amount"]</th><th>@T["Issue date"]</th><th>@T["Due date"]</th><th>@T["Payment status"]</th><th>@T["Payment method"]</th><th>@T["Payment date"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @foreach (var invoice in Model.Invoices)
+                {
+                    <tr>
+                        <td dir="ltr">@invoice.Amount.ToString("N2")</td><td>@invoice.IssueDate.ToString("d")</td><td>@invoice.DueDate.ToString("d")</td>
+                        <td><span class="status-pill @(invoice.PaymentStatus == "Paid" ? "good" : invoice.PaymentStatus == "Overdue" ? "bad" : "warn")">@T[invoice.PaymentStatus]</span></td>
+                        <td>@(invoice.PaymentMethod is null ? T["Not recorded"].Value : T[invoice.PaymentMethod].Value)</td>
+                        <td>@(invoice.PaymentDate?.ToString("d") ?? T["Not recorded"].Value)</td>
+                        <td><a class="btn btn-outline-primary btn-sm" asp-action="RequestDetails" asp-route-bookingId="@invoice.BookingID">@T["Open request"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Cargo claims"]</h3><p>@T["Submitted descriptions, current claim states, and recorded resolution details."]</p></div><span class="status-pill info">@T["{0} claims", Model.Claims.Count]</span></div>
+    @if (Model.Claims.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No customer claims", Message = "This customer does not have any cargo claim records." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Claim"]</th><th>@T["Submitted"]</th><th>@T["Status"]</th><th>@T["Resolution"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @foreach (var claim in Model.Claims)
+                {
+                    <tr id="customer-claim-@claim.ClaimID">
+                        <td dir="auto"><strong>@T[claim.ClaimType]</strong><span class="table-subtext">@claim.CargoType · @claim.Description</span></td>
+                        <td>@claim.ClaimDate.ToString("d")</td>
+                        <td><span class="status-pill @(claim.Status is "Approved" or "Resolved" ? "good" : claim.Status == "Rejected" ? "bad" : "warn")">@T[claim.Status]</span>@if (claim.ResolvedOn.HasValue){<span class="table-subtext">@claim.ResolvedOn.Value.ToString("d")</span>}</td>
+                        <td dir="auto">@(claim.Resolution ?? T["No resolution note"].Value)<span class="table-subtext">@(claim.ResolvedBy ?? T["Not assigned"].Value)</span></td>
+                        <td><a class="btn btn-outline-primary btn-sm" asp-action="RequestDetails" asp-route-bookingId="@claim.BookingID">@T["Open request"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Shipment-linked incidents"]</h3><p>@T["Port incidents linked to the customer's shipment records."]</p></div><span class="status-pill info">@T["{0} incidents", Model.Incidents.Count]</span></div>
+    @if (Model.Incidents.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No customer incidents", Message = "No shipment-linked incidents are recorded for this customer." })
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>@T["Incident"]</th><th>@T["Cargo"]</th><th>@T["Port"]</th><th>@T["Date"]</th><th>@T["Severity"]</th><th>@T["Reported by"]</th><th>@T["Actions"]</th></tr></thead>
+            <tbody>
+                @foreach (var incident in Model.Incidents)
+                {
+                    <tr>
+                        <td dir="auto"><strong>@incident.IncidentType</strong><span class="table-subtext">@incident.Description</span></td>
+                        <td dir="auto">@(incident.CargoType ?? T["Shipment not linked"].Value)</td><td dir="auto">@T.DisplaySeededPortName(incident.PortID, incident.PortName)</td><td>@incident.IncidentDate.ToString("d")</td>
+                        <td><span class="status-pill @(incident.Severity is "High" or "Critical" ? "bad" : incident.Severity == "Medium" ? "warn" : "info")">@T[incident.Severity]</span></td>
+                        <td dir="auto">@(incident.ReportedBy ?? T["Not recorded"].Value)</td>
+                        <td>@if (incident.BookingID.HasValue){<a class="btn btn-outline-primary btn-sm" asp-action="RequestDetails" asp-route-bookingId="@incident.BookingID">@T["Open request"]</a>}</td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="surface-card mb-4">
+    <div class="section-heading"><div><h3>@T["Dated status history"]</h3><p>@T["Recorded operational milestones across this customer's bookings."]</p></div></div>
+    <div class="alert alert-info" role="note">@T["The existing 20-table schema stores current statuses and selected event dates; it does not retain every status transition. This timeline shows only dated milestones available in SQL Server."]</div>
+    @if (Model.StatusHistory.Count == 0)
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateViewModel { Title = "No dated activity", Message = "No dated status milestone is available for this customer." })
+    }
+    else
+    {
+        <ol class="history-list">
+            @foreach (var item in Model.StatusHistory)
+            {
+                <li>
+                    <time datetime="@item.OccurredOn.ToString("O", System.Globalization.CultureInfo.InvariantCulture)">@item.OccurredOn.ToString("f")</time>
+                    <div><strong>@T[item.EventKey]</strong><span dir="auto">@(item.ReferenceRouteID.HasValue ? T.DisplaySeededRouteName(item.ReferenceRouteID.Value, item.ReferenceOriginPortID.GetValueOrDefault(), item.ReferenceDestinationPortID.GetValueOrDefault(), item.Reference) : item.Reference)</span></div>
+                    @if (!string.IsNullOrWhiteSpace(item.StatusKey))
+                    {
+                        <span class="status-pill info">@T[item.StatusKey]</span>
+                    }
+                </li>
+            }
+        </ol>
+    }
+</section>
